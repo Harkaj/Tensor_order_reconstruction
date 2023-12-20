@@ -4,7 +4,7 @@
 
 #include "parameters.h"
 
-void main ()
+void main (int argc, char** argz)
 {
     
 }

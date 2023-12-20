@@ -18,7 +18,7 @@
 //#define L3 2.0 * (K3_K1 - 1.0) / ((K3_K1 + 2.0 * K2_K1 - 1.0) * H_ksi)
 
 //Chirality
-//#define L_chiral 0.0;
+//#define L_chiral 0.0
 
 //Electric field strength
 //#define E 0.02
