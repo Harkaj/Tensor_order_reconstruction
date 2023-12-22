@@ -18,6 +18,6 @@
 
 //#define draw_colour
 
-float* Vector_interpolation(int x, int y, int z, int x_i, int y_i, int z_i);
+float* Vector_interpolation(float* director, int x, int y, int z, int x_i, int y_i, int z_i);
 
 #endif
