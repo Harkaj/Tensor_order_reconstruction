@@ -1,9 +1,9 @@
 #ifndef PARAMETERS_H
 #define PARAMETERS_H
 
-#define Nx 100
-#define Ny 100
-#define Nz 100
+extern int Nx, Ny, Nz;
+extern int it_max, it_mid;
+extern float *Q1, *Q2, *Q3, *Q4, *Q5;
 
 #define H_ksi 100.0     //Size of system (as a multiple of ksi_b)
 #define Tau -8.0        //System temperature

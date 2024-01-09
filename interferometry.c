@@ -20,10 +20,47 @@ void Fix_vector_field(float* director_x, float* director_y, float* director_z, i
                 p6 = Ny * Nz * (i + 1) + Nz * (j + 1) + k;
                 p7 = Ny * Nz * (i + 1) + Nz * (j + 1) + k + 1;
 
-
-                if (director_x[p0] * director_x[p1] + director_y[p0] * director_y[p1] + director_z[p0] * director_z[p1] < 0.0)
+                if (director_x[p0] * director_x[p1] + director_y[p0] * director_y[p1] + director_z[p0] * director_z[p1] < -0.5)
                 {
-                    
+                    director_x[p1] = - director_x[p1];
+                    director_y[p1] = - director_y[p1];
+                    director_z[p1] = - director_z[p1];
+                }
+                if (director_x[p0] * director_x[p2] + director_y[p0] * director_y[p2] + director_z[p0] * director_z[p2] < -0.5)
+                {
+                    director_x[p2] = - director_x[p2];
+                    director_y[p2] = - director_y[p2];
+                    director_z[p2] = - director_z[p2];
+                }
+                if (director_x[p0] * director_x[p3] + director_y[p0] * director_y[p3] + director_z[p0] * director_z[p3] < -0.5)
+                {
+                    director_x[p3] = - director_x[p3];
+                    director_y[p3] = - director_y[p3];
+                    director_z[p3] = - director_z[p3];
+                }
+                if (director_x[p0] * director_x[p4] + director_y[p0] * director_y[p4] + director_z[p0] * director_z[p4] < -0.5)
+                {
+                    director_x[p4] = - director_x[p4];
+                    director_y[p4] = - director_y[p4];
+                    director_z[p4] = - director_z[p4];
+                }
+                if (director_x[p0] * director_x[p5] + director_y[p0] * director_y[p5] + director_z[p0] * director_z[p5] < -0.5)
+                {
+                    director_x[p5] = - director_x[p5];
+                    director_y[p5] = - director_y[p5];
+                    director_z[p5] = - director_z[p5];
+                }
+                if (director_x[p0] * director_x[p6] + director_y[p0] * director_y[p6] + director_z[p0] * director_z[p6] < -0.5)
+                {
+                    director_x[p6] = - director_x[p6];
+                    director_y[p6] = - director_y[p6];
+                    director_z[p6] = - director_z[p6];
+                }
+                if (director_x[p0] * director_x[p7] + director_y[p0] * director_y[p7] + director_z[p0] * director_z[p7] < -0.5)
+                {
+                    director_x[p7] = - director_x[p7];
+                    director_y[p7] = - director_y[p7];
+                    director_z[p7] = - director_z[p7];
                 }
             }
         }

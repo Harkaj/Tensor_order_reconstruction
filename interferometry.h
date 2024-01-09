@@ -18,6 +18,7 @@
 
 //#define draw_colour
 
-float* Vector_interpolation(float* director, int x, int y, int z, int x_i, int y_i, int z_i);
+void Fix_vector_field(float* director_x, float* director_y, float* director_z, int x, int y, int z);
+float* Vector_interpolation(float* director_x, float* director_y, float* director_z, int x, int y, int z, int x_i, int y_i, int z_i);
 
 #endif
