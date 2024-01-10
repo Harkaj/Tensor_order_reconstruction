@@ -4,9 +4,10 @@
 
 #include "parameters.h"
 
-int Nx, Ny, Nz;
+int Nx, Ny, Nz, Npoints;
 int it_max, it_mid;
 float *Q1, *Q2, *Q3, *Q4, *Q5;
+int *Q_type;
 
 void main (int argc, char** argz)
 {
