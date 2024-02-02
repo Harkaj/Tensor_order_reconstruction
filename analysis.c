@@ -1,3 +1,4 @@
+#include <math.h>
 #include "analysis.h"
 
 float D(float x_minus_1, float x_plus_1, float dx)
@@ -33,12 +34,14 @@ float Beta(float q1, float q2, float q3, float q4, float q5)
     TrQ2 = TrQ_square(q1, q2, q3, q4, q5);
     TrQ3 = TrQ_cubed(q1, q2, q3, q4, q5);
 
-    if (TrQ2 > 0.0)
-    {
-        return 1 - (6.0 * TrQ3 * TrQ3) / (TrQ2 * TrQ2 * TrQ2);
-    }
-    else
-    {
-        return 0.0;
-    }
+    if (TrQ2 > 0.0) { return 1 - (6.0 * TrQ3 * TrQ3) / (TrQ2 * TrQ2 * TrQ2); }
+    else { return 0.0; }
+}
+
+float* Director_field(float q1, float q2, float q3, float q4, float q5)
+{
+    float* n = malloc(3*sizeof(float));
+
+
+    return n;
 }
