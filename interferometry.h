@@ -1,6 +1,7 @@
 #ifndef INTERFEROMETRY_H
 #define INTERFEROMETRY_H
 
+extern float ex_Re, ex_Im, ey_Re, ey_Im;
 extern float *n_x, *n_y, *n_z;
 
 #define N_o 1.54                //Ordinary refraction index
@@ -24,5 +25,6 @@ void Determine_director_field(float* Q1, float* Q2, float* Q3, float* Q4, float*
 void Fix_vector_field(float* v_x, float* v_y, float* v_z);
 float Interpolation_3D(float* v, int i, int j, int k, int x_i, int y_i, int z_i);
 float* Vector_interpolation(float* v_x, float* v_y, float* v_z, int i, int j, int k, int x_i, int y_i, int z_i, float* v);
+void Convert(float* v);
 
 #endif

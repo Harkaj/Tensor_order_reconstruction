@@ -6,6 +6,7 @@
 
 int Nx, Ny, Nz, Npoints;
 float *Q1, *Q2, *Q3, *Q4, *Q5, *n_x, *n_y, *n_z, *v;
+float ex_Re, ex_Im, ey_Re, ey_Im, cos_fo, sin_fo, fake;
 int *Q_type;
 
 void Import_file(const char* file_name)
@@ -155,3 +156,36 @@ float* Vector_interpolation(float* v_x, float* v_y, float* v_z, int i, int j, in
     }
 }
 
+void Convert(float* v)
+{
+    float P11Re, P11Im, P12Re, P12Im, P22Re, P22Im, kvoc;
+    float ex_Re_n, ex_Im_n, ey_Re_n, ey_Im_n;
+    float koren = N_o * N_o * (1 - v[2] * v[2]) + (N_e * v[2]) * (N_e * v[2]);
+    float N_i = N_o * N_e / sqrt(koren);
+    float cos_fe = cos(fake * N_i);
+    float sin_fe = sin(fake * N_i);
+
+    if (abs(v[2]) > 1 - Eps)
+    {
+        kvoc = 1 - v[2] * v[2];
+        P11Re = (cos_fo * v[0] * v[0] + cos_fe * v[1] * v[1]) / kvoc;
+        P11Im = (sin_fo * v[0] * v[0] + sin_fe * v[1] * v[1]) / kvoc;
+        
+        P22Re = (cos_fo * v[1] * v[1] + cos_fe * v[0] * v[0]) / kvoc;
+        P22Im = (sin_fo * v[1] * v[1] + sin_fe * v[0] * v[0]) / kvoc;
+        
+        P12Re = (cos_fo - cos_fe) * v[0] * v[1] / kvoc;
+        P12Im = (sin_fo - sin_fe) * v[0] * v[1] / kvoc;;
+    }
+
+    ex_Re_n = P11Re * ex_Re - P11Im * ex_Im + P12Re * ey_Re - P12Im * ey_Im;
+    ex_Im_n = P11Re * ex_Im + P11Im * ex_Re + P12Re * ey_Im + P12Im * ey_Re;
+    
+    ey_Re_n = P12Re * ex_Re - P12Im * ex_Im + P22Re * ey_Re - P22Im * ey_Im;
+    ey_Im_n = P12Re * ex_Im + P12Im * ex_Re + P22Re * ey_Im + P22Im * ey_Re;
+
+    ex_Re = ex_Re_n;
+    ex_Im = ex_Im_n;
+    ey_Re = ey_Re_n;
+    ey_Im = ey_Im_n;
+}
