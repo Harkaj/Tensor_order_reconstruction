@@ -1,0 +1,29 @@
+using System;
+
+namespace Class_library;
+
+public static class System_functions
+{
+    /// <summary>
+    /// Determines the operating system of the device
+    /// </summary>
+    /// <returns>String containing WIN, UNIX, or OTHER, for Windows, Unix, and other systems, respectively.</returns>
+    public static string Determine_OS()
+    {
+        OperatingSystem os = Environment.OSVersion;
+        PlatformID pid = os.Platform;
+
+        switch (pid)
+        {
+            case PlatformID.Win32NT:
+            case PlatformID.Win32S:
+            case PlatformID.Win32Windows:
+            case PlatformID.WinCE:
+                return "WIN";
+            case PlatformID.Unix:
+                return "UNIX";
+            default:
+                return "OTHER";
+        }
+    }
+}
