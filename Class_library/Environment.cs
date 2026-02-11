@@ -17,10 +17,12 @@ public class Q_tensor
     private readonly int _Nx, _Ny, _Nz;
     private double _phi0_upper, _phi0_lower, _phi0_bulk;
 
-    public double[][][] Q1, Q2, Q3, Q4, Q5;
-    public double[][][][] surface_normal, E, B;
-    public double[][] defects_up, defects_down;
-    public int[][][] Q_type;
+    public double[,,] Q1, Q2, Q3, Q4, Q5;
+    public double[,,] Q1_n, Q2_n, Q3_n, Q4_n, Q5_n;
+    public double[,,] Q1_i, Q2_i, Q3_i, Q4_i, Q5_i;
+    public double[,,,] surface_normal, E, B;
+    public double[,] defects_up, defects_down;
+    public int[,,] Q_type;
     #endregion
 
     #region Class gets
@@ -44,51 +46,29 @@ public class Q_tensor
 
         #region Tensor field arrays
 
-        this.Q1 = new double[_Nx][][];
-        this.Q2 = new double[_Nx][][];
-        this.Q3 = new double[_Nx][][];
-        this.Q4 = new double[_Nx][][];
-        this.Q5 = new double[_Nx][][];
+        this.Q1 = new double[_Nx, _Ny, _Nz];
+        this.Q2 = new double[_Nx, _Ny, _Nz];
+        this.Q3 = new double[_Nx, _Ny, _Nz];
+        this.Q4 = new double[_Nx, _Ny, _Nz];
+        this.Q5 = new double[_Nx, _Ny, _Nz];
 
-        this.Q_type = new int[_Nx][][];
-        this.surface_normal = new double[_Nx][][][];
-        this.E = new double[_Nx][][][];
-        this.B = new double[_Nx][][][];
+        this.Q1_n = new double[_Nx, _Ny, _Nz];
+        this.Q2_n = new double[_Nx, _Ny, _Nz];
+        this.Q3_n = new double[_Nx, _Ny, _Nz];
+        this.Q4_n = new double[_Nx, _Ny, _Nz];
+        this.Q5_n = new double[_Nx, _Ny, _Nz];
 
-        for (int i = 0; i < _Nx; i++)
-        {
-            this.Q1[i] = new double[_Ny][];
-            this.Q2[i] = new double[_Ny][];
-            this.Q3[i] = new double[_Ny][];
-            this.Q4[i] = new double[_Ny][];
-            this.Q5[i] = new double[_Ny][];
+        this.Q1_i = new double[_Nx, _Ny, _Nz];
+        this.Q2_i = new double[_Nx, _Ny, _Nz];
+        this.Q3_i = new double[_Nx, _Ny, _Nz];
+        this.Q4_i = new double[_Nx, _Ny, _Nz];
+        this.Q5_i = new double[_Nx, _Ny, _Nz];
 
-            this.Q_type[i] = new int[_Ny][];
-            this.surface_normal[i] = new double[_Ny][][];
-            this.E[i] = new double[_Ny][][];
-            this.B[i] = new double[_Ny][][];
+        this.Q_type = new int[_Nx, _Ny, _Nz];
+        this.surface_normal = new double[_Nx, _Ny, _Nz, 3];
 
-            for (int j = 0; j < _Ny; j++)
-            {
-                this.Q1[i][j] = new double[_Nz];
-                this.Q2[i][j] = new double[_Nz];
-                this.Q3[i][j] = new double[_Nz];
-                this.Q4[i][j] = new double[_Nz];
-                this.Q5[i][j] = new double[_Nz];
-
-                this.Q_type[i][j] = new int[_Nz];
-                this.surface_normal[i][j] = new double[_Nz][];
-                this.E[i][j] = new double[_Nz][];
-                this.B[i][j] = new double[_Nz][];
-
-                for (int k = 0; k < _Nz; k++)
-                {
-                    this.surface_normal[i][i][k] = new double[3];
-                    this.E[i][i][k] = new double[3];
-                    this.B[i][i][k] = new double[3];
-                }
-            }
-        }
+        this.E = new double[_Nx, _Ny, _Nz, 3];
+        this.B = new double[_Nx, _Ny, _Nz, 3];
 
         #endregion
     }
@@ -101,55 +81,29 @@ public class Q_tensor
 
         #region Tensor field arrays
 
-        this.Q1 = new double[_Nx][][];
-        this.Q2 = new double[_Nx][][];
-        this.Q3 = new double[_Nx][][];
-        this.Q4 = new double[_Nx][][];
-        this.Q5 = new double[_Nx][][];
+        this.Q1 = new double[_Nx, _Ny, _Nz];
+        this.Q2 = new double[_Nx, _Ny, _Nz];
+        this.Q3 = new double[_Nx, _Ny, _Nz];
+        this.Q4 = new double[_Nx, _Ny, _Nz];
+        this.Q5 = new double[_Nx, _Ny, _Nz];
 
-        this.Q_type = new int[_Nx][][];
-        this.surface_normal = new double[_Nx][][][];
+        this.Q1_n = new double[_Nx, _Ny, _Nz];
+        this.Q2_n = new double[_Nx, _Ny, _Nz];
+        this.Q3_n = new double[_Nx, _Ny, _Nz];
+        this.Q4_n = new double[_Nx, _Ny, _Nz];
+        this.Q5_n = new double[_Nx, _Ny, _Nz];
 
-        this.E = new double[_Nx][][][];
-        this.B = new double[_Nx][][][];
+        this.Q1_i = new double[_Nx, _Ny, _Nz];
+        this.Q2_i = new double[_Nx, _Ny, _Nz];
+        this.Q3_i = new double[_Nx, _Ny, _Nz];
+        this.Q4_i = new double[_Nx, _Ny, _Nz];
+        this.Q5_i = new double[_Nx, _Ny, _Nz];
 
-        for (int i = 0; i < _Nx; i++)
-        {
-            this.Q1[i] = new double[_Ny][];
-            this.Q2[i] = new double[_Ny][];
-            this.Q3[i] = new double[_Ny][];
-            this.Q4[i] = new double[_Ny][];
-            this.Q5[i] = new double[_Ny][];
+        this.Q_type = new int[_Nx, _Ny, _Nz];
+        this.surface_normal = new double[_Nx, _Ny, _Nz, 3];
 
-            this.Q_type[i] = new int[_Ny][];
-            this.surface_normal[i] = new double[_Ny][][];
-
-            this.E[i] = new double[_Ny][][];
-            this.B[i] = new double[_Ny][][];
-
-            for (int j = 0; j < _Ny; j++)
-            {
-                this.Q1[i][j] = new double[_Nz];
-                this.Q2[i][j] = new double[_Nz];
-                this.Q3[i][j] = new double[_Nz];
-                this.Q4[i][j] = new double[_Nz];
-                this.Q5[i][j] = new double[_Nz];
-
-                this.Q_type[i][j] = new int[_Nz];
-                this.surface_normal[i][j] = new double[_Nz][];
-
-                this.E[i][j] = new double[_Nz][];
-                this.B[i][j] = new double[_Nz][];
-
-                for (int k = 0; k < _Nz; k++)
-                {
-                    this.surface_normal[i][i][k] = new double[3];
-
-                    this.E[i][j][k] = new double[3];
-                    this.B[i][j][k] = new double[3];
-                }
-            }
-        }
+        this.E = new double[_Nx, _Ny, _Nz, 3];
+        this.B = new double[_Nx, _Ny, _Nz, 3];
 
         #endregion
 
@@ -161,45 +115,43 @@ public class Q_tensor
             {
                 for (int k = 0; k < _Nz; k++)
                 {
-                    this.Q1[i][j][k] = Q.Q1[i][j][k];
-                    this.Q2[i][j][k] = Q.Q2[i][j][k];
-                    this.Q3[i][j][k] = Q.Q3[i][j][k];
-                    this.Q4[i][j][k] = Q.Q4[i][j][k];
-                    this.Q5[i][j][k] = Q.Q5[i][j][k];
+                    this.Q1[i, j, k] = Q.Q1[i, j, k];
+                    this.Q2[i, j, k] = Q.Q2[i, j, k];
+                    this.Q3[i, j, k] = Q.Q3[i, j, k];
+                    this.Q4[i, j, k] = Q.Q4[i, j, k];
+                    this.Q5[i, j, k] = Q.Q5[i, j, k];
 
-                    this.Q_type[i][j][k] = Q.Q_type[i][j][k];
+                    this.Q_type[i, j, k] = Q.Q_type[i, j, k];
 
-                    this.surface_normal[i][j][k][0] = Q.surface_normal[i][j][k][0];
-                    this.surface_normal[i][j][k][1] = Q.surface_normal[i][j][k][1];
-                    this.surface_normal[i][j][k][2] = Q.surface_normal[i][j][k][2];
+                    this.surface_normal[i, j, k, 0] = Q.surface_normal[i, j, k, 0];
+                    this.surface_normal[i, j, k, 1] = Q.surface_normal[i, j, k, 1];
+                    this.surface_normal[i, j, k, 2] = Q.surface_normal[i, j, k, 2];
 
-                    this.E[i][j][k][0] = Q.E[i][j][k][0];
-                    this.E[i][j][k][1] = Q.E[i][j][k][1];
-                    this.E[i][j][k][2] = Q.E[i][j][k][2];
+                    this.E[i, j, k, 0] = Q.E[i, j, k, 0];
+                    this.E[i, j, k, 1] = Q.E[i, j, k, 1];
+                    this.E[i, j, k, 2] = Q.E[i, j, k, 2];
 
-                    this.B[i][j][k][0] = Q.B[i][j][k][0];
-                    this.B[i][j][k][1] = Q.B[i][j][k][1];
-                    this.B[i][j][k][2] = Q.B[i][j][k][2];
+                    this.B[i, j, k, 0] = Q.B[i, j, k, 0];
+                    this.B[i, j, k, 1] = Q.B[i, j, k, 1];
+                    this.B[i, j, k, 2] = Q.B[i, j, k, 2];
                 }
             }
         }
 
-        this.defects_down = new double[Q.defects_down.Length][];
+        this.defects_down = new double[Q.defects_down.GetLength(0), 3];
         for (int i = 0; i < Q.defects_down.Length; i++)
         {
-            this.defects_down[i] = new double[3];
-            this.defects_down[i][0] = Q.defects_down[i][0];
-            this.defects_down[i][1] = Q.defects_down[i][1];
-            this.defects_down[i][2] = Q.defects_down[i][2];
+            this.defects_down[i, 0] = Q.defects_down[i, 0];
+            this.defects_down[i, 1] = Q.defects_down[i, 1];
+            this.defects_down[i, 2] = Q.defects_down[i, 2];
         }
 
-        this.defects_up = new double[Q.defects_up.Length][];
+        this.defects_up = new double[Q.defects_down.GetLength(0), 3];
         for (int i = 0; i < Q.defects_down.Length; i++)
         {
-            this.defects_up[i] = new double[3];
-            this.defects_up[i][0] = Q.defects_up[i][0];
-            this.defects_up[i][1] = Q.defects_up[i][1];
-            this.defects_up[i][2] = Q.defects_up[i][2];
+            this.defects_up[i, 0] = Q.defects_up[i, 0];
+            this.defects_up[i, 1] = Q.defects_up[i, 1];
+            this.defects_up[i, 2] = Q.defects_up[i, 2];
         }
 
         #endregion
@@ -227,16 +179,16 @@ public class Q_tensor
                         {
                             case "PLANAR PATTERNED":
                             case "PLANAR":
-                                Q_type[i][j][k] = I_PLANAR;
+                                Q_type[i, j, k] = I_PLANAR;
                                 break;
                             case "DEGENERATE":
-                                Q_type[i][j][k] = I_DEGENERATE;
+                                Q_type[i, j, k] = I_DEGENERATE;
                                 break;
                             case "HOMEOTROPIC":
-                                Q_type[i][j][k] = I_HOMEOTROPIC;
+                                Q_type[i, j, k] = I_HOMEOTROPIC;
                                 break;
                             default:
-                                Q_type[i][j][k] = I_PLANAR;
+                                Q_type[i, j, k] = I_PLANAR;
                                 break;
                         }
                         continue;
@@ -247,16 +199,16 @@ public class Q_tensor
                         {
                             case "PLANAR PATTERNED":
                             case "PLANAR":
-                                Q_type[i][j][k] = I_PLANAR;
+                                Q_type[i, j, k] = I_PLANAR;
                                 break;
                             case "DEGENERATE":
-                                Q_type[i][j][k] = I_DEGENERATE;
+                                Q_type[i, j, k] = I_DEGENERATE;
                                 break;
                             case "HOMEOTROPIC":
-                                Q_type[i][j][k] = I_HOMEOTROPIC;
+                                Q_type[i, j, k] = I_HOMEOTROPIC;
                                 break;
                             default:
-                                Q_type[i][j][k] = I_PLANAR;
+                                Q_type[i, j, k] = I_PLANAR;
                                 break;
                         }
                         continue;
@@ -273,16 +225,16 @@ public class Q_tensor
                         switch (sides)
                         {
                             case "FREE":
-                                Q_type[i][j][k] = B_FREE;
+                                Q_type[i, j, k] = B_FREE;
                                 break;
                             case "FROZEN":
-                                Q_type[i][j][k] = FROZEN;
+                                Q_type[i, j, k] = FROZEN;
                                 break;
                             case "PERIODIC":
-                                Q_type[i][j][k] = B_PERIODIC;
+                                Q_type[i, j, k] = B_PERIODIC;
                                 break;
                             default:
-                                Q_type[i][j][k] = B_FREE;
+                                Q_type[i, j, k] = B_FREE;
                                 break;
                         }
                         continue;
@@ -290,7 +242,7 @@ public class Q_tensor
 
                     #endregion
 
-                    Q_type[i][j][k] = LC;
+                    Q_type[i, j, k] = LC;
                 }
             }
         }
@@ -304,15 +256,15 @@ public class Q_tensor
             {
                 for (int k = 0; k < this.Nz; k++)
                 {
-                    if (Q_type[i][j][k] == LC) { continue; }
+                    if (Q_type[i, j, k] == LC) { continue; }
                     Analysis.Periodic_conditions(this._Nx, i, out int im, out int ip);
                     Analysis.Periodic_conditions(this._Ny, i, out int jm, out int jp);
                     Analysis.Periodic_conditions(this._Nz, i, out int km, out int kp);
-                    if (Q_type[im][j][k] != LC && Q_type[ip][j][k] != LC && 
-                        Q_type[i][jm][k] != LC && Q_type[i][jp][k] != LC &&
-                        Q_type[i][j][km] != LC && Q_type[i][j][kp] != LC)
+                    if (Q_type[im, j, k] != LC && Q_type[ip, j, k] != LC && 
+                        Q_type[i, jm, k] != LC && Q_type[i, jp, k] != LC &&
+                        Q_type[i, j, km] != LC && Q_type[i, j, kp] != LC)
                     {
-                        Q_type[i][j][k] = FROZEN;
+                        Q_type[i, j, k] = FROZEN;
                     }
                 }
             }
@@ -326,7 +278,7 @@ public class Q_tensor
         switch (type)
         {
             case "POINT":
-                Q_type[c_x][c_y][c_z] = FROZEN;
+                Q_type[c_x, c_y, c_z] = FROZEN;
                 break;
             case "SPHERE MELTED":
                 for (int i = c_x - size1; i < c_x + size1; i++)
@@ -336,7 +288,7 @@ public class Q_tensor
                         for (int k = c_z - size1; k < c_z + size1; k++)
                         {
                             R1 = (i - c_x) * (i - c_x) + (j - c_y) * (j - c_y) + (k - c_z) * (k - c_z);
-                            if (R1 <= size1 * size1) { Q_type[i][j][k] = FROZEN; }
+                            if (R1 <= size1 * size1) { Q_type[i, j, k] = FROZEN; }
                         }
                     }
                 }
@@ -352,10 +304,10 @@ public class Q_tensor
                             R1 = Math.Sqrt(R1);
                             if (R1 <= size1)
                             {
-                                Q_type[i][j][k] = I_HOMEOTROPIC;
-                                surface_normal[i][j][k][0] = (i - c_x) / R1;
-                                surface_normal[i][j][k][1] = (j - c_y) / R1;
-                                surface_normal[i][j][k][2] = (k - c_z) / R1;
+                                Q_type[i, j, k] = I_HOMEOTROPIC;
+                                surface_normal[i, j, k, 0] = (i - c_x) / R1;
+                                surface_normal[i, j, k, 1] = (j - c_y) / R1;
+                                surface_normal[i, j, k, 2] = (k - c_z) / R1;
                             }
                         }
                     }
@@ -372,10 +324,10 @@ public class Q_tensor
                             R1 = Math.Sqrt(R1);
                             if (R1 <= size1)
                             {
-                                Q_type[i][j][k] = I_DEGENERATE;
-                                surface_normal[i][j][k][0] = (i - c_x) / R1;
-                                surface_normal[i][j][k][1] = (j - c_y) / R1;
-                                surface_normal[i][j][k][2] = (k - c_z) / R1;
+                                Q_type[i, j, k] = I_DEGENERATE;
+                                surface_normal[i, j, k, 0] = (i - c_x) / R1;
+                                surface_normal[i, j, k, 1] = (j - c_y) / R1;
+                                surface_normal[i, j, k, 2] = (k - c_z) / R1;
                             }
                         }
                     }
@@ -394,10 +346,10 @@ public class Q_tensor
                             R2 = Math.Sqrt(R2);
                             if (R2 <= size2)
                             {
-                                Q_type[i][j][k] = I_HOMEOTROPIC;
-                                surface_normal[i][j][k][0] = (i - c_x) / R1;
-                                surface_normal[i][j][k][1] = (j - c_y) / R1;
-                                surface_normal[i][j][k][2] = (k - c_z) / R2;
+                                Q_type[i, j, k] = I_HOMEOTROPIC;
+                                surface_normal[i, j, k, 0] = (i - c_x) / R1;
+                                surface_normal[i, j, k, 1] = (j - c_y) / R1;
+                                surface_normal[i, j, k, 2] = (k - c_z) / R2;
                             }
                         }
                     }
@@ -416,10 +368,10 @@ public class Q_tensor
                             R2 = Math.Sqrt(R2);
                             if (R2 <= size2)
                             {
-                                Q_type[i][j][k] = I_PLANAR;
-                                surface_normal[i][j][k][0] = (i - c_x) / R1;
-                                surface_normal[i][j][k][1] = (j - c_y) / R1;
-                                surface_normal[i][j][k][2] = (k - c_z) / R2;
+                                Q_type[i, j, k] = I_PLANAR;
+                                surface_normal[i, j, k, 0] = (i - c_x) / R1;
+                                surface_normal[i, j, k, 1] = (j - c_y) / R1;
+                                surface_normal[i, j, k, 2] = (k - c_z) / R2;
                             }
                         }
                     }
@@ -436,42 +388,18 @@ public class Q_tensor
                             R1 = Math.Sqrt(R1);
                             if (R1 <= size1)
                             {
-                                Q_type[i][j][k] = FROZEN;
-                                surface_normal[i][j][k][0] = (i - c_x) / R1;
-                                surface_normal[i][j][k][1] = (j - c_y) / R1;
-                                surface_normal[i][j][k][2] = 0.0;
+                                Q_type[i, j, k] = FROZEN;
+                                surface_normal[i, j, k, 0] = (i - c_x) / R1;
+                                surface_normal[i, j, k, 1] = (j - c_y) / R1;
+                                surface_normal[i, j, k, 2] = 0.0;
                             }
                         }
                     }
                 }
                 break;
             default:
-                Q_type[c_x][c_y][c_z] = FROZEN;
+                Q_type[c_x, c_y, c_z] = FROZEN;
                 break;
-        }
-    }
-
-    public void E_B_initialize()
-    {
-        this.E = new double[_Nx][][][];
-        this.B = new double[_Nx][][][];
-
-        for (int i = 0; i < _Nx; i++)
-        {
-            this.E[i] = new double[_Ny][][];
-            this.B[i] = new double[_Ny][][];
-            
-            for (int j = 0; j < _Ny; j++)
-            {
-                this.E[i][j] = new double[_Nz][];
-                this.B[i][j] = new double[_Nz][];
-
-                for (int k = 0; k < _Nz; k++)
-                {
-                    this.E[i][j][k] = new double[3];
-                    this.B[i][j][k] = new double[3];
-                }
-            }
         }
     }
 
@@ -489,9 +417,9 @@ public class Q_tensor
                         {
                             for (int k = 0; k < this._Nz; k++)
                             {
-                                E[i][j][k][0] = F_strength * Math.Sin(F_theta) * Math.Cos(F_phi);
-                                E[i][j][k][1] = F_strength * Math.Sin(F_theta) * Math.Sin(F_phi);
-                                E[i][j][k][2] = F_strength * Math.Cos(F_theta);
+                                E[i, j, k, 0] = F_strength * Math.Sin(F_theta) * Math.Cos(F_phi);
+                                E[i, j, k, 1] = F_strength * Math.Sin(F_theta) * Math.Sin(F_phi);
+                                E[i, j, k, 2] = F_strength * Math.Cos(F_theta);
                             }
                         }
                     }
@@ -506,9 +434,9 @@ public class Q_tensor
                         {
                             for (int k = 0; k < this._Nz; k++)
                             {
-                                B[i][j][k][0] = F_strength * Math.Sin(F_theta) * Math.Cos(F_phi);
-                                B[i][j][k][1] = F_strength * Math.Sin(F_theta) * Math.Sin(F_phi);
-                                B[i][j][k][2] = F_strength * Math.Cos(F_theta);
+                                B[i, j, k, 0] = F_strength * Math.Sin(F_theta) * Math.Cos(F_phi);
+                                B[i, j, k, 1] = F_strength * Math.Sin(F_theta) * Math.Sin(F_phi);
+                                B[i, j, k, 2] = F_strength * Math.Cos(F_theta);
                             }
                         }
                     }
@@ -519,11 +447,11 @@ public class Q_tensor
 
     public void Q_values(int i, int j, int k, out double q1, out double q2, out double q3, out double q4, out double q5)
     {
-        q1 = this.Q1[i][j][k];
-        q2 = this.Q2[i][j][k];
-        q3 = this.Q3[i][j][k];
-        q4 = this.Q4[i][j][k];
-        q5 = this.Q5[i][j][k];
+        q1 = this.Q1[i, j, k];
+        q2 = this.Q2[i, j, k];
+        q3 = this.Q3[i, j, k];
+        q4 = this.Q4[i, j, k];
+        q5 = this.Q5[i, j, k];
     }
 
     public void E_B_values(int i, int j, int k, out double[] E, out double[] B)
@@ -531,13 +459,13 @@ public class Q_tensor
         E = new double[3];
         B = new double[3];
 
-        E[0] = this.E[i][j][k][0];
-        E[1] = this.E[i][j][k][1];
-        E[2] = this.E[i][j][k][2];
+        E[0] = this.E[i, j, k, 0];
+        E[1] = this.E[i, j, k, 1];
+        E[2] = this.E[i, j, k, 2];
 
-        B[0] = this.B[i][j][k][0];
-        B[1] = this.B[i][j][k][1];
-        B[2] = this.B[i][j][k][2];
+        B[0] = this.B[i, j, k, 0];
+        B[1] = this.B[i, j, k, 1];
+        B[2] = this.B[i, j, k, 2];
     }
 
     #region Starting tensor field
@@ -556,7 +484,7 @@ public class Q_tensor
 
                     #region Setting theta and phi
 
-                    switch (this.Q_type[i][j][k])
+                    switch (this.Q_type[i, j, k])
                     {
                         case LC:
                             Q_bulk(bulk, i, j, k, out Q_is_zero, out theta, out phi);
@@ -587,11 +515,11 @@ public class Q_tensor
 
                     if (Q_is_zero)
                     {
-                        Q1[i][j][k] = 0.0;
-                        Q2[i][j][k] = 0.0;
-                        Q3[i][j][k] = 0.0;
-                        Q4[i][j][k] = 0.0;
-                        Q5[i][j][k] = 0.0;
+                        Q1[i, j, k] = 0.0;
+                        Q2[i, j, k] = 0.0;
+                        Q3[i, j, k] = 0.0;
+                        Q4[i, j, k] = 0.0;
+                        Q5[i, j, k] = 0.0;
 
                         continue;
                     }
@@ -600,11 +528,11 @@ public class Q_tensor
 
                     #region Assigning Q values
 
-                    Q1[i][j][k] = tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                    Q2[i][j][k] = tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                    Q3[i][j][k] = tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                    Q4[i][j][k] = tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                    Q5[i][j][k] = tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    Q1[i, j, k] = tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                    Q2[i, j, k] = tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                    Q3[i, j, k] = tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                    Q4[i, j, k] = tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                    Q5[i, j, k] = tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
                     #endregion
 
@@ -648,12 +576,12 @@ public class Q_tensor
 
                 for (int d = 0; d < this.defects_down.Length; d++)
                 {
-                    phi += this.defects_down[d][2] * Math.Atan2(j - this.defects_down[d][1], i - this.defects_down[d][0]);
+                    phi += this.defects_down[d, 2] * Math.Atan2(j - this.defects_down[d, 1], i - this.defects_down[d, 0]);
                 }
                 break;
             case "TWIST":
                 theta = Math.PI * k / Nz;
-                phi = -0.5 * Math.Atan2(j - this.defects_down[0][1], i - this.defects_down[0][0]);
+                phi = -0.5 * Math.Atan2(j - this.defects_down[0, 1], i - this.defects_down[0, 0]);
 
                 directorx = Math.Cos(phi);
                 directory = Math.Sin(phi) * Math.Cos(theta);
@@ -666,7 +594,7 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 for (int d = 0; d < this.defects_down.Length; d++)
                 {
-                    RR = Math.Sqrt((i - this.defects_down[d][0]) * (i - this.defects_down[d][0]) + (j - this.defects_down[d][1]) * (j - this.defects_down[d][1]));
+                    RR = Math.Sqrt((i - this.defects_down[d, 0]) * (i - this.defects_down[d, 0]) + (j - this.defects_down[d, 1]) * (j - this.defects_down[d, 1]));
 
                     if (RR < 50.0)
                     {
@@ -677,7 +605,7 @@ public class Q_tensor
                 phi = Math.PI / 2.0;
                 for (int d = 0; d < this.defects_down.Length; d++)
                 {
-                    phi += this.defects_down[d][2] * Math.Atan2(j - this.defects_down[d][1], i - this.defects_down[d][0]);
+                    phi += this.defects_down[d, 2] * Math.Atan2(j - this.defects_down[d, 1], i - this.defects_down[d, 0]);
                 }
                 break;
             default: //Other
@@ -697,7 +625,7 @@ public class Q_tensor
         }
     }
 
-    private void Q_boundary_topbottom(string boundary, int i, int j, double[][] defects, double phi0, out double theta, out double phi)
+    private void Q_boundary_topbottom(string boundary, int i, int j, double[,] defects, double phi0, out double theta, out double phi)
     {
         boundary = boundary.ToUpper();
         switch (boundary)
@@ -707,7 +635,7 @@ public class Q_tensor
                 phi = phi0;
                 for (int d = 0; d < defects.Length; d++)
                 {
-                    phi += defects[d][2] * Math.Atan2(j - defects[d][1], i - defects[d][0]);
+                    phi += defects[d, 2] * Math.Atan2(j - defects[d, 1], i - defects[d, 0]);
                 }
                 break;
             case "PLANAR":
@@ -754,15 +682,15 @@ public class Q_tensor
 
     private void Q_boundary_angled(int i, int j, int k, out double theta, out double phi)
     {
-        switch (Q_type[i][j][k])
+        switch (Q_type[i, j, k])
         {
             case I_DEGENERATE:
                 theta = Math.PI / 2.0;
-                phi = Math.Atan2(-surface_normal[i][j][k][0], surface_normal[i][j][k][1]);
+                phi = Math.Atan2(-surface_normal[i, j, k, 0], surface_normal[i, j, k, 1]);
                 break;
             case I_HOMEOTROPIC:
-                theta = Math.Acos(surface_normal[i][j][k][2]);
-                phi = Math.Atan2(surface_normal[i][j][k][1], surface_normal[i][j][k][0]);
+                theta = Math.Acos(surface_normal[i, j, k, 2]);
+                phi = Math.Atan2(surface_normal[i, j, k, 1], surface_normal[i, j, k, 0]);
                 break;
             default:
                 theta = 0.0;
@@ -777,12 +705,10 @@ public class Q_tensor
         switch (boundary)
         {
             case "LOWER":
-                defects_down = new double[N_defects][];
-                for (int i = 0; i < N_defects; i++) { defects_down[i] = new double[3]; }
+                defects_down = new double[N_defects, 3];
                 break;
             case "UPPER":
-                defects_up = new double[N_defects][];
-                for (int i = 0; i < N_defects; i++) { defects_up[i] = new double[3]; }
+                defects_up = new double[N_defects, 3];
                 break;
         }
     }
@@ -793,17 +719,18 @@ public class Q_tensor
         switch (boundary)
         {
             case "LOWER":
-                defects_down[defect_N][0] = x;
-                defects_down[defect_N][1] = y;
-                defects_down[defect_N][2] = m;
+                defects_down[defect_N, 0] = x;
+                defects_down[defect_N, 1] = y;
+                defects_down[defect_N, 2] = m;
                 break;
             case "UPPER":
-                defects_up[defect_N][0] = x;
-                defects_up[defect_N][1] = y;
-                defects_up[defect_N][2] = m;
+                defects_up[defect_N, 0] = x;
+                defects_up[defect_N, 1] = y;
+                defects_up[defect_N, 2] = m;
                 break;
         }
     }
+    
     #endregion
     #endregion
 }
@@ -883,6 +810,32 @@ public class Parameters
 
         this._delta_eps = delta_eps;
         this._delta_mu = delta_mu;
+    }
+
+    public Parameters(Parameters P)
+    {
+        this._itmax = P.itmax;
+        this._eps = P.eps;
+        this._kor = P.kor;
+        this._R_min = P.Rmin;
+        this._R_max = P.Rmax;
+        this._a = P.a;
+        this._t = P.t;
+        this._w = P.w;
+        this._dt = P.dt;
+
+        this._tt = P.tt;
+        this._AA = P.AA;
+        this._sb = P._sb;
+        this._gamma = P.gamma;
+
+        this._L1 = P.L1;
+        this._L2 = P.L2;
+        this._L3 = P.L3;
+        this._L_chiral = P.L_chiral;
+
+        this._delta_eps = P.delta_eps;
+        this._delta_mu = P.delta_mu;
     }
     
     #endregion

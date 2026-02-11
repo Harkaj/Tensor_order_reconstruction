@@ -651,7 +651,7 @@ public static class IO_functions
                 {
                     for (int k = 0; k < Q.Nz; k++)
                     {
-                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}  {7,8:F4}", i, j, k, Q.Q1[i][j][k], Q.Q2[i][j][k], Q.Q3[i][j][k], Q.Q4[i][j][k], Q.Q5[i][j][k]);
+                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}  {7,8:F4}", i, j, k, Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
                     }
                 }
             }
@@ -665,17 +665,17 @@ public static class IO_functions
     /// <param name="name">File name, including file extension</param>
     /// <param name="field">Input scalar field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_points(string dir,  string name, double[][][] field, double val_critical)
+    public static void Text_critical_points(string dir,  string name, double[,,] field, double val_critical)
     {
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
-            for (int i = 0; i < field.Length; i++)
+            for (int i = 0; i < field.GetLength(0); i++)
             {
-                for (int j = 0; j < field[i].Length; j++)
+                for (int j = 0; j < field.GetLength(1); j++)
                 {
-                    for (int k = 0; k < field[i][j].Length; k++)
+                    for (int k = 0; k < field.GetLength(2); k++)
                     {
-                        if (field[i][j][k] >= val_critical)
+                        if (field[i, j, k] >= val_critical)
                         {
                             writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k);
                         }

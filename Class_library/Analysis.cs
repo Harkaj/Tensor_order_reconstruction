@@ -1,4 +1,6 @@
-﻿namespace Class_library;
+﻿using System;
+
+namespace Class_library;
 
 public class Analysis
 {
