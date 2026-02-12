@@ -6,6 +6,73 @@ namespace Class_library;
 public static class IO_functions
 {
     /// <summary>
+    /// Determines size of 3D array from input file
+    /// </summary>
+    /// <param name="datoteka">Array from input file</param>
+    /// <param name="Nx">Output size in x</param>
+    /// <param name="Ny">Output size in y</param>
+    /// <param name="Nz">Output size in z</param>
+    public static void Determine_size_3D(string[] datoteka, out int Nx, out int  Ny, out int Nz)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+
+        int ii, jj, kk;
+
+        Nx = 0; Ny = 0; Nz = 0;
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+
+            if (ii > Nx) { Nx = ii; }
+            if (jj > Ny) { Ny = jj; }
+            if (kk > Nz) { Nz = kk; }
+        }
+        Nx++; Ny++; Nz++;
+    }
+
+    /// <summary>
+    /// Fills array with values from file
+    /// </summary>
+    /// <param name="datoteka">String array from file</param>
+    /// <param name="array">Numeric array</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="is_nematic">True for nematic</param>
+    public static void Fill_array_3D(string[] datoteka, double[,,,] array, int Nx, int Ny, int Nz, bool is_nematic)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+
+        int ii, jj, kk;
+
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+
+            array[ii, jj, kk, 0] = double.Parse(data[3]);
+            array[ii, jj, kk, 1] = double.Parse(data[4]);
+            array[ii, jj, kk, 2] = double.Parse(data[5]);
+
+            if (is_nematic && array[ii, jj, kk, 0] < 0.0)
+            {
+                array[ii, jj, kk, 0] = -array[ii, jj, kk, 0];
+                array[ii, jj, kk, 1] = -array[ii, jj, kk, 1];
+                array[ii, jj, kk, 2] = -array[ii, jj, kk, 2];
+            }
+        }
+    }
+
+    /// <summary>
     /// Creates an .md file containing the simulation parameters
     /// </summary>
     /// <param name="Q">Input tensor field</param>

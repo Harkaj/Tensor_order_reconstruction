@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "LC_order_reconstruction", "
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Class_library", "Class_library\Class_library.csproj", "{66A4B17A-15FB-430C-8211-6F7B08CF8C6F}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "POM_interferometry", "POM_interferometry\POM_interferometry.csproj", "{321E2D01-7D13-4298-A09E-C8D0E711E4EC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -24,5 +26,9 @@ Global
 		{66A4B17A-15FB-430C-8211-6F7B08CF8C6F}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{66A4B17A-15FB-430C-8211-6F7B08CF8C6F}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{66A4B17A-15FB-430C-8211-6F7B08CF8C6F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{321E2D01-7D13-4298-A09E-C8D0E711E4EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{321E2D01-7D13-4298-A09E-C8D0E711E4EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{321E2D01-7D13-4298-A09E-C8D0E711E4EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{321E2D01-7D13-4298-A09E-C8D0E711E4EC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal
