@@ -5,16 +5,17 @@ namespace POM_interferometry;
 
 public class Interferometry
 {
+    #region Class parameters
     private readonly int _Nx, _Ny, _Nz, _I_x, _I_y, _I_z;
-    private readonly double _dx, _dy, _dz, _n_o, _n_e, _d, _lambda, _beta0, _beta1, _dz_R, _eps;
-    private readonly double _fake, _cos_fo, _sin_fo,_cos_pol0, _sin_pol0, _cos_pol1, _sin_pol1;
-    private double[,,,] _n;
+    private readonly double _dx, _dy, _dz, _n_o, _n_e, _d, _lambda, _beta0, _beta1, _eps;
+    private readonly double _fake, _dz_R, _cos_fo, _sin_fo,_cos_pol0, _sin_pol0, _cos_pol1, _sin_pol1;
+    private readonly double[,,,] _n;
     private string[] _datoteka;
-
     struct Ray
     {
         public double Ex_Re, Ex_Im, Ey_Re, Ey_Im;        
     }
+    #endregion
 
     #region Class gets
     public int Nx { get { return this._Nx; } }
@@ -46,11 +47,79 @@ public class Interferometry
         this._datoteka = File.ReadAllLines(file);
         IO_functions.Determine_size_3D(_datoteka, out _Nx, out _Ny, out _Nz);
 
-        _n = new double[_Nx, _Ny, _Nz, 3];
+        this._n = new double[_Nx, _Ny, _Nz, 3];
         IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+
+        this._d = 10000.0;
+        this._lambda = 500.0;
+        this._n_o = 1.5;
+        this._n_e = 1.8;
+        this._eps = 0.00001;
+
+        this._beta0 = 0.0;
+        this._beta1 = Math.PI / 2.0;
+
+        this._I_x = 4;
+        this._I_y = 4;
+        this._I_z = 8;
+
+        this._dx = 1.0 / (double)_I_x;
+        this._dy = 1.0 / (double)_I_y;
+        this._dz = 1.0 / (double)_I_z;
+
+        this._dz_R = _d / (Nz * _I_z);
+        this._fake = 2.0 * Math.PI * _dz_R / _lambda;
+        this._cos_fo = Math.Cos(_fake * _n_o);
+        this._sin_fo = Math.Sin(_fake * _n_o);
+
+        this._cos_pol0 = Math.Cos(_beta0);
+        this._sin_pol0 = Math.Sin(_beta0);
+        this._cos_pol1 = Math.Cos(_beta1);
+        this._sin_pol1 = Math.Sin(_beta1);
+    }
+    
+    public Interferometry(string file, double d, double lambda, double n_o, double n_e, 
+                            double beta0, double beta1, int I_x, int I_y, int I_z, double eps)
+    {
+        this._datoteka = File.ReadAllLines(file);
+        IO_functions.Determine_size_3D(_datoteka, out _Nx, out _Ny, out _Nz);
+
+        this._n = new double[_Nx, _Ny, _Nz, 3];
+        IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+
+        IO_functions.Parse_POM_parameters(file, out _Nx, out _Ny, out _Nz, out _d, out _lambda, 
+                            out _n_o, out _n_e, out _I_x, out _I_y, out _I_z, out _beta0, out _beta1, out _eps);
+
+        this._d = d;
+        this._lambda = lambda;
+        this._n_o = n_o;
+        this._n_e = n_e;
+        this._eps = eps;
+
+        this._beta0 = beta0 * Math.PI / 180.0;
+        this._beta1 = beta1 * Math.PI / 180.0;
+
+        this._I_x = I_x;
+        this._I_y = I_y;
+        this._I_z = I_z;
+
+        this._dx = 1.0 / (double)_I_x;
+        this._dy = 1.0 / (double)_I_y;
+        this._dz = 1.0 / (double)_I_z;
+
+        this._dz_R = _d / (Nz * _I_z);
+        this._fake = 2.0 * Math.PI * _dz_R / _lambda;
+        this._cos_fo = Math.Cos(_fake * _n_o);
+        this._sin_fo = Math.Sin(_fake * _n_o);
+
+        this._cos_pol0 = Math.Cos(_beta0);
+        this._sin_pol0 = Math.Sin(_beta0);
+        this._cos_pol1 = Math.Cos(_beta1);
+        this._sin_pol1 = Math.Sin(_beta1);
     }
 
-    public Interferometry(string file, int Nx, int Ny, int Nz)
+    public Interferometry(string file, int Nx, int Ny, int Nz, double d, double lambda, double n_o, double n_e, 
+                            double beta0, double beta1, int I_x, int I_y, int I_z, double eps)
     {
         this._datoteka = File.ReadAllLines(file);
 
@@ -60,8 +129,64 @@ public class Interferometry
 
         _n = new double[_Nx, _Ny, _Nz, 3];
         IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+
+        this._d = d;
+        this._lambda = lambda;
+        this._n_o = n_o;
+        this._n_e = n_e;
+        this._eps = eps;
+
+        this._beta0 = beta0 * Math.PI / 180.0;
+        this._beta1 = beta1 * Math.PI / 180.0;
+
+        this._I_x = I_x;
+        this._I_y = I_y;
+        this._I_z = I_z;
+
+        this._dx = 1.0 / (double)_I_x;
+        this._dy = 1.0 / (double)_I_y;
+        this._dz = 1.0 / (double)_I_z;
+
+        this._dz_R = _d / (Nz * _I_z);
+        this._fake = 2.0 * Math.PI * _dz_R / _lambda;
+        this._cos_fo = Math.Cos(_fake * _n_o);
+        this._sin_fo = Math.Sin(_fake * _n_o);
+
+        this._cos_pol0 = Math.Cos(_beta0);
+        this._sin_pol0 = Math.Sin(_beta0);
+        this._cos_pol1 = Math.Cos(_beta1);
+        this._sin_pol1 = Math.Sin(_beta1);
     }
+    
+    
+    public Interferometry(string file, string parameters_file)
+    {
+        this._datoteka = File.ReadAllLines(file);
+
+        IO_functions.Parse_POM_parameters(parameters_file, out _Nx, out _Ny, out _Nz, out _d, out _lambda, 
+                            out _n_o, out _n_e, out _I_x, out _I_y, out _I_z, out _beta0, out _beta1, out _eps);
+
+        this._n = new double[_Nx, _Ny, _Nz, 3];
+        IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+
+        this._dx = 1.0 / (double)_I_x;
+        this._dy = 1.0 / (double)_I_y;
+        this._dz = 1.0 / (double)_I_z;
+
+        this._dz_R = _d / (Nz * _I_z);
+        this._fake = 2.0 * Math.PI * _dz_R / _lambda;
+        this._cos_fo = Math.Cos(_fake * _n_o);
+        this._sin_fo = Math.Sin(_fake * _n_o);
+
+        this._cos_pol0 = Math.Cos(_beta0);
+        this._sin_pol0 = Math.Sin(_beta0);
+        this._cos_pol1 = Math.Cos(_beta1);
+        this._sin_pol1 = Math.Sin(_beta1);
+    }
+
     #endregion
+
+    #region Class functions
 
     private Ray Jones_matrix_multiplication(Ray E, double[] n)
     {
@@ -182,4 +307,6 @@ public class Interferometry
 
         return Intensity;
     }
+    
+    #endregion
 }

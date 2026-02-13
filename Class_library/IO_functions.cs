@@ -5,6 +5,8 @@ namespace Class_library;
 
 public static class IO_functions
 {
+    #region Input functions
+
     /// <summary>
     /// Determines size of 3D array from input file
     /// </summary>
@@ -72,30 +74,70 @@ public static class IO_functions
         }
     }
 
-    /// <summary>
-    /// Creates an .md file containing the simulation parameters
-    /// </summary>
-    /// <param name="Q">Input tensor field</param>
-    /// <param name="P">Input parameter set</param>
-    public static void Parameters_output(Q_tensor Q, Parameters P)
+    public static void Parse_POM_parameters(string file, out int Nx, out int Ny, out int Nz, out double d, out double lambda,
+                                        out double n_o, out double n_e, out int I_x, out int I_y, out int I_z, 
+                                        out double beta0, out double beta1, out double eps)
     {
-        using (StreamWriter writer = new StreamWriter("Parameters.md", false))
-        {
-            writer.WriteLine("model: Time independent");
-            writer.WriteLine("Nx: {0}", Q.Nx);
-            writer.WriteLine("Ny: {0}", Q.Ny);
-            writer.WriteLine("Nz: {0}", Q.Nz);
-            writer.WriteLine("a: {0}", P.a);
-            writer.WriteLine("t: {0}", P.t);
-            writer.WriteLine("w: {0}", P.w);
-            writer.WriteLine("itmax: {0}", P.itmax);
-            writer.WriteLine("deps: {0}", P.delta_eps);
-            writer.WriteLine("dmu: {0}", P.delta_mu);
-            writer.WriteLine();
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
 
+        Nx = 0; Ny = 0; Nz = 0;
+        d = 0.0; lambda = 0.0; n_o = 0.0; n_e = 0.0;
+        beta0 = 0.0; beta1 = 0.0; eps = 0.0;
+        I_x = 0; I_y = 0; I_z = 0;
+
+        foreach(string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "Nx":
+                    Nx = int.Parse(data[1]);
+                    break;
+                case "Ny":
+                    Ny = int.Parse(data[1]);
+                    break;
+                case "Nz":
+                    Nz = int.Parse(data[1]);
+                    break;
+                case "d":
+                    d = double.Parse(data[1]);
+                    break;
+                case "lambda":
+                    lambda = double.Parse(data[1]);
+                    break;
+                case "n_o":
+                    n_o = double.Parse(data[1]);
+                    break;
+                case "n_e":
+                    n_e = double.Parse(data[1]);
+                    break;
+                case "beta0":
+                    beta0 = double.Parse(data[1]);
+                    break;
+                case "beta1":
+                    beta1 = double.Parse(data[1]);
+                    break;
+                case "eps":
+                    eps = double.Parse(data[1]);
+                    break;
+                case "I_x":
+                    I_x = int.Parse(data[1]);
+                    break;
+                case "I_y":
+                    I_y = int.Parse(data[1]);
+                    break;
+                case "I_z":
+                    I_z = int.Parse(data[1]);
+                    break;
+            }
         }
     }
 
+    
+    #endregion
+    
     #region POVray output functions
 
     /// <summary>
@@ -670,9 +712,9 @@ public static class IO_functions
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_3D.gp"), false))
         {
             writer.WriteLine("reset");
-            writer.WriteLine("set terminal png size 800,800 lw 5");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
             writer.WriteLine("unset title");
-            writer.WriteLine("unset border");
+            writer.WriteLine("set border 4095");
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
             writer.WriteLine("unset key");
@@ -693,12 +735,51 @@ public static class IO_functions
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.WriteLine("    splot [0:{0}] [0:{1}] [0:{2}] data using 1:2 with points}", Nx, Ny, Nz);
+            writer.WriteLine("    splot [0:{0}] [0:{1}] [0:{2}] data using 1:2:3 with points}", Nx, Ny, Nz);
         }
     }
 
-    #endregion
+    public static void GNUplot_heatmap(string dir, string name)
+    {
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("unset key");
+            writer.WriteLine("set palette gray");
+            writer.WriteLine("do for [data in FILES]{");
+            writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
+            writer.WriteLine("    set output filename");
+            writer.WriteLine("    plot data with image}");
+        }
+    }
     
+    #endregion
+
+    public static void GNUplot_heatmap_from_array(string dir, string name, double[,] data)
+    {
+        using (StreamWriter writer = new StreamWriter("tmp.txt", false))
+        {
+            for (int i = 0; i < data.GetLength(0); i++)
+            {
+                for (int j = 0; j < data.GetLength(1); j++)
+                {
+                    writer.WriteLine("{0,4} {1,4} {2,6:F3}", i, j, data[i, j]);
+                }
+            }
+        }
+        GNUplot_heatmap(dir, name);
+
+        string line = "gnuplot -p " + name;
+        System.Diagnostics.Process.Start("CMD.exe", line);
+        File.Delete("tmp.txt");
+    }
+
+    #region Text output functions
+
     /// <summary>
     /// Writes the entire tensor field into a simple text file
     /// </summary>
@@ -751,4 +832,30 @@ public static class IO_functions
             }
         }
     }
+
+    /// <summary>
+    /// Creates an .md file containing the simulation parameters
+    /// </summary>
+    /// <param name="Q">Input tensor field</param>
+    /// <param name="P">Input parameter set</param>
+    public static void Parameters_output(Q_tensor Q, Parameters P)
+    {
+        using (StreamWriter writer = new StreamWriter("Parameters.md", false))
+        {
+            writer.WriteLine("model: Time independent");
+            writer.WriteLine("Nx: {0}", Q.Nx);
+            writer.WriteLine("Ny: {0}", Q.Ny);
+            writer.WriteLine("Nz: {0}", Q.Nz);
+            writer.WriteLine("a: {0}", P.a);
+            writer.WriteLine("t: {0}", P.t);
+            writer.WriteLine("w: {0}", P.w);
+            writer.WriteLine("itmax: {0}", P.itmax);
+            writer.WriteLine("deps: {0}", P.delta_eps);
+            writer.WriteLine("dmu: {0}", P.delta_mu);
+            writer.WriteLine();
+
+        }
+    }
+
+    #endregion
 }
