@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 
 namespace Class_library;
 
@@ -25,5 +26,19 @@ public static class System_functions
             default:
                 return "OTHER";
         }
+    }
+
+    public static void Run_GNUplot_script(string gp_file)
+    {
+        Process plot = new Process();
+        plot.StartInfo.FileName = "/usr/local/bin/gnuplot";
+        plot.StartInfo.UseShellExecute = false;
+        plot.StartInfo.RedirectStandardInput = true;
+        plot.Start();
+
+        StreamWriter sw = plot.StandardInput;
+        sw.WriteLine("load '{0}'", gp_file);
+        sw.Flush();
+
     }
 }

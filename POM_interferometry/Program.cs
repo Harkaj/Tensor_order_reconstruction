@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using Class_library;
 
 namespace POM_interferometry;
@@ -15,11 +16,9 @@ public class Program
         }
         
         Interferometry run = new Interferometry(args[0], args[1]);
-
         double[,] II = run.Jones_matrix_all_beams();
 
-        IO_functions.GNUplot_heatmap_from_array("", "", II);
-        
+        IO_functions.GNUplot_heatmap_from_array("GNUplot", "Interferometry", II);
         Console.WriteLine("{0}  {1}", args[0], args[1]);
         
         return 0;

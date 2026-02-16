@@ -114,10 +114,10 @@ public static class IO_functions
                     n_e = double.Parse(data[1]);
                     break;
                 case "beta0":
-                    beta0 = double.Parse(data[1]);
+                    beta0 = double.Parse(data[1]) * Math.PI / 180.0;
                     break;
                 case "beta1":
-                    beta1 = double.Parse(data[1]);
+                    beta1 = double.Parse(data[1]) * Math.PI / 180.0;;
                     break;
                 case "eps":
                     eps = double.Parse(data[1]);
@@ -147,6 +147,8 @@ public static class IO_functions
     /// <param name="N_files">Number of files</param>
     public static void POVray_ini_script(string dir, int N_files)
     {
+        Check_directory_existence(dir);
+
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Script.ini"), false))
         {
             writer.WriteLine("Input_File_Name=Script.pov");
@@ -178,6 +180,8 @@ public static class IO_functions
     /// <param name="N_r">Number of the plane</param>
     public static void POVray_ini_script(string dir, int N_files, int N_r)
     {
+        Check_directory_existence(dir);
+
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Script.ini"), false))
         {
             writer.WriteLine("Input_File_Name=Script{0}_.pov", N_r.ToString());
@@ -666,6 +670,8 @@ public static class IO_functions
     /// <param name="Ny">System size in y</param>
     public static void GNUplot_beta_2D(string dir, int Nx, int Ny)
     {
+        Check_directory_existence(dir);
+
         string OS = System_functions.Determine_OS().ToUpper();
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_2D.gp"), false))
@@ -707,6 +713,7 @@ public static class IO_functions
     /// <param name="Ny">System size in y</param>
     public static void GNUplot_beta_3D(string dir, int Nx, int Ny, int Nz)
     {
+        Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_3D.gp"), false))
@@ -739,8 +746,74 @@ public static class IO_functions
         }
     }
 
-    public static void GNUplot_heatmap(string dir, string name)
+    /// <summary>
+    /// Writes a GNUplot heatmap script for the text file
+    /// </summary>
+    /// <param name="dir">Directory of the output GNUplot script</param>
+    /// <param name="name">Name of the input text file</param>
+    /// <returns>GNUplot file name</returns>
+    public static string GNUplot_heatmap(string dir, string name)
     {
+        Check_directory_existence(dir);
+        string name_out = Path.Combine(dir, name.Substring(0, name.Length - 4));
+        name_out += "_GNU.gp";
+
+        using (StreamWriter writer = new StreamWriter(name_out, false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
+            writer.WriteLine("set output '{0}.png'", name_out.Substring(0, name_out.Length - 3));
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("set cbrange [0:1]");
+            writer.WriteLine("unset colorbox");
+            writer.WriteLine("unset key");
+            writer.WriteLine("set palette gray");
+            writer.WriteLine("plot '{0}' using 1:2:3 with image", Path.Combine(dir, name));
+        }
+
+        return name_out;
+    }
+    
+    /// <summary>
+    /// Writes a GNUplot heatmap script for the text file
+    /// </summary>
+    /// <param name="name">Name of the input text file</param>
+    /// <returns>GNUplot file name</returns>
+    public static string GNUplot_heatmap(string name)
+    {
+        string name_out = name.Substring(0, name.Length - 4);
+        name_out += "_GNU.gp";
+
+        using (StreamWriter writer = new StreamWriter(name_out, false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
+            writer.WriteLine("set output '{0}_GNU.png'", name.Substring(0, name.Length - 4));
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("set cbrange [0:1]");
+            writer.WriteLine("unset colorbox");
+            writer.WriteLine("unset key");
+            writer.WriteLine("set palette gray");
+            writer.WriteLine("plot '{0}' using 1:2:3 with image", name);
+        }
+
+        return name_out;
+    }
+
+    /// <summary>
+    /// Writes a GNUplot heatmap script for all .txt file in the folder
+    /// </summary>
+    /// <param name="dir">Directory of the output GNUplot script</param>
+    /// <param name="name">Name of the output GNUplot file</param>
+    public static void GNUplot_heatmap_multifile(string dir, string name)
+    {
+        Check_directory_existence(dir);
+        string OS = System_functions.Determine_OS().ToUpper();
+
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
             writer.WriteLine("reset");
@@ -748,35 +821,100 @@ public static class IO_functions
             writer.WriteLine("unset title");
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
+            writer.WriteLine("unset cbrange [0:1]");
+            writer.WriteLine("unset colorbox");
             writer.WriteLine("unset key");
             writer.WriteLine("set palette gray");
+
+            switch (OS)
+            {
+                case "WIN":
+                    writer.WriteLine("FILES = system(\"dir /b *.txt\")");
+                    break;
+                case "UNIX":
+                    writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
+                    break;
+                default:
+                    writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
+                    break;
+            }
+
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.WriteLine("    plot data with image}");
+            writer.WriteLine("    plot data using 1:2:3 with image}");
+        }
+    }
+
+    /// <summary>
+    /// Writes a GNUplot script for all .txt file in the folder
+    /// </summary>
+    /// <param name="name">Name of the output GNUplot file</param>
+    public static void GNUplot_heatmap_multifile(string name)
+    {
+        string OS = System_functions.Determine_OS().ToUpper();
+
+        using (StreamWriter writer = new StreamWriter(name, false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("unset cbrange [0:1]");
+            writer.WriteLine("unset colorbox");
+            writer.WriteLine("unset key");
+            writer.WriteLine("set palette gray");
+
+            switch (OS)
+            {
+                case "WIN":
+                    writer.WriteLine("FILES = system(\"dir /b *.txt\")");
+                    break;
+                case "UNIX":
+                    writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
+                    break;
+                default:
+                    writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
+                    break;
+            }
+
+            writer.WriteLine("do for [data in FILES]{");
+            writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
+            writer.WriteLine("    set output filename");
+            writer.WriteLine("    plot data using 1:2:3 with image}");
         }
     }
     
-    #endregion
-
+    /// <summary>
+    /// Writes a GNUplot heatmap script for the input data array
+    /// </summary>
+    /// <param name="dir">Directory of the output GNUplot script</param>
+    /// <param name="name">Name of the output GNUplot file</param>
+    /// <param name="data">Input data array</param>
     public static void GNUplot_heatmap_from_array(string dir, string name, double[,] data)
     {
-        using (StreamWriter writer = new StreamWriter("tmp.txt", false))
+        Check_directory_existence(dir);
+
+        string name_tmp = name + ".txt";
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name_tmp), false))
         {
             for (int i = 0; i < data.GetLength(0); i++)
             {
                 for (int j = 0; j < data.GetLength(1); j++)
                 {
-                    writer.WriteLine("{0,4} {1,4} {2,6:F3}", i, j, data[i, j]);
+                    writer.WriteLine("{0,4} {1,4} {2,8:F6}", i, j, data[i, j]);
                 }
+                    writer.WriteLine();
             }
         }
-        GNUplot_heatmap(dir, name);
-
-        string line = "gnuplot -p " + name;
-        System.Diagnostics.Process.Start("CMD.exe", line);
-        File.Delete("tmp.txt");
+        string GNU_name = GNUplot_heatmap(dir, name_tmp);
+        System_functions.Run_GNUplot_script(GNU_name);
+        System.Threading.Thread.Sleep(5000);
+        File.Delete(Path.Combine(dir, name_tmp));
     }
+    
+    #endregion
 
     #region Text output functions
 
@@ -788,6 +926,8 @@ public static class IO_functions
     /// <param name="file_extension">File extension for text file (.txt, .dat, .md)</param>
     public static void Text_tensor_field(string dir, Q_tensor Q, string file_extension)
     {
+        Check_directory_existence(dir);
+
         string name = "Tensor_field";
         name = name + file_extension;
 
@@ -815,6 +955,8 @@ public static class IO_functions
     /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_points(string dir,  string name, double[,,] field, double val_critical)
     {
+        Check_directory_existence(dir);
+
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
             for (int i = 0; i < field.GetLength(0); i++)
@@ -855,6 +997,15 @@ public static class IO_functions
             writer.WriteLine();
 
         }
+    }
+
+    #endregion
+
+    #region Other functions
+
+    public static void Check_directory_existence(string dir)
+    {
+        if (!Directory.Exists(dir)) { Directory.CreateDirectory(dir); }
     }
 
     #endregion
