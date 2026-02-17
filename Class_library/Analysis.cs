@@ -91,6 +91,16 @@ public class Analysis
     }
 
     /// <summary>
+    /// Calculates half of trace Q*Q
+    /// </summary>
+    /// <param name="QQ">Input struct of the parameters</param>
+    /// <returns></returns>
+    public static double Half_trQ_square(Q_tensor.Q_point QQ)
+    {
+        double result = 3.0 * QQ.q1 * QQ.q1 + QQ.q2 * QQ.q2 + QQ.q3 * QQ.q3 + QQ.q4 * QQ.q4 + QQ.q5 * QQ.q5;
+        return result;
+    }
+    /// <summary>
     /// Izračuna trace od Q*Q
     /// </summary>
     /// <param name="q1"></param>

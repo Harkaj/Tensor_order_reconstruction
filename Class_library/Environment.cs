@@ -23,6 +23,7 @@ public class Q_tensor
     public double[,,,] surface_normal, E, B;
     public double[,] defects_up, defects_down;
     public int[,,] Q_type;
+    public struct Q_point { public double q1, q2, q3, q4, q5; }
     #endregion
 
     #region Class gets
@@ -452,6 +453,20 @@ public class Q_tensor
         q3 = this.Q3[i, j, k];
         q4 = this.Q4[i, j, k];
         q5 = this.Q5[i, j, k];
+    }
+
+    public Q_point Q_values(int i, int j, int k)
+    {
+        Q_point QQ = new Q_point
+        {
+            q1 = this.Q1[i, j, k],
+            q2 = this.Q2[i, j, k],
+            q3 = this.Q3[i, j, k],
+            q4 = this.Q4[i, j, k],
+            q5 = this.Q5[i, j, k]
+        };
+
+        return QQ;
     }
 
     public void E_B_values(int i, int j, int k, out double[] E, out double[] B)

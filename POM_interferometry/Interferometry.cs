@@ -11,10 +11,7 @@ public class Interferometry
     private readonly double _fake, _dz_R, _cos_fo, _sin_fo,_cos_pol0, _sin_pol0, _cos_pol1, _sin_pol1;
     private readonly double[,,,] _n;
     private string[] _datoteka;
-    struct Ray
-    {
-        public double Ex_Re, Ex_Im, Ey_Re, Ey_Im;        
-    }
+    struct Ray { public double Ex_Re, Ex_Im, Ey_Re, Ey_Im; }
     #endregion
 
     #region Class gets
@@ -42,6 +39,7 @@ public class Interferometry
     #endregion
 
     #region Class constructors
+
     public Interferometry(string file)
     {
         this._datoteka = File.ReadAllLines(file);
@@ -67,7 +65,7 @@ public class Interferometry
         this._dy = 1.0 / (double)_I_y;
         this._dz = 1.0 / (double)_I_z;
 
-        this._dz_R = _d / (Nz * _I_z);
+        this._dz_R = _d / (_Nz * _I_z);
         this._fake = 2.0 * Math.PI * _dz_R / _lambda;
         this._cos_fo = Math.Cos(_fake * _n_o);
         this._sin_fo = Math.Sin(_fake * _n_o);
@@ -107,7 +105,7 @@ public class Interferometry
         this._dy = 1.0 / (double)_I_y;
         this._dz = 1.0 / (double)_I_z;
 
-        this._dz_R = _d / (Nz * _I_z);
+        this._dz_R = _d / (_Nz * _I_z);
         this._fake = 2.0 * Math.PI * _dz_R / _lambda;
         this._cos_fo = Math.Cos(_fake * _n_o);
         this._sin_fo = Math.Sin(_fake * _n_o);
@@ -147,7 +145,7 @@ public class Interferometry
         this._dy = 1.0 / (double)_I_y;
         this._dz = 1.0 / (double)_I_z;
 
-        this._dz_R = _d / (Nz * _I_z);
+        this._dz_R = _d / (_Nz * _I_z);
         this._fake = 2.0 * Math.PI * _dz_R / _lambda;
         this._cos_fo = Math.Cos(_fake * _n_o);
         this._sin_fo = Math.Sin(_fake * _n_o);
@@ -173,7 +171,7 @@ public class Interferometry
         this._dy = 1.0 / (double)_I_y;
         this._dz = 1.0 / (double)_I_z;
 
-        this._dz_R = _d / (Nz * _I_z);
+        this._dz_R = _d / (_Nz * _I_z);
         this._fake = 2.0 * Math.PI * _dz_R / _lambda;
         this._cos_fo = Math.Cos(_fake * _n_o);
         this._sin_fo = Math.Sin(_fake * _n_o);
@@ -204,7 +202,7 @@ public class Interferometry
 
         #region Re and Im components of the polarization matrix
 
-        if (Math.Abs(n[2]) > 1.0 - eps)
+        if (Math.Abs(n[2]) > 1.0 - _eps)
         {
             P11Re = _cos_fo;
             P11Im = _sin_fo;
