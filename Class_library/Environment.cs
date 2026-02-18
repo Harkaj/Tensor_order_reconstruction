@@ -23,7 +23,11 @@ public class Q_tensor
     public double[,,,] surface_normal, E, B;
     public double[,] defects_up, defects_down;
     public int[,,] Q_type;
-    public struct Q_point { public double q1, q2, q3, q4, q5; }
+    public struct Q_point 
+    { 
+        public double q1, q2, q3, q4, q5; 
+        public double[] E, B;
+    }
     #endregion
 
     #region Class gets
@@ -70,6 +74,10 @@ public class Q_tensor
 
         this.E = new double[_Nx, _Ny, _Nz, 3];
         this.B = new double[_Nx, _Ny, _Nz, 3];
+
+
+        this.defects_up = new double[4, 3];
+        this.defects_down = new double[4, 3];
 
         #endregion
     }
@@ -463,7 +471,9 @@ public class Q_tensor
             q2 = this.Q2[i, j, k],
             q3 = this.Q3[i, j, k],
             q4 = this.Q4[i, j, k],
-            q5 = this.Q5[i, j, k]
+            q5 = this.Q5[i, j, k],
+            E = new double[3] {this.E[i, j, k, 0], this.E[i, j, k, 1], this.E[i, j, k, 2]},
+            B = new double[3] {this.B[i, j, k, 0], this.B[i, j, k, 1], this.B[i, j, k, 2]}
         };
 
         return QQ;
@@ -471,16 +481,8 @@ public class Q_tensor
 
     public void E_B_values(int i, int j, int k, out double[] E, out double[] B)
     {
-        E = new double[3];
-        B = new double[3];
-
-        E[0] = this.E[i, j, k, 0];
-        E[1] = this.E[i, j, k, 1];
-        E[2] = this.E[i, j, k, 2];
-
-        B[0] = this.B[i, j, k, 0];
-        B[1] = this.B[i, j, k, 1];
-        B[2] = this.B[i, j, k, 2];
+        E = new double[3] {this.E[i, j, k, 0], this.E[i, j, k, 1], this.E[i, j, k, 2]};
+        B = new double[3] {this.B[i, j, k, 0], this.B[i, j, k, 1], this.B[i, j, k, 2]};
     }
 
     #region Starting tensor field
@@ -747,6 +749,7 @@ public class Q_tensor
     }
     
     #endregion
+
     #endregion
 }
 
