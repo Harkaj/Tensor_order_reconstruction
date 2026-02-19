@@ -910,7 +910,7 @@ public static class IO_functions
         }
         string GNU_name = GNUplot_heatmap(dir, name_tmp);
         System_functions.Run_GNUplot_script(GNU_name);
-        System.Threading.Thread.Sleep(5000);
+        Thread.Sleep(500);
         File.Delete(Path.Combine(dir, name_tmp));
     }
     
@@ -969,6 +969,27 @@ public static class IO_functions
                         {
                             writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k);
                         }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void Text_critical_beta(string dir,  string name, Q_tensor Q, double val_critical)
+    {
+        Check_directory_existence(dir);
+        double beta;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                     }
                 }
             }

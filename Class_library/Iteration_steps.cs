@@ -1,11 +1,17 @@
 using System;
+using System.Threading;
 
 namespace Class_library;
 
 public class Minimization
 {
+    private readonly int _it_max;
     protected Q_tensor _Q;
     protected Parameters _P;
+
+    public int it_max { get { return this._it_max; } }
+
+    static Barrier _barrier = new Barrier(5);
 
     public Minimization(Q_tensor Q, Parameters P)
     {
@@ -13,6 +19,71 @@ public class Minimization
         this._P = new Parameters(P);
     }
 
+
+    #region Threads
+
+    public void Iteration()
+    {
+        new Thread (Thread_Q1).Start();
+        new Thread (Thread_Q2).Start();
+        new Thread (Thread_Q3).Start();
+        new Thread (Thread_Q4).Start();
+        new Thread (Thread_Q5).Start();
+    }
+    
+    private void Thread_Q1()
+    {
+        for (int i = 0; i < _it_max; i++)
+        {
+            Iteration_Q1();
+            _barrier.SignalAndWait();
+        }
+    }
+    private void Thread_Q2()
+    {
+        for (int i = 0; i < _it_max; i++)
+        {
+            Iteration_Q2();
+            _barrier.SignalAndWait();
+        }
+    }
+    private void Thread_Q3()
+    {
+        for (int i = 0; i < _it_max; i++)
+        {
+            Iteration_Q3();
+            _barrier.SignalAndWait();
+        }
+    }
+    private void Thread_Q4()
+    {
+        for (int i = 0; i < _it_max; i++)
+        {
+            Iteration_Q4();
+            _barrier.SignalAndWait();
+        }
+    }
+    private void Thread_Q5()
+    {
+        for (int i = 0; i < _it_max; i++)
+        {
+            Iteration_Q5();
+            _barrier.SignalAndWait();
+        }
+    }
+
+    private void Post_phase_action()
+    {
+        Interface_interactions(_Q);
+        _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
+        _Q.Q2 = (double[,,])_Q.Q2_n.Clone();
+        _Q.Q3 = (double[,,])_Q.Q3_n.Clone();
+        _Q.Q4 = (double[,,])_Q.Q4_n.Clone();
+        _Q.Q5 = (double[,,])_Q.Q5_n.Clone();
+
+        
+    }
+    #endregion
 
     #region Single full system iterations
 
@@ -88,7 +159,6 @@ public class Minimization
     }
 
     #endregion
-
 
     #region Next value calculation
 
