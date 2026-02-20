@@ -5,18 +5,22 @@ namespace Class_library;
 
 public class Minimization
 {
-    private readonly int _it_max;
+    private readonly int _it_max, _it_out;
     protected Q_tensor _Q;
     protected Parameters _P;
 
     public int it_max { get { return this._it_max; } }
+    public int it_out { get { return this._it_out; } }
 
-    static Barrier _barrier = new Barrier(5);
+    Barrier _barrier = new Barrier(5);//, (b) => Post_phase_action(b.CurrentPhaseNumber));
 
-    public Minimization(Q_tensor Q, Parameters P)
+    public Minimization(Q_tensor Q, Parameters P, int it_max, int it_out)
     {
         this._Q = new Q_tensor(Q);
         this._P = new Parameters(P);
+
+        this._it_max = it_max;
+        this._it_out = it_out;
     }
 
 
@@ -24,6 +28,11 @@ public class Minimization
 
     public void Iteration()
     {
+        string[] files = Directory.GetFiles("Beta");
+        foreach (string file in files)
+        {
+            File.Delete(file);
+        }
         new Thread (Thread_Q1).Start();
         new Thread (Thread_Q2).Start();
         new Thread (Thread_Q3).Start();
@@ -36,6 +45,7 @@ public class Minimization
         for (int i = 0; i < _it_max; i++)
         {
             Iteration_Q1();
+            _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
             _barrier.SignalAndWait();
         }
     }
@@ -44,6 +54,7 @@ public class Minimization
         for (int i = 0; i < _it_max; i++)
         {
             Iteration_Q2();
+            _Q.Q2 = (double[,,])_Q.Q2_n.Clone();
             _barrier.SignalAndWait();
         }
     }
@@ -52,6 +63,7 @@ public class Minimization
         for (int i = 0; i < _it_max; i++)
         {
             Iteration_Q3();
+            _Q.Q3 = (double[,,])_Q.Q3_n.Clone();
             _barrier.SignalAndWait();
         }
     }
@@ -60,6 +72,7 @@ public class Minimization
         for (int i = 0; i < _it_max; i++)
         {
             Iteration_Q4();
+            _Q.Q4 = (double[,,])_Q.Q4_n.Clone();
             _barrier.SignalAndWait();
         }
     }
@@ -68,26 +81,23 @@ public class Minimization
         for (int i = 0; i < _it_max; i++)
         {
             Iteration_Q5();
+            _Q.Q5 = (double[,,])_Q.Q5_n.Clone();
             _barrier.SignalAndWait();
         }
     }
 
-    private void Post_phase_action()
+    private void Post_phase_action(long it)
     {
-        Interface_interactions(_Q);
-        _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
-        _Q.Q2 = (double[,,])_Q.Q2_n.Clone();
-        _Q.Q3 = (double[,,])_Q.Q3_n.Clone();
-        _Q.Q4 = (double[,,])_Q.Q4_n.Clone();
-        _Q.Q5 = (double[,,])_Q.Q5_n.Clone();
-
-        
+        if (it % _it_out == 0)
+        {
+            IO_functions.Text_critical_beta("Beta", "Beta.txt", _Q, Parameters.beta_c);
+        }
     }
     #endregion
 
     #region Single full system iterations
 
-    public void Iteration_Q1()
+    private void Iteration_Q1()
     {
         for (int i = 0; i < _Q.Nx; i++)
         {
@@ -95,13 +105,41 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
-                    _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
+                    switch (_Q.Q_type[i, j, k])
+                    {
+                        case Q_tensor.LC:
+                        case Q_tensor.B_PERIODIC:
+                            _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
+                            break;
+                        case Q_tensor.B_FREE:
+                            if (i == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i + 1, j, k]; }
+                            else if (j == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j + 1, k]; }
+                            else if (k == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j, k + 1]; }
+                            else if (i == _Q.Nx - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i - 1, j, k]; }
+                            else if (i == _Q.Ny - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j - 1, k]; }
+                            else if (i == _Q.Nz - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j, k - 1]; }
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (_P.w >= Parameters.w_c) { _Q.Q1_n[i, j, k] = _Q.Q1_i[i, j, k]; }
+                            else 
+                            {
+                                _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
+                                _Q.Q1_n[i, j, k] = (_Q.Q1[i, j, k] + _P.w * _P.dz * _Q.Q1_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                            }
+                            break;
+                        case Q_tensor.FROZEN:
+                        default:
+                            break;
+                    }
                 }
             }
         }
     }
-    public void Iteration_Q2()
+    private void Iteration_Q2()
     {
         for (int i = 0; i < _Q.Nx; i++)
         {
@@ -109,13 +147,41 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
-                    _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                    switch (_Q.Q_type[i, j, k])
+                    {
+                        case Q_tensor.LC:
+                        case Q_tensor.B_PERIODIC:
+                            _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                            break;
+                        case Q_tensor.B_FREE:
+                            if (i == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i + 1, j, k]; }
+                            else if (j == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j + 1, k]; }
+                            else if (k == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j, k + 1]; }
+                            else if (i == _Q.Nx - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i - 1, j, k]; }
+                            else if (i == _Q.Ny - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j - 1, k]; }
+                            else if (i == _Q.Nz - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j, k - 1]; }
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (_P.w >= Parameters.w_c) { _Q.Q2_n[i, j, k] = _Q.Q2_i[i, j, k]; }
+                            else 
+                            {
+                                _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                                _Q.Q2_n[i, j, k] = (_Q.Q2[i, j, k] + _P.w * _P.dz * _Q.Q2_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                            }
+                            break;
+                        case Q_tensor.FROZEN:
+                        default:
+                            break;
+                    }
                 }
             }
         }
     }
-    public void Iteration_Q3()
+    private void Iteration_Q3()
     {
         for (int i = 0; i < _Q.Nx; i++)
         {
@@ -123,13 +189,43 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
+                    switch (_Q.Q_type[i, j, k])
+                    {
+                        case Q_tensor.LC:
+                        case Q_tensor.B_PERIODIC:
+                            _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                            break;
+                        case Q_tensor.B_FREE:
+                            if (i == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i + 1, j, k]; }
+                            else if (j == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j + 1, k]; }
+                            else if (k == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j, k + 1]; }
+                            else if (i == _Q.Nx - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i - 1, j, k]; }
+                            else if (i == _Q.Ny - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j - 1, k]; }
+                            else if (i == _Q.Nz - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j, k - 1]; }
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (_P.w >= Parameters.w_c) { _Q.Q3_n[i, j, k] = _Q.Q3_i[i, j, k]; }
+                            else 
+                            {
+                                _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                                _Q.Q3_n[i, j, k] = (_Q.Q3[i, j, k] + _P.w * _P.dz * _Q.Q3_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                            }
+                            break;
+                        case Q_tensor.FROZEN:
+                        default:
+                            break;
+                    }
                     if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
                     _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
                 }
             }
         }
     }
-    public void Iteration_Q4()
+    private void Iteration_Q4()
     {
         for (int i = 0; i < _Q.Nx; i++)
         {
@@ -137,13 +233,43 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
+                    switch (_Q.Q_type[i, j, k])
+                    {
+                        case Q_tensor.LC:
+                        case Q_tensor.B_PERIODIC:
+                            _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
+                            break;
+                        case Q_tensor.B_FREE:
+                            if (i == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i + 1, j, k]; }
+                            else if (j == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j + 1, k]; }
+                            else if (k == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j, k + 1]; }
+                            else if (i == _Q.Nx - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i - 1, j, k]; }
+                            else if (i == _Q.Ny - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j - 1, k]; }
+                            else if (i == _Q.Nz - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j, k - 1]; }
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (_P.w >= Parameters.w_c) { _Q.Q4_n[i, j, k] = _Q.Q4_i[i, j, k]; }
+                            else 
+                            {
+                                _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
+                                _Q.Q4_n[i, j, k] = (_Q.Q4[i, j, k] + _P.w * _P.dz * _Q.Q4_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                            }
+                            break;
+                        case Q_tensor.FROZEN:
+                        default:
+                            break;
+                    }
                     if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
                     _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
                 }
             }
         }
     }
-    public void Iteration_Q5()
+    private void Iteration_Q5()
     {
         for (int i = 0; i < _Q.Nx; i++)
         {
@@ -151,6 +277,36 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
+                    switch (_Q.Q_type[i, j, k])
+                    {
+                        case Q_tensor.LC:
+                        case Q_tensor.B_PERIODIC:
+                            _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
+                            break;
+                        case Q_tensor.B_FREE:
+                            if (i == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i + 1, j, k]; }
+                            else if (j == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j + 1, k]; }
+                            else if (k == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j, k + 1]; }
+                            else if (i == _Q.Nx - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i - 1, j, k]; }
+                            else if (i == _Q.Ny - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j - 1, k]; }
+                            else if (i == _Q.Nz - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j, k - 1]; }
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (_P.w >= Parameters.w_c) { _Q.Q5_n[i, j, k] = _Q.Q5_i[i, j, k]; }
+                            else 
+                            {
+                                _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
+                                _Q.Q5_n[i, j, k] = (_Q.Q5[i, j, k] + _P.w * _P.dz * _Q.Q5_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                            }
+                            break;
+                        case Q_tensor.FROZEN:
+                        default:
+                            break;
+                    }
                     if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
                     _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
                 }
@@ -162,7 +318,7 @@ public class Minimization
 
     #region Next value calculation
 
-    public virtual double Next_value_Q1(int i, int j, int k)
+    protected virtual double Next_value_Q1(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
         Q_tensor.Q_point QQ1 = _Q.Q_values(i, j, k);
@@ -177,7 +333,7 @@ public class Minimization
 
         return result;
     }
-    public virtual double Next_value_Q2(int i, int j, int k)
+    protected virtual double Next_value_Q2(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
         Q_tensor.Q_point QQ2 = _Q.Q_values(i, j, k);
@@ -192,7 +348,7 @@ public class Minimization
 
         return result;
     }
-    public virtual double Next_value_Q3(int i, int j, int k)
+    protected virtual double Next_value_Q3(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
         Q_tensor.Q_point QQ3 = _Q.Q_values(i, j, k);
@@ -207,7 +363,7 @@ public class Minimization
 
         return result;
     }
-    public virtual double Next_value_Q4(int i, int j, int k)
+    protected virtual double Next_value_Q4(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
         Q_tensor.Q_point QQ4 = _Q.Q_values(i, j, k);
@@ -222,7 +378,7 @@ public class Minimization
 
         return result;
     }
-    public virtual double Next_value_Q5(int i, int j, int k)
+    protected virtual double Next_value_Q5(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
         Q_tensor.Q_point QQ5 = _Q.Q_values(i, j, k);
@@ -346,7 +502,7 @@ public class Minimization
 
     #region Surface terms
 
-    public void Interface_interactions(Q_tensor Q)
+    private void Interface_interactions()
     {
         for (int i = 0; i < _Q.Nx; i++)
         {
@@ -494,7 +650,7 @@ public class Minimization
 
 public class Time_evolution : Minimization
 {
-    public Time_evolution(Q_tensor Q, Parameters P) : base(Q, P) { }
+    public Time_evolution(Q_tensor Q, Parameters P, int it_max, int it_out) : base(Q, P, it_max, it_out) { }
     
     protected override double Subsequent_value_Q1(Q_tensor.Q_point QQ, double EL_en)
     {
@@ -521,7 +677,7 @@ public class Time_evolution : Minimization
 
 public class Inequal_L : Minimization
 {
-    public Inequal_L(Q_tensor Q, Parameters P) : base(Q, P) { }
+    public Inequal_L(Q_tensor Q, Parameters P, int it_max, int it_out) : base(Q, P, it_max, it_out) { }
 
     protected override double Elastic_term_Q1(int i, int j, int k)
     {

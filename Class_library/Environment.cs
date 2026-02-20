@@ -6,12 +6,12 @@ public class Q_tensor
 {
     #region Class parameters and field arrays
     public const int LC = 1,
-                     FROZEN = 2,
-                     I_PLANAR = 4,
+                     B_FREE = 2,
+                     B_PERIODIC = 4,
                      I_DEGENERATE = 8,
-                     I_HOMEOTROPIC = 16,
-                     B_FREE = 32,
-                     B_PERIODIC = 64;
+                     I_PLANAR = 16,
+                     I_HOMEOTROPIC = 32,
+                     FROZEN = 64;
 
     private Random r = new Random();
     private readonly int _Nx, _Ny, _Nz;
@@ -762,6 +762,7 @@ public class Parameters
     private readonly double _L1, _L2, _L3, _L_chiral;
     private double _dx, _dy, _dz, _dxy, _dxz, _dyz, _dxyz;
     private int _nap;
+    public const double beta_c = 0.8;
     public const double w_c = 100.0;
     #endregion
 
