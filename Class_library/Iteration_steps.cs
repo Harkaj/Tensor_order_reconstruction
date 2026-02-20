@@ -12,7 +12,7 @@ public class Minimization
     public int it_max { get { return this._it_max; } }
     public int it_out { get { return this._it_out; } }
 
-    Barrier _barrier = new Barrier(5);//, (b) => Post_phase_action(b.CurrentPhaseNumber));
+    Barrier _barrier;
 
     public Minimization(Q_tensor Q, Parameters P, int it_max, int it_out)
     {
@@ -21,6 +21,8 @@ public class Minimization
 
         this._it_max = it_max;
         this._it_out = it_out;
+
+        this._barrier  = new Barrier(5, (b) => Post_phase_action(b.CurrentPhaseNumber));
     }
 
 
