@@ -24,11 +24,11 @@
     - ~~synchronization~~
 - parallel.for
 - inserts
-- surface normals
+- surface normals with boundary conditions
 - insert movement
 - simulation start
-    - new configuration
-    - existing configuration with input file
+    - ~~new configuration~~
+    - ~~existing configuration with input file~~
 
 ## IO parts
 - ~~input~~

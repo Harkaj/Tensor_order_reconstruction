@@ -28,6 +28,10 @@ public static class System_functions
         }
     }
 
+    /// <summary>
+    /// Runs specified GNUplot script from terminal
+    /// </summary>
+    /// <param name="gp_file">Path of GNUplot file</param>
     public static void Run_GNUplot_script(string gp_file)
     {
         Process plot = new Process();
@@ -40,5 +44,20 @@ public static class System_functions
         sw.WriteLine("load '{0}'", gp_file);
         sw.Flush();
 
+    }
+
+    /// <summary>
+    /// Delete files within a directory that match a pattern
+    /// </summary>
+    /// <param name="dir">Directory</param>
+    /// <param name="pattern">Pattern (e.g. "*.txt" for all .txt files)</param>
+    public static void Delete_files(string dir, string pattern)
+    {
+        string[] files = Directory.GetFiles(dir, pattern);
+
+        foreach (string file in files)
+        {
+            File.Delete(file);
+        }
     }
 }

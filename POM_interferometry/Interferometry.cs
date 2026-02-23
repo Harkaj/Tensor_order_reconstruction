@@ -10,7 +10,7 @@ public class Interferometry
     private readonly double _dx, _dy, _dz, _n_o, _n_e, _d, _lambda, _beta0, _beta1, _eps;
     private readonly double _fake, _dz_R, _cos_fo, _sin_fo,_cos_pol0, _sin_pol0, _cos_pol1, _sin_pol1;
     private readonly double[,,,] _n;
-    private string[] _datoteka;
+    private readonly string[] _datoteka;
     struct Ray { public double Ex_Re, Ex_Im, Ey_Re, Ey_Im; }
     #endregion
 

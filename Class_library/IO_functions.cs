@@ -107,7 +107,7 @@ public static class IO_functions
             Q5[ii, jj, kk] = double.Parse(data[7]);
         }
     }
-    
+
     public static void Parse_POM_parameters(string file, out int Nx, out int Ny, out int Nz, out double d, out double lambda,
                                         out double n_o, out double n_e, out int I_x, out int I_y, out int I_z, 
                                         out double beta0, out double beta1, out double eps)
@@ -151,7 +151,7 @@ public static class IO_functions
                     beta0 = double.Parse(data[1]) * Math.PI / 180.0;
                     break;
                 case "beta1":
-                    beta1 = double.Parse(data[1]) * Math.PI / 180.0;;
+                    beta1 = double.Parse(data[1]) * Math.PI / 180.0;
                     break;
                 case "eps":
                     eps = double.Parse(data[1]);
@@ -169,7 +169,77 @@ public static class IO_functions
         }
     }
 
-    
+    public static void Parse_simulation_parameters(string file, out int itmax, out double eps, out double kor, out double R_min, out double R_max,
+                                                out double a, out double t, out double w, out double dt, out double gamma,
+                                                out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        itmax = 0; 
+        eps = 0; kor = 0; R_min = 0.0; R_max = 0.0;
+        a = 0.0; t = 0.0; w = 0.0; dt = 0.0; gamma = 0.0;
+        K1 = 0.0; K2 = 0.0; K3 = 0.0; L_chiral = 0.0;
+        delta_eps = 0.0; delta_mu = 0.0;
+
+        foreach(string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "itmax":
+                    itmax = int.Parse(data[1]);
+                    break;
+                case "eps":
+                    eps = double.Parse(data[1]);
+                    break;
+                case "kor":
+                    kor = double.Parse(data[1]);
+                    break;
+                case "R_min":
+                    R_min = double.Parse(data[1]);
+                    break;
+                case "R_max":
+                    R_max = double.Parse(data[1]);
+                    break;
+                case "a":
+                    a = double.Parse(data[1]);
+                    break;
+                case "t":
+                    t = double.Parse(data[1]);
+                    break;
+                case "w":
+                    w = double.Parse(data[1]);
+                    break;
+                case "dt":
+                    dt = double.Parse(data[1]);
+                    break;
+                case "gamma":
+                    gamma = double.Parse(data[1]);
+                    break;
+                case "K1":
+                    K1 = double.Parse(data[1]);
+                    break;
+                case "K2":
+                    K2 = double.Parse(data[1]);
+                    break;
+                case "K3":
+                    K3 = double.Parse(data[1]);
+                    break;
+                case "L_chiral":
+                    L_chiral = double.Parse(data[1]);
+                    break;
+                case "delta_eps":
+                    delta_eps = double.Parse(data[1]);
+                    break;
+                case "delta_mu":
+                    delta_mu = double.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
     #endregion
     
     #region POVray output functions
@@ -958,12 +1028,12 @@ public static class IO_functions
     /// <param name="dir">Output directory</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="file_extension">File extension for text file (.txt, .dat, .md)</param>
-    public static void Text_tensor_field(string dir, Q_tensor Q, string file_extension)
+    public static void Text_tensor_field(string dir, Q_tensor Q, string extension)
     {
         Check_directory_existence(dir);
 
         string name = "Tensor_field";
-        name = name + file_extension;
+        name = name + extension;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
