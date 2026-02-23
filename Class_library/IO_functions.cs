@@ -46,10 +46,11 @@ public static class IO_functions
     /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
     /// <param name="is_nematic">True for nematic</param>
-    public static void Fill_array_3D(string[] datoteka, double[,,,] array, int Nx, int Ny, int Nz, bool is_nematic)
+    public static double[,,,] Fill_array_3D_vector(string[] datoteka, int Nx, int Ny, int Nz, bool is_nematic)
     {
         string[] data;
         string[] separators = { "\t", " " };
+        double[,,,] array = new double[Nx, Ny, Nz, 3];
 
         int ii, jj, kk;
 
@@ -72,8 +73,41 @@ public static class IO_functions
                 array[ii, jj, kk, 2] = -array[ii, jj, kk, 2];
             }
         }
+
+        return array;
     }
 
+    public static void Fill_array_3D_Q_tensor(string[] datoteka, int Nx, int Ny, int Nz, 
+                                                out double[,,] Q1, out double[,,] Q2, out double[,,] Q3, 
+                                                out double[,,] Q4, out double[,,] Q5)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+
+        int ii, jj, kk;
+
+        Q1 = new double[Nx, Ny, Nz];
+        Q2 = new double[Nx, Ny, Nz];
+        Q3 = new double[Nx, Ny, Nz];
+        Q4 = new double[Nx, Ny, Nz];
+        Q5 = new double[Nx, Ny, Nz];
+
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+
+            Q1[ii, jj, kk] = double.Parse(data[3]);
+            Q2[ii, jj, kk] = double.Parse(data[4]);
+            Q3[ii, jj, kk] = double.Parse(data[5]);
+            Q4[ii, jj, kk] = double.Parse(data[6]);
+            Q5[ii, jj, kk] = double.Parse(data[7]);
+        }
+    }
+    
     public static void Parse_POM_parameters(string file, out int Nx, out int Ny, out int Nz, out double d, out double lambda,
                                         out double n_o, out double n_e, out int I_x, out int I_y, out int I_z, 
                                         out double beta0, out double beta1, out double eps)

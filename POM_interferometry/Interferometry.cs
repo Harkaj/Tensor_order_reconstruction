@@ -45,8 +45,7 @@ public class Interferometry
         this._datoteka = File.ReadAllLines(file);
         IO_functions.Determine_size_3D(_datoteka, out _Nx, out _Ny, out _Nz);
 
-        this._n = new double[_Nx, _Ny, _Nz, 3];
-        IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+        this._n = IO_functions.Fill_array_3D_vector(_datoteka, _Nx, _Ny, _Nz, true);
 
         this._d = 10000.0;
         this._lambda = 500.0;
@@ -82,8 +81,7 @@ public class Interferometry
         this._datoteka = File.ReadAllLines(file);
         IO_functions.Determine_size_3D(_datoteka, out _Nx, out _Ny, out _Nz);
 
-        this._n = new double[_Nx, _Ny, _Nz, 3];
-        IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+        this._n = IO_functions.Fill_array_3D_vector(_datoteka, _Nx, _Ny, _Nz, true);
 
         IO_functions.Parse_POM_parameters(file, out _Nx, out _Ny, out _Nz, out _d, out _lambda, 
                             out _n_o, out _n_e, out _I_x, out _I_y, out _I_z, out _beta0, out _beta1, out _eps);
@@ -125,8 +123,7 @@ public class Interferometry
         this._Ny = Ny;
         this._Nz = Nz;
 
-        _n = new double[_Nx, _Ny, _Nz, 3];
-        IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+        _n = IO_functions.Fill_array_3D_vector(_datoteka, _Nx, _Ny, _Nz, true);
 
         this._d = d;
         this._lambda = lambda;
@@ -164,8 +161,7 @@ public class Interferometry
         IO_functions.Parse_POM_parameters(parameters_file, out _Nx, out _Ny, out _Nz, out _d, out _lambda, 
                             out _n_o, out _n_e, out _I_x, out _I_y, out _I_z, out _beta0, out _beta1, out _eps);
 
-        this._n = new double[_Nx, _Ny, _Nz, 3];
-        IO_functions.Fill_array_3D(_datoteka, _n, _Nx, _Ny, _Nz, true);
+        this._n = IO_functions.Fill_array_3D_vector(_datoteka, _Nx, _Ny, _Nz, true);
 
         this._dx = 1.0 / (double)_I_x;
         this._dy = 1.0 / (double)_I_y;
