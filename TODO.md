@@ -14,6 +14,10 @@
     - ~~homeotropic~~
     - ~~weak~~
     - defect setup
+- field
+    - ~~E~~
+    - ~~B~~
+    - inhomogeneous setup
 
 ### Next step
 - ~~relaxation~~

@@ -15,7 +15,7 @@ public class Q_tensor
 
     private Random r = new Random();
     private readonly int _Nx, _Ny, _Nz;
-    private double _phi0_upper, _phi0_lower, _phi0_bulk;
+    private double _phi0_upper, _phi0_lower, _phi0_bulk, _tt;
 
     public double[,,] Q1, Q2, Q3, Q4, Q5;
     public double[,,] Q1_n, Q2_n, Q3_n, Q4_n, Q5_n;
@@ -40,6 +40,7 @@ public class Q_tensor
     public double phi0_upper { get { return this._phi0_upper; } set { this._phi0_upper = value; } }
     public double phi0_lower { get { return this._phi0_lower; } set { this._phi0_lower = value; } }
     public double phi0_bulk { get { return this._phi0_bulk; } set { this._phi0_bulk = value; } }
+    public double tt { get { return this._tt; } set { this._tt = value; } }
     #endregion
 
     #region Class constructors
@@ -178,19 +179,25 @@ public class Q_tensor
         #endregion
     }
     
-    public Q_tensor(string file)
+    public Q_tensor(string file, bool new_Q, double tt)
     {
         string[] datoteka = File.ReadAllLines(file);
         IO_functions.Determine_size_3D(datoteka, out _Nx, out _Ny, out _Nz);
-        IO_functions.Fill_array_3D_Q_tensor(datoteka, _Nx, _Ny, _Nz, out Q1, out Q2, out Q3, out Q4, out Q5);
-
-        this.Q1_n = (double[,,])Q5.Clone();
-        this.Q2_n = (double[,,])Q5.Clone();
-        this.Q3_n = (double[,,])Q5.Clone();
-        this.Q4_n = (double[,,])Q5.Clone();
-        this.Q5_n = (double[,,])Q5.Clone();
-
+        this._tt = tt;
+        
         #region Tensor field arrays
+
+        this.Q1 = new double[_Nx, _Ny, _Nz];
+        this.Q2 = new double[_Nx, _Ny, _Nz];
+        this.Q3 = new double[_Nx, _Ny, _Nz];
+        this.Q4 = new double[_Nx, _Ny, _Nz];
+        this.Q5 = new double[_Nx, _Ny, _Nz];
+
+        this.Q1_n = new double[_Nx, _Ny, _Nz];
+        this.Q2_n = new double[_Nx, _Ny, _Nz];
+        this.Q3_n = new double[_Nx, _Ny, _Nz];
+        this.Q4_n = new double[_Nx, _Ny, _Nz];
+        this.Q5_n = new double[_Nx, _Ny, _Nz];
 
         this.Q1_i = new double[_Nx, _Ny, _Nz];
         this.Q2_i = new double[_Nx, _Ny, _Nz];
@@ -208,6 +215,16 @@ public class Q_tensor
         this.defects_down = new double[4, 3];
 
         #endregion
+
+        if (!new_Q)
+        {
+            IO_functions.Fill_array_3D_Q_tensor(datoteka, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
+            this.Q1_n = (double[,,])Q5.Clone();
+            this.Q2_n = (double[,,])Q5.Clone();
+            this.Q3_n = (double[,,])Q5.Clone();
+            this.Q4_n = (double[,,])Q5.Clone();
+            this.Q5_n = (double[,,])Q5.Clone();
+        }
     }
 
     public Q_tensor(string file, int Nx, int Ny, int Nz)
@@ -217,15 +234,21 @@ public class Q_tensor
         this._Nz = Nz;
 
         string[] datoteka = File.ReadAllLines(file);
-        IO_functions.Fill_array_3D_Q_tensor(datoteka, _Nx, _Ny, _Nz, out Q1, out Q2, out Q3, out Q4, out Q5);
-
-        this.Q1_n = (double[,,])Q5.Clone();
-        this.Q2_n = (double[,,])Q5.Clone();
-        this.Q3_n = (double[,,])Q5.Clone();
-        this.Q4_n = (double[,,])Q5.Clone();
-        this.Q5_n = (double[,,])Q5.Clone();
 
         #region Tensor field arrays
+
+        this.Q1 = new double[_Nx, _Ny, _Nz];
+        this.Q2 = new double[_Nx, _Ny, _Nz];
+        this.Q3 = new double[_Nx, _Ny, _Nz];
+        this.Q4 = new double[_Nx, _Ny, _Nz];
+        this.Q5 = new double[_Nx, _Ny, _Nz];
+
+        this.Q1_n = new double[_Nx, _Ny, _Nz];
+        this.Q2_n = new double[_Nx, _Ny, _Nz];
+        this.Q3_n = new double[_Nx, _Ny, _Nz];
+        this.Q4_n = new double[_Nx, _Ny, _Nz];
+        this.Q5_n = new double[_Nx, _Ny, _Nz];
+
 
         this.Q1_i = new double[_Nx, _Ny, _Nz];
         this.Q2_i = new double[_Nx, _Ny, _Nz];
@@ -243,12 +266,55 @@ public class Q_tensor
         this.defects_down = new double[4, 3];
 
         #endregion
+
+        IO_functions.Fill_array_3D_Q_tensor(datoteka, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
+
+        this.Q1_n = (double[,,])Q5.Clone();
+        this.Q2_n = (double[,,])Q5.Clone();
+        this.Q3_n = (double[,,])Q5.Clone();
+        this.Q4_n = (double[,,])Q5.Clone();
+        this.Q5_n = (double[,,])Q5.Clone();
     }
 
     #endregion
 
     #region Class functions
-    public void Q_state_setup(bool topbottom_boundary, string upper, string lower, string sides)
+    
+    public void Simulation_setup(string file)
+    {
+        #region Q_type setup
+
+        IO_functions.Parse_simulation_settings(file, out bool insert, out bool topbottom, out string bulk,
+                                                out string upper, out string lower, out string sides,
+                                                out _phi0_bulk, out _phi0_upper, out _phi0_lower,
+                                                out double E_val, out double B_val);
+        
+        Q_type_setup(topbottom, upper, lower, sides);
+        if (insert)
+        {
+            IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2,
+                                            out int c_x, out int c_y, out int c_z);
+            Insert_setup(type, size1, size2, c_x, c_y, c_z);
+        }
+        Q_type_cleanup();
+
+        #endregion
+
+        Q_values_initialize(upper, lower, bulk);
+
+        if (E_val > 0.0)
+        {
+            IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
+            E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
+        }
+        if (B_val > 0.0)
+        {
+            IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
+            E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
+        }
+    }
+
+    public void Q_type_setup(bool topbottom_boundary, string upper, string lower, string sides)
     {
         lower = lower.ToUpper();
         upper = upper.ToUpper();
@@ -266,7 +332,7 @@ public class Q_tensor
                     {
                         switch (lower)
                         {
-                            case "PLANAR PATTERNED":
+                            case "PLANAR_PATTERNED":
                             case "PLANAR":
                                 Q_type[i, j, k] = I_PLANAR;
                                 break;
@@ -286,7 +352,7 @@ public class Q_tensor
                     {
                         switch (upper)
                         {
-                            case "PLANAR PATTERNED":
+                            case "PLANAR_PATTERNED":
                             case "PLANAR":
                                 Q_type[i, j, k] = I_PLANAR;
                                 break;
@@ -337,7 +403,7 @@ public class Q_tensor
         }
     }
 
-    public void Q_state_cleanup()
+    public void Q_type_cleanup()
     {
         for (int i = 0; i < this.Nx; i++)
         {
@@ -369,7 +435,7 @@ public class Q_tensor
             case "POINT":
                 Q_type[c_x, c_y, c_z] = FROZEN;
                 break;
-            case "SPHERE MELTED":
+            case "SPHERE_MELTED":
                 for (int i = c_x - size1; i < c_x + size1; i++)
                 {
                     for (int j = c_y - size1; j < c_y + size1; j++)
@@ -382,7 +448,7 @@ public class Q_tensor
                     }
                 }
                 break;
-            case "SPHERE HOMEOTROPIC":
+            case "SPHERE_HOMEOTROPIC":
                 for (int i = c_x - size1; i < c_x + size1; i++)
                 {
                     for (int j = c_y - size1; j < c_y + size1; j++)
@@ -402,7 +468,7 @@ public class Q_tensor
                     }
                 }
                 break;
-            case "SPHERE PLANAR":
+            case "SPHERE_PLANAR":
                 for (int i = c_x - size1; i < c_x + size1; i++)
                 {
                     for (int j = c_y - size1; j < c_y + size1; j++)
@@ -422,7 +488,7 @@ public class Q_tensor
                     }
                 }
                 break;
-            case "TORUS HOMEOTROPIC":
+            case "TORUS_HOMEOTROPIC":
                 for (int i = c_x - size1 - size2; i < c_x + size1 + size2; i++)
                 {
                     for (int j = c_y - size1 - size2; j < c_y + size1 + size2; j++)
@@ -444,7 +510,7 @@ public class Q_tensor
                     }
                 }
                 break;
-            case "TORUS PLANAR":
+            case "TORUS_PLANAR":
                 for (int i = c_x - size1 - size2; i < c_x + size1 + size2; i++)
                 {
                     for (int j = c_y - size1 - size2; j < c_y + size1 + size2; j++)
@@ -566,7 +632,8 @@ public class Q_tensor
     }
 
     #region Starting tensor field
-    public void Q_values_initialize(string upper, string lower, string bulk, double tt)
+
+    public void Q_values_initialize(string upper, string lower, string bulk)
     {
         bool Q_is_zero;
         double theta = 0.0, phi = 0.0;
@@ -625,14 +692,13 @@ public class Q_tensor
 
                     #region Assigning Q values
 
-                    Q1[i, j, k] = tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                    Q2[i, j, k] = tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                    Q3[i, j, k] = tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                    Q4[i, j, k] = tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                    Q5[i, j, k] = tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    Q1[i, j, k] = _tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                    Q2[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                    Q3[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                    Q4[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                    Q5[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
                     #endregion
-
                 }
             }
         }
@@ -667,7 +733,7 @@ public class Q_tensor
                     theta = Math.PI / 2.0;
                 }
                 break;
-            case "BOUNDARY DEFECT":
+            case "BOUNDARY_DEFECT":
                 theta = Math.PI / 2.0;
                 phi = _phi0_lower;
 
@@ -687,7 +753,7 @@ public class Q_tensor
                 theta = Math.Acos(directorz);
                 phi = Math.Atan2(directory, directorx);
                 break;
-            case "DOUBLE TWIST":
+            case "DOUBLE_TWIST":
                 theta = Math.PI / 2.0;
                 for (int d = 0; d < this.defects_down.Length; d++)
                 {
@@ -727,7 +793,7 @@ public class Q_tensor
         boundary = boundary.ToUpper();
         switch (boundary)
         {
-            case "PLANAR PATTERNED":
+            case "PLANAR_PATTERNED":
                 theta = Math.PI / 2.0;
                 phi = phi0;
                 for (int d = 0; d < defects.Length; d++)
@@ -760,7 +826,7 @@ public class Q_tensor
                 theta = 0.0;
                 phi = 0.0;
                 break;
-            default: // To induce Moire pattern
+            case "MOIRE": // To induce Moire pattern
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
@@ -773,6 +839,10 @@ public class Q_tensor
                     phi = phi0 - (R_ij - 75.0) * Math.PI / 30;
                 }
                 else { phi = phi0 + Math.PI / 2.0; }
+                break;
+            default:
+                theta = 0.0;
+                phi = 0.0;
                 break;
         }
     }

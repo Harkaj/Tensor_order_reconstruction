@@ -77,20 +77,24 @@ public static class IO_functions
         return array;
     }
 
+    /// <summary>
+    /// Fills the 3D tensor field with data provided
+    /// </summary>
+    /// <param name="datoteka">Input data</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
     public static void Fill_array_3D_Q_tensor(string[] datoteka, int Nx, int Ny, int Nz, 
-                                                out double[,,] Q1, out double[,,] Q2, out double[,,] Q3, 
-                                                out double[,,] Q4, out double[,,] Q5)
+                                        double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
     {
         string[] data;
         string[] separators = { "\t", " " };
-
         int ii, jj, kk;
-
-        Q1 = new double[Nx, Ny, Nz];
-        Q2 = new double[Nx, Ny, Nz];
-        Q3 = new double[Nx, Ny, Nz];
-        Q4 = new double[Nx, Ny, Nz];
-        Q5 = new double[Nx, Ny, Nz];
 
         for (int i = 0; i < datoteka.Length; i++)
         {
@@ -108,6 +112,23 @@ public static class IO_functions
         }
     }
 
+    /// <summary>
+    /// Parse interferometry parameters from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="d">Real cell thickness</param>
+    /// <param name="lambda">Wavelength</param>
+    /// <param name="n_o">Ordinary refraction index</param>
+    /// <param name="n_e">Extraordinary refraction index</param>
+    /// <param name="I_x">Number of interpolated points in x</param>
+    /// <param name="I_y">Number of interpolated points in y</param>
+    /// <param name="I_z">Number of interpolated points in z</param>
+    /// <param name="beta0">Angle of first polarizer</param>
+    /// <param name="beta1">Angle of second polarizer</param>
+    /// <param name="eps">Error</param>
     public static void Parse_POM_parameters(string file, out int Nx, out int Ny, out int Nz, out double d, out double lambda,
                                         out double n_o, out double n_e, out int I_x, out int I_y, out int I_z, 
                                         out double beta0, out double beta1, out double eps)
@@ -236,6 +257,144 @@ public static class IO_functions
                 case "delta_mu":
                     delta_mu = double.Parse(data[1]);
                     break;
+            }
+        }
+    }
+
+    public static void Parse_simulation_settings(string file, out bool insert, out bool topbottom, out string bulk,
+                                                out string upper, out string lower, out string sides,
+                                                out double phi0_bulk, out double phi0_upper, out double phi0_lower,
+                                                out double E_val, out double B_val)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        topbottom = true; insert = false;
+        bulk = ""; upper = ""; lower= ""; sides = "";
+        phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
+        E_val = 0.0; B_val = 0.0;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "insert":
+                    insert = bool.Parse(data[1]);
+                    break;
+                case "topbottom":
+                    topbottom = bool.Parse(data[1]);
+                    break;
+                case "bulk":
+                    bulk = data[1];
+                    break;
+                case "upper":
+                    upper = data[1];
+                    break;
+                case "lower":
+                    lower = data[1];
+                    break;
+                case "sides":
+                    sides = data[1];
+                    break;
+                case "phi0_bulk":
+                    phi0_bulk = double.Parse(data[1]);
+                    break;
+                case "phi0_upper":
+                    phi0_upper = double.Parse(data[1]);
+                    break;
+                case "phi0_lower":
+                    phi0_lower = double.Parse(data[1]);
+                    break;
+                case "E":
+                    E_val = double.Parse(data[1]);
+                    break;
+                case "B":
+                    B_val = double.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
+    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2,
+                                            out int c_x, out int c_y, out int c_z)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        type = ""; size1 = 0; size2 = 0;
+        c_x = 0; c_y = 0; c_z = 0;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "type":
+                    type = data[1];
+                    break;
+                case "size1":
+                    size1 = int.Parse(data[1]);
+                    break;
+                case "size2":
+                    size2 = int.Parse(data[1]);
+                    break;
+                case "c_x":
+                    c_x = int.Parse(data[1]);
+                    break;
+                case "c_y":
+                    c_y = int.Parse(data[1]);
+                    break;
+                case "c_z":
+                    c_z = int.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
+    public static void Parse_field_settings(string file, int E_or_B, out bool is_homogeneous, out double F_theta, out double F_phi)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        is_homogeneous = true;
+        F_theta = 0.0; F_phi = 0.0;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            if (E_or_B == 0)
+            {
+                switch (data[0])
+                {
+                    case "E_homogeneous":
+                        is_homogeneous = bool.Parse(data[1]);
+                        break;
+                    case "E_theta":
+                        F_theta = double.Parse(data[1]);
+                        break;
+                    case "E_phi":
+                        F_phi = double.Parse(data[1]);
+                        break;
+                }
+            }
+            else if (E_or_B == 1)
+            {
+                switch (data[0])
+                {
+                    case "B_homogeneous":
+                        is_homogeneous = bool.Parse(data[1]);
+                        break;
+                    case "B_theta":
+                        F_theta = double.Parse(data[1]);
+                        break;
+                    case "B_phi":
+                        F_phi = double.Parse(data[1]);
+                        break;
+                }
             }
         }
     }
