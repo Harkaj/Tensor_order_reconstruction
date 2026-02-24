@@ -177,7 +177,7 @@ public static class IO_functions
         string[] separators = { "\t", " ", ":"};
 
         itmax = 0; 
-        eps = 0; kor = 0; R_min = 0.0; R_max = 0.0;
+        eps = 0.0; kor = 0.0; R_min = 0.0; R_max = 0.0;
         a = 0.0; t = 0.0; w = 0.0; dt = 0.0; gamma = 0.0;
         K1 = 0.0; K2 = 0.0; K3 = 0.0; L_chiral = 0.0;
         delta_eps = 0.0; delta_mu = 0.0;
@@ -251,7 +251,7 @@ public static class IO_functions
     /// <param name="N_files">Number of files</param>
     public static void POVray_ini_script(string dir, int N_files)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Script.ini"), false))
         {
@@ -284,7 +284,7 @@ public static class IO_functions
     /// <param name="N_r">Number of the plane</param>
     public static void POVray_ini_script(string dir, int N_files, int N_r)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Script.ini"), false))
         {
@@ -774,7 +774,7 @@ public static class IO_functions
     /// <param name="Ny">System size in y</param>
     public static void GNUplot_beta_2D(string dir, int Nx, int Ny)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
 
         string OS = System_functions.Determine_OS().ToUpper();
 
@@ -817,7 +817,7 @@ public static class IO_functions
     /// <param name="Ny">System size in y</param>
     public static void GNUplot_beta_3D(string dir, int Nx, int Ny, int Nz)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_3D.gp"), false))
@@ -858,7 +858,7 @@ public static class IO_functions
     /// <returns>GNUplot file name</returns>
     public static string GNUplot_heatmap(string dir, string name)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
         string name_out = Path.Combine(dir, name.Substring(0, name.Length - 4));
         name_out += "_GNU.gp";
 
@@ -915,7 +915,7 @@ public static class IO_functions
     /// <param name="name">Name of the output GNUplot file</param>
     public static void GNUplot_heatmap_multifile(string dir, string name)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
@@ -998,7 +998,7 @@ public static class IO_functions
     /// <param name="data">Input data array</param>
     public static void GNUplot_heatmap_from_array(string dir, string name, double[,] data)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
 
         string name_tmp = name + ".txt";
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name_tmp), false))
@@ -1030,7 +1030,7 @@ public static class IO_functions
     /// <param name="file_extension">File extension for text file (.txt, .dat, .md)</param>
     public static void Text_tensor_field(string dir, Q_tensor Q, string extension)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
 
         string name = "Tensor_field";
         name = name + extension;
@@ -1059,7 +1059,7 @@ public static class IO_functions
     /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_points(string dir,  string name, double[,,] field, double val_critical)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
@@ -1081,7 +1081,7 @@ public static class IO_functions
 
     public static void Text_critical_beta(string dir,  string name, Q_tensor Q, double val_critical)
     {
-        Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir);
         double beta;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
@@ -1109,6 +1109,7 @@ public static class IO_functions
     {
         using (StreamWriter writer = new StreamWriter("Parameters.md", false))
         {
+            writer.WriteLine("---");
             writer.WriteLine("model: Time independent");
             writer.WriteLine("Nx: {0}", Q.Nx);
             writer.WriteLine("Ny: {0}", Q.Ny);
@@ -1116,21 +1117,45 @@ public static class IO_functions
             writer.WriteLine("a: {0}", P.a);
             writer.WriteLine("t: {0}", P.t);
             writer.WriteLine("w: {0}", P.w);
+            writer.WriteLine("L1: {0}", P.L1);
+            writer.WriteLine("L2: {0}", P.L2);
+            writer.WriteLine("L3: {0}", P.L3);
+            writer.WriteLine("L_chiral: {0}", P.L_chiral);
             writer.WriteLine("itmax: {0}", P.itmax);
             writer.WriteLine("deps: {0}", P.delta_eps);
             writer.WriteLine("dmu: {0}", P.delta_mu);
+            writer.WriteLine("dt: {0}", P.dt);
+            writer.WriteLine("gamma: {0}", P.gamma);
+            writer.WriteLine("kor: {0}", P.kor);
+            writer.WriteLine("eps: {0}", P.eps);
+            writer.WriteLine("---");
             writer.WriteLine();
-
         }
     }
 
-    #endregion
-
-    #region Other functions
-
-    public static void Check_directory_existence(string dir)
+    public static void Interferometrty_parameters_output(int Nx, int Ny, int Nz, double d, double lambda,
+                                        double n_o, double n_e, double eps, double beta0, double beta1, 
+                                        int I_x, int I_y, int I_z)
     {
-        if (!Directory.Exists(dir)) { Directory.CreateDirectory(dir); }
+        using (StreamWriter writer = new StreamWriter("POM_parameters.md", false))
+        {
+            writer.WriteLine("---");
+            writer.WriteLine("Nx: {0}", Nx);
+            writer.WriteLine("Ny: {0}", Ny);
+            writer.WriteLine("Nz: {0}", Nz);
+            writer.WriteLine("d: {0}", d);
+            writer.WriteLine("lambda: {0}", lambda);
+            writer.WriteLine("n_o: {0}", n_o);
+            writer.WriteLine("n_e: {0}", n_e);
+            writer.WriteLine("eps: {0}", eps);
+            writer.WriteLine("beta0: {0}", beta0);
+            writer.WriteLine("beta1: {0}", beta1);
+            writer.WriteLine("I_x: {0}", I_x);
+            writer.WriteLine("I_y: {0}", I_y);
+            writer.WriteLine("I_z: {0}", I_z);
+            writer.WriteLine("---");
+            writer.WriteLine();
+        }
     }
 
     #endregion

@@ -22,8 +22,8 @@
 ## Numerical simulation
 - ~~multithreading~~
     - ~~synchronization~~
-- parallel.for
-- inserts
+- ~~parallel.for~~
+- ~~inserts~~
 - surface normals with boundary conditions
 - insert movement
 - simulation start

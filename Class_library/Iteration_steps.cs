@@ -17,9 +17,7 @@ public class Minimization
     {
         this._Q = Q;
         this._P = P;
-
         this._it_out = it_out;
-
         this._barrier  = new Barrier(5, (b) => Post_phase_action(b.CurrentPhaseNumber));
     }
 
@@ -162,6 +160,7 @@ public class Minimization
                             break;
                         case Q_tensor.I_DEGENERATE:
                             _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                            Surface_term_planar_degenerate_old(i, j, k);
                             break;
                         case Q_tensor.I_PLANAR:
                         case Q_tensor.I_HOMEOTROPIC:
@@ -204,6 +203,7 @@ public class Minimization
                             break;
                         case Q_tensor.I_DEGENERATE:
                             _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                            Surface_term_planar_degenerate_old(i, j, k);
                             break;
                         case Q_tensor.I_PLANAR:
                         case Q_tensor.I_HOMEOTROPIC:
@@ -383,6 +383,7 @@ public class Minimization
                             break;
                         case Q_tensor.I_DEGENERATE:
                             _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                            Surface_term_planar_degenerate_old(i, j, k);
                             break;
                         case Q_tensor.I_PLANAR:
                         case Q_tensor.I_HOMEOTROPIC:
@@ -425,6 +426,7 @@ public class Minimization
                             break;
                         case Q_tensor.I_DEGENERATE:
                             _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                            Surface_term_planar_degenerate_old(i, j, k);
                             break;
                         case Q_tensor.I_PLANAR:
                         case Q_tensor.I_HOMEOTROPIC:
@@ -793,7 +795,6 @@ public class Minimization
 
         _Q.Q2_n[i, j, k] = _P.tt * Math.Cos(dvafi) / 2.0;
         _Q.Q2_n[i, j, k] = _P.tt * Math.Sin(dvafi) / 2.0;
-
     }
     
     private void Surface_term_planar_degenerate(int i, int j, int k)

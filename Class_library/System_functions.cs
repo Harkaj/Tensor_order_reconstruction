@@ -47,6 +47,15 @@ public static class System_functions
     }
 
     /// <summary>
+    /// Check if directory exists, and if not, create it
+    /// </summary>
+    /// <param name="dir">Directory name</param>
+    public static void Check_directory_existence(string dir)
+    {
+        if (!Directory.Exists(dir)) { Directory.CreateDirectory(dir); }
+    }
+
+    /// <summary>
     /// Delete files within a directory that match a pattern
     /// </summary>
     /// <param name="dir">Directory</param>
