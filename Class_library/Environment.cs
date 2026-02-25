@@ -21,12 +21,16 @@ public class Q_tensor
     public double[,,] Q1_n, Q2_n, Q3_n, Q4_n, Q5_n;
     public double[,,] Q1_i, Q2_i, Q3_i, Q4_i, Q5_i;
     public double[,,,] n_surface, E, B;
-    public double[,] defects_up, defects_down;
     public int[,,] Q_type;
     public struct Q_point 
     { 
         public double q1, q2, q3, q4, q5; 
         public double[] E, B;
+    }
+    public struct Surface_defect
+    {
+        public int d_x, d_y;
+        public double d_m;
     }
     #endregion
 
@@ -45,11 +49,12 @@ public class Q_tensor
 
     #region Class constructors
     
-    public Q_tensor(int Nx, int Ny, int Nz)
+    public Q_tensor(int Nx, int Ny, int Nz, double tt)
     {
         this._Nx = Nx;
         this._Ny = Ny;
         this._Nz = Nz;
+        this._tt = tt;
 
         #region Tensor field arrays
 
@@ -77,17 +82,16 @@ public class Q_tensor
         this.E = new double[_Nx, _Ny, _Nz, 3];
         this.B = new double[_Nx, _Ny, _Nz, 3];
 
-        this.defects_up = new double[4, 3];
-        this.defects_down = new double[4, 3];
-
         #endregion
     }
 
     public Q_tensor(Q_tensor Q)
     {
-        this._Nx = Q._Nx;
-        this._Ny = Q._Ny;
-        this._Nz = Q._Nz;
+        this._Nx = Q.Nx;
+        this._Ny = Q.Ny;
+        this._Nz = Q.Nz;
+
+        this._tt = Q.tt;
 
         #region Tensor field arrays
 
@@ -160,29 +164,12 @@ public class Q_tensor
             }
         }
 
-        this.defects_down = new double[Q.defects_down.GetLength(0), 3];
-        for (int i = 0; i < Q.defects_down.Length; i++)
-        {
-            this.defects_down[i, 0] = Q.defects_down[i, 0];
-            this.defects_down[i, 1] = Q.defects_down[i, 1];
-            this.defects_down[i, 2] = Q.defects_down[i, 2];
-        }
-
-        this.defects_up = new double[Q.defects_down.GetLength(0), 3];
-        for (int i = 0; i < Q.defects_down.Length; i++)
-        {
-            this.defects_up[i, 0] = Q.defects_up[i, 0];
-            this.defects_up[i, 1] = Q.defects_up[i, 1];
-            this.defects_up[i, 2] = Q.defects_up[i, 2];
-        }
-
         #endregion
     }
     
     public Q_tensor(string file, bool new_Q, double tt)
     {
-        string[] datoteka = File.ReadAllLines(file);
-        IO_functions.Determine_size_3D(datoteka, out _Nx, out _Ny, out _Nz);
+        IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
         this._tt = tt;
         
         #region Tensor field arrays
@@ -211,14 +198,11 @@ public class Q_tensor
         this.E = new double[_Nx, _Ny, _Nz, 3];
         this.B = new double[_Nx, _Ny, _Nz, 3];
 
-        this.defects_up = new double[4, 3];
-        this.defects_down = new double[4, 3];
-
         #endregion
 
         if (!new_Q)
         {
-            IO_functions.Fill_array_3D_Q_tensor(datoteka, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
+            IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
             this.Q1_n = (double[,,])Q5.Clone();
             this.Q2_n = (double[,,])Q5.Clone();
             this.Q3_n = (double[,,])Q5.Clone();
@@ -227,13 +211,12 @@ public class Q_tensor
         }
     }
 
-    public Q_tensor(string file, int Nx, int Ny, int Nz)
+    public Q_tensor(string file, int Nx, int Ny, int Nz, double tt)
     {
         this._Nx = Nx;
         this._Ny = Ny;
         this._Nz = Nz;
-
-        string[] datoteka = File.ReadAllLines(file);
+        this._tt = tt;
 
         #region Tensor field arrays
 
@@ -262,12 +245,9 @@ public class Q_tensor
         this.E = new double[_Nx, _Ny, _Nz, 3];
         this.B = new double[_Nx, _Ny, _Nz, 3];
 
-        this.defects_up = new double[4, 3];
-        this.defects_down = new double[4, 3];
-
         #endregion
 
-        IO_functions.Fill_array_3D_Q_tensor(datoteka, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
+        IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
 
         this.Q1_n = (double[,,])Q5.Clone();
         this.Q2_n = (double[,,])Q5.Clone();
@@ -300,7 +280,10 @@ public class Q_tensor
 
         #endregion
 
-        Q_values_initialize(upper, lower, bulk);
+        Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
+        Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
+
+        Q_values_initialize(upper, lower, bulk, top, bottom);
 
         if (E_val > 0.0)
         {
@@ -633,7 +616,7 @@ public class Q_tensor
 
     #region Starting tensor field
 
-    public void Q_values_initialize(string upper, string lower, string bulk)
+    public void Q_values_initialize(string upper, string lower, string bulk, Surface_defect[] top, Surface_defect[] bottom)
     {
         bool Q_is_zero;
         double theta = 0.0, phi = 0.0;
@@ -651,14 +634,14 @@ public class Q_tensor
                     switch (this.Q_type[i, j, k])
                     {
                         case LC:
-                            Q_bulk(bulk, i, j, k, out Q_is_zero, out theta, out phi);
+                            Q_bulk(bulk, i, j, k, out Q_is_zero, out theta, out phi, bottom);
                             break;
                         case FROZEN:
                             Q_is_zero = true;
                             break;
                         case I_PLANAR:
-                            if (k == 0) { Q_boundary_topbottom(lower, i, j, defects_down, _phi0_lower, out theta, out phi); }
-                            else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, defects_up, _phi0_upper, out theta, out phi); }
+                            if (k == 0) { Q_boundary_topbottom(lower, i, j, bottom, _phi0_lower, out theta, out phi); }
+                            else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, top, _phi0_upper, out theta, out phi); }
                             break;
                         case I_DEGENERATE:
                         case I_HOMEOTROPIC:
@@ -669,7 +652,7 @@ public class Q_tensor
                         case B_FREE:
                         case B_PERIODIC:
                         default:
-                            Q_bulk(bulk, i, j, k, out Q_is_zero, out theta, out phi);
+                            Q_bulk(bulk, i, j, k, out Q_is_zero, out theta, out phi, bottom);
                             break;
                     }
 
@@ -704,7 +687,7 @@ public class Q_tensor
         }
     }
 
-    private void Q_bulk(string bulk, int i, int j, int k, out bool Q_is_zero, out double theta, out double phi)
+    private void Q_bulk(string bulk, int i, int j, int k, out bool Q_is_zero, out double theta, out double phi, Surface_defect[] defects)
     {
         double directorx, directory, directorz, RR;
         Q_is_zero = false;
@@ -737,14 +720,14 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 phi = _phi0_lower;
 
-                for (int d = 0; d < this.defects_down.Length; d++)
+                for (int d = 0; d < defects.Length; d++)
                 {
-                    phi += this.defects_down[d, 2] * Math.Atan2(j - this.defects_down[d, 1], i - this.defects_down[d, 0]);
+                    phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x);
                 }
                 break;
             case "TWIST":
                 theta = Math.PI * k / Nz;
-                phi = -0.5 * Math.Atan2(j - this.defects_down[0, 1], i - this.defects_down[0, 0]);
+                phi = -0.5 * Math.Atan2(j - defects[0].d_y, i - defects[0].d_x);
 
                 directorx = Math.Cos(phi);
                 directory = Math.Sin(phi) * Math.Cos(theta);
@@ -755,9 +738,9 @@ public class Q_tensor
                 break;
             case "DOUBLE_TWIST":
                 theta = Math.PI / 2.0;
-                for (int d = 0; d < this.defects_down.Length; d++)
+                for (int d = 0; d < defects.Length; d++)
                 {
-                    RR = Math.Sqrt((i - this.defects_down[d, 0]) * (i - this.defects_down[d, 0]) + (j - this.defects_down[d, 1]) * (j - this.defects_down[d, 1]));
+                    RR = Math.Sqrt((i - defects[d].d_x) * (i - defects[d].d_x) + (j - defects[d].d_y) * (j - defects[d].d_y));
 
                     if (RR < 50.0)
                     {
@@ -766,9 +749,9 @@ public class Q_tensor
                 }
 
                 phi = Math.PI / 2.0;
-                for (int d = 0; d < this.defects_down.Length; d++)
+                for (int d = 0; d < defects.Length; d++)
                 {
-                    phi += this.defects_down[d, 2] * Math.Atan2(j - this.defects_down[d, 1], i - this.defects_down[d, 0]);
+                    phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x);
                 }
                 break;
             default: //Other
@@ -788,7 +771,7 @@ public class Q_tensor
         }
     }
 
-    private void Q_boundary_topbottom(string boundary, int i, int j, double[,] defects, double phi0, out double theta, out double phi)
+    private void Q_boundary_topbottom(string boundary, int i, int j, Surface_defect[] defects, double phi0, out double theta, out double phi)
     {
         boundary = boundary.ToUpper();
         switch (boundary)
@@ -798,7 +781,7 @@ public class Q_tensor
                 phi = phi0;
                 for (int d = 0; d < defects.Length; d++)
                 {
-                    phi += defects[d, 2] * Math.Atan2(j - defects[d, 1], i - defects[d, 0]);
+                    phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x);
                 }
                 break;
             case "PLANAR":
@@ -866,38 +849,6 @@ public class Q_tensor
         }
     }
 
-    public void Q_boundary_defects_array(string boundary, int N_defects)
-    {
-        boundary = boundary.ToUpper();
-        switch (boundary)
-        {
-            case "LOWER":
-                defects_down = new double[N_defects, 3];
-                break;
-            case "UPPER":
-                defects_up = new double[N_defects, 3];
-                break;
-        }
-    }
-
-    public void Q_boundary_defects(string boundary, int defect_N, double x, double y, double m)
-    {
-        boundary = boundary.ToUpper();
-        switch (boundary)
-        {
-            case "LOWER":
-                defects_down[defect_N, 0] = x;
-                defects_down[defect_N, 1] = y;
-                defects_down[defect_N, 2] = m;
-                break;
-            case "UPPER":
-                defects_up[defect_N, 0] = x;
-                defects_up[defect_N, 1] = y;
-                defects_up[defect_N, 2] = m;
-                break;
-        }
-    }
-    
     #endregion
 
     #endregion

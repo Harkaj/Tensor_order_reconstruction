@@ -80,7 +80,7 @@ public static class IO_functions
     /// <summary>
     /// Fills the 3D tensor field with data provided
     /// </summary>
-    /// <param name="datoteka">Input data</param>
+    /// <param name="file">Input file name</param>
     /// <param name="Nx">Size in x</param>
     /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
@@ -89,12 +89,13 @@ public static class IO_functions
     /// <param name="Q3">Q tensor 3</param>
     /// <param name="Q4">Q tensor 4</param>
     /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_array_3D_Q_tensor(string[] datoteka, int Nx, int Ny, int Nz, 
+    public static void Fill_array_3D_Q_tensor(string file, int Nx, int Ny, int Nz, 
                                         double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
     {
         string[] data;
         string[] separators = { "\t", " " };
         int ii, jj, kk;
+        string[] datoteka = File.ReadAllLines(file);
 
         for (int i = 0; i < datoteka.Length; i++)
         {
@@ -190,6 +191,26 @@ public static class IO_functions
         }
     }
 
+    /// <summary>
+    /// Parse simulation parameters from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <param name="itmax">Number of iterations</param>
+    /// <param name="eps">Error</param>
+    /// <param name="kor">Minimization factor</param>
+    /// <param name="R_min">Start od cell</param>
+    /// <param name="R_max">End of cell</param>
+    /// <param name="a">Cell thickness</param>
+    /// <param name="t">Dimensionless temperature</param>
+    /// <param name="w">Anchoring strength</param>
+    /// <param name="dt">Time step</param>
+    /// <param name="gamma">Viscosity</param>
+    /// <param name="K1">First elastic constant</param>
+    /// <param name="K2">Second elastic constant</param>
+    /// <param name="K3">Third elastic constant</param>
+    /// <param name="L_chiral">Chirality elastic constant</param>
+    /// <param name="delta_eps">Dielectric constant anisotropy</param>
+    /// <param name="delta_mu">Diamagnetic constant anisotropy</param>
     public static void Parse_simulation_parameters(string file, out int itmax, out double eps, out double kor, out double R_min, out double R_max,
                                                 out double a, out double t, out double w, out double dt, out double gamma,
                                                 out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
@@ -260,7 +281,38 @@ public static class IO_functions
             }
         }
     }
+    
+    /// <summary>
+    /// Parse system size from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    public static void Parse_system_size(string file, out int Nx, out int Ny, out int Nz)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
 
+        Nx = 0; Ny = 0; Nz = 0; 
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "Nx":
+                    Nx = int.Parse(data[1]);
+                    break;
+                case "Ny":
+                    Ny = int.Parse(data[1]);
+                    break;
+                case "Nz":
+                    Nz = int.Parse(data[1]);
+                    break;
+            }
+        }  
+    }
+    
     public static void Parse_simulation_settings(string file, out bool insert, out bool topbottom, out string bulk,
                                                 out string upper, out string lower, out string sides,
                                                 out double phi0_bulk, out double phi0_upper, out double phi0_lower,
@@ -317,43 +369,59 @@ public static class IO_functions
         }
     }
 
-    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2,
-                                            out int c_x, out int c_y, out int c_z)
+    public static void Parse_defect_settings(string file, string array_name, out double[,] defects_array)
     {
         string[] data;
-        string[] separators = { "\t", " ", ":"};
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
 
-        type = ""; size1 = 0; size2 = 0;
-        c_x = 0; c_y = 0; c_z = 0;
+        string[] datoteka = File.ReadAllLines(file);
+        int line_defects = 0;
 
-        foreach (string line in File.ReadAllLines(file))
+        for (int i = 0; i < datoteka.Length; i++)
         {
-            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data[0] == array_name) { line_defects = i; }
+        }
+        defects_array = new double[int.Parse(datoteka[line_defects]), 3];
 
-            switch (data[0])
-            {
-                case "type":
-                    type = data[1];
-                    break;
-                case "size1":
-                    size1 = int.Parse(data[1]);
-                    break;
-                case "size2":
-                    size2 = int.Parse(data[1]);
-                    break;
-                case "c_x":
-                    c_x = int.Parse(data[1]);
-                    break;
-                case "c_y":
-                    c_y = int.Parse(data[1]);
-                    break;
-                case "c_z":
-                    c_z = int.Parse(data[1]);
-                    break;
-            }
+        for (int i = 0; i < defects_array.GetLength(0); i++)
+        {
+            data = datoteka[line_defects + 2 + i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            defects_array[i, 0] = double.Parse(data[0]);
+            defects_array[i, 1] = double.Parse(data[1]);
+            defects_array[i, 2] = double.Parse(data[2]);
         }
     }
 
+    public static Q_tensor.Surface_defect[] Parse_defect_settings(string file, string array_name)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
+
+        string[] datoteka = File.ReadAllLines(file);
+        int index = 0;
+        int line_defects = 0;
+
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            index++;
+            if (data == null || data.Length == 0) { continue; }
+            if (data[0] == array_name) { line_defects = int.Parse(data[1]); break; }
+        }
+        Q_tensor.Surface_defect[] array = new Q_tensor.Surface_defect[line_defects];
+
+        for (int i = 0; i < line_defects; i++)
+        {
+            data = datoteka[index + 1 + i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            array[i].d_x = int.Parse(data[1]);
+            array[i].d_y = int.Parse(data[2]);
+            array[i].d_m = double.Parse(data[3]);
+        }
+
+        return array;
+    }
+    
     public static void Parse_field_settings(string file, int E_or_B, out bool is_homogeneous, out double F_theta, out double F_phi)
     {
         string[] data;
@@ -397,6 +465,56 @@ public static class IO_functions
                 }
             }
         }
+    }
+
+    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2,
+                                            out int c_x, out int c_y, out int c_z)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        type = ""; size1 = 0; size2 = 0;
+        c_x = 0; c_y = 0; c_z = 0;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "type":
+                    type = data[1];
+                    break;
+                case "size1":
+                    size1 = int.Parse(data[1]);
+                    break;
+                case "size2":
+                    size2 = int.Parse(data[1]);
+                    break;
+                case "c_x":
+                    c_x = int.Parse(data[1]);
+                    break;
+                case "c_y":
+                    c_y = int.Parse(data[1]);
+                    break;
+                case "c_z":
+                    c_z = int.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
+    public static string Determine_minimization_method(string file)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data[0] == "method") { return data[1]; }
+        }
+        return "";
     }
 
     #endregion

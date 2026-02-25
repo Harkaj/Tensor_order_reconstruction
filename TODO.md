@@ -9,11 +9,11 @@
     - ~~free~~
     - ~~frozen~~
     - ~~periodic~~
-    - planar degenerate
+    - planar degenerate (proper)
     - ~~planar~~
     - ~~homeotropic~~
     - ~~weak~~
-    - defect setup
+    - ~~defect setup~~
 - field
     - ~~E~~
     - ~~B~~
@@ -30,7 +30,7 @@
 - ~~inserts~~
 - surface normals with boundary conditions
 - insert movement
-- simulation start
+- ~~simulation start~~
     - ~~new configuration~~
     - ~~existing configuration with input file~~
 
