@@ -302,5 +302,35 @@ public class Interferometry
         return Intensity;
     }
     
+    public double[,] Jones_matrix_all_beams_parallel()
+    {
+        double[,] Intensity = new double[_Nx * _I_x, _Ny * _I_y];
+
+        Parallel.For(0, _Nx - 1, i =>
+        {
+            for (int di = 0; di < _I_x; di++)
+            {
+                for (int j = 0; j < _Ny - 1; j++)
+                {
+                    for (int dj = 0; dj < I_y; dj++)
+                    {
+                        Intensity[i * _I_x + di, j * _I_y + dj] = Jones_matrix_single_beam(i, j, (double)di * _dx, (double)dj * _dy);
+                    }
+                }
+                Intensity[i * _I_x + di, (_Ny - 1) * _I_y] = Jones_matrix_single_beam(i, _Ny - 2, (double)di, 1.0);
+            }
+        });
+        Parallel.For(0, _Ny - 1, j =>
+        {
+            for (int dj = 0; dj < _I_y; dj++)
+            {
+                Intensity[(_Nx - 1) * _I_x, j * _I_y + dj] = Jones_matrix_single_beam(_Nx - 2, j, 1.0, (double)dj * _dy);
+            }
+        });
+        Intensity[(_Nx - 1) * _I_x, (_Ny - 1) * _I_y] = Jones_matrix_single_beam(_Nx - 2, _Ny - 2, 1.0, 1.0);
+
+        return Intensity;
+    }
+    
     #endregion
 }

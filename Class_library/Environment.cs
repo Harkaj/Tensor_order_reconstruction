@@ -857,7 +857,7 @@ public class Q_tensor
 public class Parameters
 {
     #region Class parameters
-    private readonly int _itmax;
+    private readonly int _itmax, _it_out;
     private readonly double _eps, _kor, _R_min, _R_max, _a, _t, _w, _dt;
     private readonly double _AA, _tt, _sb, _gamma, _delta_eps, _delta_mu;
     private readonly double _L1, _L2, _L3, _L_chiral;
@@ -869,6 +869,7 @@ public class Parameters
 
     #region Class gets
     public int itmax { get { return this._itmax; } }
+    public int it_out { get { return this._it_out; } }
     public double eps { get { return this._eps; } }
     public double kor { get { return this._kor; } }
     public double Rmin { get { return this._R_min; } }
@@ -902,11 +903,12 @@ public class Parameters
 
     #region Class constructors
 
-    public Parameters(int itmax, double eps, double kor, double Rmin, double Rmax, double a, 
+    public Parameters(int itmax, int it_out, double eps, double kor, double Rmin, double Rmax, double a, 
                     double t, double w, double dt, double K1, double K2, double K3, double L_chiral, 
                     double delta_eps, double delta_mu)
     {
         this._itmax = itmax;
+        this._it_out = it_out;
         this._eps = eps;
         this._kor = kor;
         this._R_min = Rmin;
@@ -958,10 +960,9 @@ public class Parameters
     
     public Parameters(string file)
     {
-        IO_functions.Parse_simulation_parameters(file, out _itmax, out _eps, out _kor, out _R_min, out _R_max,
+        IO_functions.Parse_simulation_parameters(file, out _itmax, out _it_out, out _eps, out _kor, out _R_min, out _R_max,
                                                 out _a, out _t, out _w, out _dt, out _gamma,
                                                 out double K1, out double K2, out double K3, out _L_chiral, out _delta_eps, out _delta_mu);
-        
         
         this._tt = 1.0 + Math.Sqrt(1.0 - t);
         this._AA = this._a * this._a;

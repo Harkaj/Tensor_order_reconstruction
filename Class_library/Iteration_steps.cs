@@ -10,7 +10,7 @@ public class Minimization
     protected Parameters _P;
 
     Barrier _barrier;
-
+    Stopwatch timer;
     public int it_out { get { return this._it_out; } }
 
     public Minimization(Q_tensor Q, Parameters P, int it_out)
@@ -25,6 +25,7 @@ public class Minimization
 
     public void Iteration()
     {
+        System_functions.Check_directory_existence("Beta");
         string[] files = Directory.GetFiles("Beta");
         foreach (string file in files)
         {
@@ -218,8 +219,6 @@ public class Minimization
                         default:
                             break;
                     }
-                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
-                    _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
                 }
             }
         }
@@ -262,8 +261,6 @@ public class Minimization
                         default:
                             break;
                     }
-                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
-                    _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
                 }
             }
         }

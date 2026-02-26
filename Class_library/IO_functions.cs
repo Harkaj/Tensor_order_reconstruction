@@ -211,14 +211,14 @@ public static class IO_functions
     /// <param name="L_chiral">Chirality elastic constant</param>
     /// <param name="delta_eps">Dielectric constant anisotropy</param>
     /// <param name="delta_mu">Diamagnetic constant anisotropy</param>
-    public static void Parse_simulation_parameters(string file, out int itmax, out double eps, out double kor, out double R_min, out double R_max,
+    public static void Parse_simulation_parameters(string file, out int itmax, out int it_out, out double eps, out double kor, out double R_min, out double R_max,
                                                 out double a, out double t, out double w, out double dt, out double gamma,
                                                 out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        itmax = 0; 
+        itmax = 0; it_out = 0;
         eps = 0.0; kor = 0.0; R_min = 0.0; R_max = 0.0;
         a = 0.0; t = 0.0; w = 0.0; dt = 0.0; gamma = 0.0;
         K1 = 0.0; K2 = 0.0; K3 = 0.0; L_chiral = 0.0;
@@ -232,6 +232,9 @@ public static class IO_functions
             {
                 case "itmax":
                     itmax = int.Parse(data[1]);
+                    break;
+                case "it_out":
+                    it_out = int.Parse(data[1]);
                     break;
                 case "eps":
                     eps = double.Parse(data[1]);
@@ -295,7 +298,7 @@ public static class IO_functions
         string[] separators = { "\t", " ", ":"};
 
         Nx = 0; Ny = 0; Nz = 0; 
-        foreach (string line in File.ReadAllLines(file))
+        foreach (string line in File.ReadLines(file))
         {
             data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
             switch (data[0])
