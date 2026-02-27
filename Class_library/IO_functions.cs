@@ -354,13 +354,13 @@ public static class IO_functions
                     sides = data[1];
                     break;
                 case "phi0_bulk":
-                    phi0_bulk = double.Parse(data[1]);
+                    phi0_bulk = double.Parse(data[1]) * Math.PI / 180.0;
                     break;
                 case "phi0_upper":
-                    phi0_upper = double.Parse(data[1]);
+                    phi0_upper = double.Parse(data[1]) * Math.PI / 180.0;
                     break;
                 case "phi0_lower":
-                    phi0_lower = double.Parse(data[1]);
+                    phi0_lower = double.Parse(data[1]) * Math.PI / 180.0;
                     break;
                 case "E":
                     E_val = double.Parse(data[1]);
@@ -1308,12 +1308,11 @@ public static class IO_functions
     /// <param name="dir">Output directory</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="file_extension">File extension for text file (.txt, .dat, .md)</param>
-    public static void Text_tensor_field(string dir, Q_tensor Q, string extension)
+    public static void Text_tensor_field(string dir, string filename, Q_tensor Q, string extension)
     {
         System_functions.Check_directory_existence(dir);
 
-        string name = "Tensor_field";
-        name = name + extension;
+        string name = filename + extension;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
@@ -1323,7 +1322,30 @@ public static class IO_functions
                 {
                     for (int k = 0; k < Q.Nz; k++)
                     {
-                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}  {7,8:F4}", i, j, k, Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}  {7,8:F4}  {8,4}", i, j, k, Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k], Q.Q_type[i, j, k]);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void Text_director_field(string dir, string filename, Q_tensor Q, Parameters P, string extension)
+    {
+        System_functions.Check_directory_existence(dir);
+
+        string name = filename + extension;
+        double S;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        S = Analysis.Director_field(Q, P, i, j, k, out double[] n);
+                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n[0], n[1], n[2], S);
                     }
                 }
             }
@@ -1373,7 +1395,9 @@ public static class IO_functions
                     for (int k = 0; k < Q.Nz; k++)
                     {
                         beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        //if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        beta = Analysis.TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,6:F3}", i, j, k, beta);
                     }
                 }
             }

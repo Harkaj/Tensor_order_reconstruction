@@ -1,5 +1,6 @@
 using System;
 using System.Threading;
+using System.Diagnostics;
 
 namespace Class_library;
 
@@ -31,21 +32,44 @@ public class Minimization
         {
             File.Delete(file);
         }
-        new Thread (Thread_Q1).Start();
-        new Thread (Thread_Q2).Start();
-        new Thread (Thread_Q3).Start();
-        new Thread (Thread_Q4).Start();
-        new Thread (Thread_Q5).Start();
+        
+        Thread thread_Q1 = new Thread(new ThreadStart(Thread_Q1));
+        Thread thread_Q2 = new Thread(new ThreadStart(Thread_Q2));
+        Thread thread_Q3 = new Thread(new ThreadStart(Thread_Q3));
+        Thread thread_Q4 = new Thread(new ThreadStart(Thread_Q4));
+        Thread thread_Q5 = new Thread(new ThreadStart(Thread_Q5));
+        //new Thread (Thread_Q2).Start();
+        //new Thread (Thread_Q3).Start();
+        //new Thread (Thread_Q4).Start();
+        //new Thread (Thread_Q5).Start();
+
+        timer = new Stopwatch();
+        //timer.Start();
+
+        thread_Q1.Start();
+        thread_Q2.Start();
+        thread_Q3.Start();
+        thread_Q4.Start();
+        thread_Q5.Start();
+
+        thread_Q1.Join();
+        thread_Q2.Join();
+        thread_Q3.Join();
+        thread_Q4.Join();
+        thread_Q5.Join();
     }
     
     private void Thread_Q1()
     {
+        timer.Start();
         for (int i = 0; i < _P.itmax; i++)
         {
             Iteration_Q1();
             _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
             _barrier.SignalAndWait();
         }
+        timer.Stop();
+        Console.WriteLine(timer.Elapsed);
     }
     private void Thread_Q2()
     {
@@ -88,7 +112,13 @@ public class Minimization
     {
         if (_it_out > 0 && it % _it_out == 0)
         {
-            IO_functions.Text_critical_beta("Beta", "Beta.txt", _Q, Parameters.beta_c);
+            string filename = "Beta" + it + ".txt";
+            Console.WriteLine(filename);
+            IO_functions.Text_critical_beta("Beta", filename, _Q, Parameters.beta_c);
+            filename = "Tensor_field" + it + ".txt";
+            IO_functions.Text_tensor_field("Tensors", filename, _Q, ".txt");
+            filename = "Director_field" + it + ".txt";
+            IO_functions.Text_director_field("Directors", filename, _Q, _P, ".txt");
         }
     }
     #endregion
@@ -103,7 +133,7 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k])
+                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
                     {
                         case Q_tensor.LC:
                         case Q_tensor.B_PERIODIC:
@@ -145,7 +175,7 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k])
+                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
                     {
                         case Q_tensor.LC:
                         case Q_tensor.B_PERIODIC:
@@ -188,7 +218,7 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k])
+                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
                     {
                         case Q_tensor.LC:
                         case Q_tensor.B_PERIODIC:
@@ -231,7 +261,7 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k])
+                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
                     {
                         case Q_tensor.LC:
                         case Q_tensor.B_PERIODIC:
@@ -273,7 +303,7 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k])
+                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
                     {
                         case Q_tensor.LC:
                         case Q_tensor.B_PERIODIC:
@@ -303,7 +333,81 @@ public class Minimization
                         default:
                             break;
                     }
-                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) { continue; }
+                }
+            }
+        }
+    }
+
+    private void Iteration_Q1_v2()
+    {
+        for (int i = 0; i < _Q.Nx; i++)
+        {
+            for (int j = 0; j < _Q.Ny; j++)
+            {
+                for (int k = 0; k < _Q.Nz; k++)
+                {
+                    if (_Q.Q_type[i, j, k] != Q_tensor.LC || _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC)
+                    { continue; }
+                    _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
+                }
+            }
+        }
+    }
+    private void Iteration_Q2_v2()
+    {
+        for (int i = 0; i < _Q.Nx; i++)
+        {
+            for (int j = 0; j < _Q.Ny; j++)
+            {
+                for (int k = 0; k < _Q.Nz; k++)
+                {
+                    if (_Q.Q_type[i, j, k] != Q_tensor.LC || _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC)
+                    { continue; }
+                    _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                }
+            }
+        }
+    }
+    private void Iteration_Q3_v2()
+    {
+        for (int i = 0; i < _Q.Nx; i++)
+        {
+            for (int j = 0; j < _Q.Ny; j++)
+            {
+                for (int k = 0; k < _Q.Nz; k++)
+                {
+                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) 
+                    { continue; }
+                    _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                }
+            }
+        }
+    }
+    private void Iteration_Q4_v2()
+    {
+        for (int i = 0; i < _Q.Nx; i++)
+        {
+            for (int j = 0; j < _Q.Ny; j++)
+            {
+                for (int k = 0; k < _Q.Nz; k++)
+                {
+                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) 
+                    { continue; }
+                    _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
+                }
+            }
+        }
+    }
+    private void Iteration_Q5_v2()
+    {
+        for (int i = 0; i < _Q.Nx; i++)
+        {
+            for (int j = 0; j < _Q.Ny; j++)
+            {
+                for (int k = 0; k < _Q.Nz; k++)
+                {
+                    if (_Q.Q_type[i, j, k] != Q_tensor.LC && _Q.Q_type[i, j, k] != Q_tensor.B_PERIODIC) 
+                    { continue; }
                     _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
                 }
             }
@@ -540,14 +644,13 @@ public class Minimization
     protected virtual double Next_value_Q1(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
-        Q_tensor.Q_point QQ1 = _Q.Q_values(i, j, k);
         
-        f_c = Condensation_term_Q1(QQ1);
+        f_c = Condensation_term_Q1(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k]);
         f_e = Elastic_term_Q1(i, j, k);
-        f_f = Field_term_Q1(QQ1);
+        f_f = Field_term_Q1(_Q.E[i, j, k, 0], _Q.E[i, j, k, 1], _Q.E[i, j, k, 2], _P.delta_eps);
         EL_en = f_c * _P.AA + f_e + f_f * _P.AA;
 
-        result = Subsequent_value_Q1(QQ1, EL_en);
+        result = Subsequent_value_Q1(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k], EL_en);
         if (Math.Abs(_Q.Q1[i, j, k] - result) > _P.eps) { _P.nap++; }
 
         return result;
@@ -555,14 +658,13 @@ public class Minimization
     protected virtual double Next_value_Q2(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
-        Q_tensor.Q_point QQ2 = _Q.Q_values(i, j, k);
         
-        f_c = Condensation_term_Q2(QQ2);
+        f_c = Condensation_term_Q2(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k]);
         f_e = Elastic_term_Q2(i, j, k);
-        f_f = Field_term_Q2(QQ2);
+        f_f = Field_term_Q2(_Q.E[i, j, k, 0], _Q.E[i, j, k, 1], _P.delta_eps);
         EL_en = f_c * _P.AA + f_e + f_f * _P.AA;
 
-        result = Subsequent_value_Q2(QQ2, EL_en);
+        result = Subsequent_value_Q2(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k], EL_en);
         if (Math.Abs(_Q.Q2[i, j, k] - result) > _P.eps) { _P.nap++; }
 
         return result;
@@ -570,14 +672,13 @@ public class Minimization
     protected virtual double Next_value_Q3(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
-        Q_tensor.Q_point QQ3 = _Q.Q_values(i, j, k);
         
-        f_c = Condensation_term_Q3(QQ3);
+        f_c = Condensation_term_Q3(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k]);
         f_e = Elastic_term_Q3(i, j, k);
-        f_f = Field_term_Q3(QQ3);
+        f_f = Field_term_Q3(_Q.E[i, j, k, 0], _Q.E[i, j, k, 1], _P.delta_eps);
         EL_en = f_c * _P.AA + f_e + f_f * _P.AA;
 
-        result = Subsequent_value_Q3(QQ3, EL_en);
+        result = Subsequent_value_Q3(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k], EL_en);
         if (Math.Abs(_Q.Q3[i, j, k] - result) > _P.eps) { _P.nap++; }
 
         return result;
@@ -585,14 +686,13 @@ public class Minimization
     protected virtual double Next_value_Q4(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
-        Q_tensor.Q_point QQ4 = _Q.Q_values(i, j, k);
         
-        f_c = Condensation_term_Q4(QQ4);
+        f_c = Condensation_term_Q4(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k]);
         f_e = Elastic_term_Q4(i, j, k);
-        f_f = Field_term_Q4(QQ4);
+        f_f = Field_term_Q4(_Q.E[i, j, k, 0], _Q.E[i, j, k, 2], _P.delta_eps);
         EL_en = f_c * _P.AA + f_e + f_f * _P.AA;
 
-        result = Subsequent_value_Q4(QQ4, EL_en);
+        result = Subsequent_value_Q4(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k], EL_en);
         if (Math.Abs(_Q.Q4[i, j, k] - result) > _P.eps) { _P.nap++; }
 
         return result;
@@ -602,12 +702,12 @@ public class Minimization
         double EL_en, f_c, f_e, f_f, result;
         Q_tensor.Q_point QQ5 = _Q.Q_values(i, j, k);
         
-        f_c = Condensation_term_Q5(QQ5);
+        f_c = Condensation_term_Q5(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k]);
         f_e = Elastic_term_Q5(i, j, k);
-        f_f = Field_term_Q5(QQ5);
+        f_f = Field_term_Q5(_Q.E[i, j, k, 1], _Q.E[i, j, k, 2], _P.delta_eps);
         EL_en = f_c * _P.AA + f_e + f_f * _P.AA;
 
-        result = Subsequent_value_Q5(QQ5, EL_en);
+        result = Subsequent_value_Q5(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k], EL_en);
         if (Math.Abs(_Q.Q5[i, j, k] - result) > _P.eps) { _P.nap++; }
 
         return result;
@@ -616,37 +716,34 @@ public class Minimization
     #endregion
 
     #region Condensation terms
-    private double Condensation_term_Q1(Q_tensor.Q_point QQ)
+    private double Condensation_term_Q1(double q1, double q2, double q3, double q4, double q5)
     {
-        double tr_Q2 = Analysis.Half_trQ_square(QQ);
-
-        double result = -_P.t * QQ.q1 / 6.0 - (6.0 * QQ.q1 * QQ.q1 - 2.0 * QQ.q2 * QQ.q2 - 2.0 * QQ.q3 * QQ.q3 + QQ.q4 * QQ.q4 + QQ.q5 * QQ.q5) / 6.0 - (QQ.q1 * tr_Q2) / 2.0;
-
-        return result;
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        return -_P.t * q1 / 6.0 - (6.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) / 6.0 - (q1 * tr_Q2) / 2.0;
     }
-    private double Condensation_term_Q2(Q_tensor.Q_point QQ)
+    private double Condensation_term_Q2(double q1, double q2, double q3, double q4, double q5)
     {
-        double tr_Q2 = Analysis.Half_trQ_square(QQ);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        return -_P.t * QQ.q2 / 6.0 + (4.0 * QQ.q1 * QQ.q2 + QQ.q4 * QQ.q4 - QQ.q5 * QQ.q5) / 2.0 - (QQ.q2 * tr_Q2) / 2.0;
+        return -_P.t * q2 / 6.0 + (4.0 * q1 * q2 + q4 * q4 - q5 * q5) / 2.0 - (q2 * tr_Q2) / 2.0;
     }
-    private double Condensation_term_Q3(Q_tensor.Q_point QQ)
+    private double Condensation_term_Q3(double q1, double q2, double q3, double q4, double q5)
     {
-        double tr_Q2 = Analysis.Half_trQ_square(QQ);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        return -_P.t * QQ.q3 / 6.0 + 2.0 * QQ.q1 * QQ.q3 + QQ.q4 * QQ.q5 - (QQ.q3 * tr_Q2) / 2.0;
+        return -_P.t * q3 / 6.0 + 2.0 * q1 * q3 + q4 * q5 - (q3 * tr_Q2) / 2.0;
     }
-    private double Condensation_term_Q4(Q_tensor.Q_point QQ)
+    private double Condensation_term_Q4(double q1, double q2, double q3, double q4, double q5)
     {
-        double tr_Q2 = Analysis.Half_trQ_square(QQ);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        return -_P.t * QQ.q4 / 6.0 - QQ.q1 * QQ.q4 + QQ.q2 * QQ.q4 + QQ.q3 * QQ.q5 - (QQ.q4 * tr_Q2) / 2.0;
+        return -_P.t * q4 / 6.0 - q1 * q4 + q2 * q4 + q3 * q5 - (q4 * tr_Q2) / 2.0;
     }
-    private double Condensation_term_Q5(Q_tensor.Q_point QQ)
+    private double Condensation_term_Q5(double q1, double q2, double q3, double q4, double q5)
     {
-        double tr_Q2 = Analysis.Half_trQ_square(QQ);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        return -_P.t * QQ.q5 / 6.0 - QQ.q1 * QQ.q5 - QQ.q2 * QQ.q5 + QQ.q3 * QQ.q4 - QQ.q5 * tr_Q2 / 2.0;
+        return -_P.t * q5 / 6.0 - q1 * q5 - q2 * q5 + q3 * q4 - q5 * tr_Q2 / 2.0;
     }
 
     #endregion
@@ -696,25 +793,25 @@ public class Minimization
 
     #region Field terms
 
-    private double Field_term_Q1(Q_tensor.Q_point QQ)
+    private double Field_term_Q1(double F_x, double F_y, double F_z, double EM_const)
     {
-        return _P.delta_eps * (QQ.E[0] * QQ.E[0] + QQ.E[1] * QQ.E[1] - 2.0 * QQ.E[2] * QQ.E[2]) / 12.0 + _P.delta_mu * (QQ.B[0] * QQ.B[0] + QQ.B[1] * QQ.B[1] - 2.0 * QQ.B[2] * QQ.B[2]) / 12.0;
+        return EM_const * (F_x * F_x + F_y * F_y - 2.0 * F_z * F_z) / 12.0;
     }
-    private double Field_term_Q2(Q_tensor.Q_point QQ)
+    private double Field_term_Q2(double F_x, double F_y, double EM_const)
     {
-        return _P.delta_eps * (QQ.E[0] * QQ.E[0] - QQ.E[1] * QQ.E[1]) / 4.0 + _P.delta_mu * (QQ.B[0] * QQ.B[0] - QQ.B[1] * QQ.B[1]) / 4.0;
+        return EM_const * (F_x * F_x - F_y * F_y) / 4.0;
     }
-    private double Field_term_Q3(Q_tensor.Q_point QQ)
+    private double Field_term_Q3(double F_x, double F_y, double EM_const)
     {
-        return _P.delta_eps * QQ.E[0] * QQ.E[1] / 2.0 + _P.delta_mu * QQ.B[0] * QQ.B[1] / 2.0;
+        return EM_const * F_x * F_y / 2.0;
     }
-    private double Field_term_Q4(Q_tensor.Q_point QQ)
+    private double Field_term_Q4(double F_x, double F_z, double EM_const)
     {
-        return _P.delta_eps * QQ.E[0] * QQ.E[2] / 2.0 + _P.delta_mu * QQ.B[0] * QQ.B[2] / 2.0;
+        return EM_const * F_x * F_z / 2.0;
     }
-    private double Field_term_Q5(Q_tensor.Q_point QQ)
+    private double Field_term_Q5(double F_y, double F_z, double EM_const)
     {
-        return _P.delta_eps * QQ.E[1] * QQ.E[2] / 2.0 + _P.delta_mu * QQ.B[1] * QQ.B[2] / 2.0;
+        return EM_const * F_y * F_z / 2.0;
     }
 
     #endregion
@@ -807,59 +904,59 @@ public class Minimization
 
     #region Calculating subsequent value
 
-    protected virtual double Subsequent_value_Q1(Q_tensor.Q_point QQ, double EL_en)
+    protected virtual double Subsequent_value_Q1(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
         double dEL_en;
-        double tr_Q2 = Analysis.Half_trQ_square(QQ.q1, QQ.q2, QQ.q3, QQ.q4, QQ.q5);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        dEL_en = -_P.t / 6.0 - 2.0 * QQ.q1 - (tr_Q2 + 6.0 * QQ.q1 * QQ.q1) / 2.0;
+        dEL_en = -_P.t / 6.0 - 2.0 * q1 - (tr_Q2 + 6.0 * q1 * q1) / 2.0;
         dEL_en = -2.0 / (_P.dx * _P.dx) - 2.0 / (_P.dy * _P.dy) - 2.0 / (_P.dz * _P.dz) + dEL_en * _P.AA;
 
-        return QQ.q1 - _P.kor * EL_en / dEL_en;
+        return q1 - _P.kor * EL_en / dEL_en;
     }
-    protected virtual double Subsequent_value_Q2(Q_tensor.Q_point QQ, double EL_en)
+    protected virtual double Subsequent_value_Q2(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
         double dEL_en;
 
-        double tr_Q2 = Analysis.Half_trQ_square(QQ.q1, QQ.q2, QQ.q3, QQ.q4, QQ.q5);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        dEL_en = -_P.t / 6.0 + 2.0 * QQ.q1 - (tr_Q2 + 2.0 * QQ.q2 * QQ.q2) / 2.0;
+        dEL_en = -_P.t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q2 * q2) / 2.0;
         dEL_en = -2.0 / (_P.dx * _P.dx) - 2.0 / (_P.dy * _P.dy) - 2.0 / (_P.dz * _P.dz) + dEL_en * _P.AA;
 
-        return QQ.q2 - _P.kor * EL_en / dEL_en;
+        return q2 - _P.kor * EL_en / dEL_en;
     }
-    protected virtual double Subsequent_value_Q3(Q_tensor.Q_point QQ, double EL_en)
+    protected virtual double Subsequent_value_Q3(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
         double dEL_en;
 
-        double tr_Q2 = Analysis.Half_trQ_square(QQ.q1, QQ.q2, QQ.q3, QQ.q4, QQ.q5);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        dEL_en = -_P.t / 6.0 + 2.0 * QQ.q1 - (tr_Q2 + 2.0 * QQ.q3 * QQ.q3) / 2.0;
+        dEL_en = -_P.t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q3 * q3) / 2.0;
         dEL_en = -2.0 / (_P.dx * _P.dx) - 2.0 / (_P.dy * _P.dy) - 2.0 / (_P.dz * _P.dz) + dEL_en * _P.AA;
 
-        return QQ.q3 - _P.kor * EL_en / dEL_en;
+        return q3 - _P.kor * EL_en / dEL_en;
     }
-    protected virtual double Subsequent_value_Q4(Q_tensor.Q_point QQ, double EL_en)
+    protected virtual double Subsequent_value_Q4(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
         double dEL_en;
 
-        double tr_Q2 = Analysis.Half_trQ_square(QQ.q1, QQ.q2, QQ.q3, QQ.q4, QQ.q5);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        dEL_en = -_P.t / 6.0 - QQ.q1 + QQ.q2 - (tr_Q2 + 2.0 * QQ.q4 * QQ.q4) / 2.0;
+        dEL_en = -_P.t / 6.0 - q1 + q2 - (tr_Q2 + 2.0 * q4 * q4) / 2.0;
         dEL_en = -2.0 / (_P.dx * _P.dx) - 2.0 / (_P.dy * _P.dy) - 2.0 / (_P.dz * _P.dz) + dEL_en * _P.AA;
 
-        return QQ.q4 - _P.kor * EL_en / dEL_en;
+        return q4 - _P.kor * EL_en / dEL_en;
     }
-    protected virtual double Subsequent_value_Q5(Q_tensor.Q_point QQ, double EL_en)
+    protected virtual double Subsequent_value_Q5(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
         double dEL_en;
 
-        double tr_Q2 = Analysis.Half_trQ_square(QQ.q1, QQ.q2, QQ.q3, QQ.q4, QQ.q5);
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
-        dEL_en = -_P.t / 6.0 - QQ.q1 - QQ.q2 - (tr_Q2 + 2.0 * QQ.q5 * QQ.q5) / 2.0;
+        dEL_en = -_P.t / 6.0 - q1 - q2 - (tr_Q2 + 2.0 * q5 * q5) / 2.0;
         dEL_en = -2.0 / (_P.dx * _P.dx) - 2.0 / (_P.dy * _P.dy) - 2.0 / (_P.dz * _P.dz) + dEL_en * _P.AA;
 
-        return QQ.q5 - _P.kor * EL_en / dEL_en;
+        return q5 - _P.kor * EL_en / dEL_en;
     }
 
     #endregion
@@ -870,25 +967,25 @@ public class Time_evolution : Minimization
 {
     public Time_evolution(Q_tensor Q, Parameters P, int it_out) : base(Q, P, it_out) { }
     
-    protected override double Subsequent_value_Q1(Q_tensor.Q_point QQ, double EL_en)
+    protected override double Subsequent_value_Q1(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
-        return QQ.q1 + _P.dt * 2.0 * EL_en / _P.gamma;
+        return q1 + _P.dt * 2.0 * EL_en / _P.gamma;
     }
-    protected override double Subsequent_value_Q2(Q_tensor.Q_point QQ, double EL_en)
+    protected override double Subsequent_value_Q2(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
-        return QQ.q2 + _P.dt * 2.0 * EL_en / _P.gamma;
+        return q2 + _P.dt * 2.0 * EL_en / _P.gamma;
     }
-    protected override double Subsequent_value_Q3(Q_tensor.Q_point QQ, double EL_en)
+    protected override double Subsequent_value_Q3(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
-        return QQ.q3 + _P.dt * 2.0 * EL_en / _P.gamma;
+        return q3 + _P.dt * 2.0 * EL_en / _P.gamma;
     }
-    protected override double Subsequent_value_Q4(Q_tensor.Q_point QQ, double EL_en)
+    protected override double Subsequent_value_Q4(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
-        return QQ.q4 + _P.dt * 2.0 * EL_en / _P.gamma;
+        return q4 + _P.dt * 2.0 * EL_en / _P.gamma;
     }
-    protected override double Subsequent_value_Q5(Q_tensor.Q_point QQ, double EL_en)
+    protected override double Subsequent_value_Q5(double q1, double q2, double q3, double q4, double q5, double EL_en)
     {
-        return QQ.q5 + _P.dt * 2.0 * EL_en / _P.gamma;
+        return q5 + _P.dt * 2.0 * EL_en / _P.gamma;
     }
 
 }

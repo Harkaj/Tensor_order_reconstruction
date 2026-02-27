@@ -284,6 +284,7 @@ public class Q_tensor
         Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
 
         Q_values_initialize(upper, lower, bulk, top, bottom);
+        IO_functions.Text_tensor_field("Tensors", "Tensor_field", this, ".txt");
 
         if (E_val > 0.0)
         {
@@ -356,9 +357,7 @@ public class Q_tensor
 
                     #region All sides
 
-                    if (i == 0 || i == this._Nx - 1 || 
-                        j == 0 || j == this._Ny - 1 || 
-                        k == 0 || k == this._Nz - 1)
+                    if (i == 0 || i == this._Nx - 1 || j == 0 || j == this._Ny - 1 || k == 0 || k == this._Nz - 1)
                     {
                         switch (sides)
                         {
@@ -394,13 +393,12 @@ public class Q_tensor
             {
                 for (int k = 0; k < this.Nz; k++)
                 {
-                    if (Q_type[i, j, k] == LC) { continue; }
+                    if ((Q_type[i, j, k] & (LC | B_FREE | B_PERIODIC)) != 0) { continue; }
                     Analysis.Periodic_conditions(this._Nx, i, out int im, out int ip);
                     Analysis.Periodic_conditions(this._Ny, i, out int jm, out int jp);
                     Analysis.Periodic_conditions(this._Nz, i, out int km, out int kp);
-                    if (Q_type[im, j, k] != LC && Q_type[ip, j, k] != LC && 
-                        Q_type[i, jm, k] != LC && Q_type[i, jp, k] != LC &&
-                        Q_type[i, j, km] != LC && Q_type[i, j, kp] != LC)
+                    if (((Q_type[im, j, k] | Q_type[ip, j, k] | Q_type[i, jm, k] | Q_type[i, jp, k] | 
+                        Q_type[i, j, km] | Q_type[i, j, kp]) & (LC | B_FREE | B_PERIODIC)) == 0)
                     {
                         Q_type[i, j, k] = FROZEN;
                     }
@@ -631,7 +629,7 @@ public class Q_tensor
 
                     #region Setting theta and phi
 
-                    switch (this.Q_type[i, j, k])
+                    switch (this.Q_type[i, j, k] & (LC | B_FREE | B_PERIODIC | I_DEGENERATE | I_PLANAR | I_HOMEOTROPIC | FROZEN))
                     {
                         case LC:
                             Q_bulk(bulk, i, j, k, out Q_is_zero, out theta, out phi, bottom);
@@ -674,12 +672,18 @@ public class Q_tensor
                     #endregion
 
                     #region Assigning Q values
-
+                    
                     Q1[i, j, k] = _tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
                     Q2[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
                     Q3[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
                     Q4[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
                     Q5[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+
+                    if (i == 50 && j % 10 == 0 && k % 50 == 0) 
+                    { 
+                        Console.WriteLine("{0,6:F3} {1,6:F3}", theta, phi); 
+                        Console.WriteLine("{0,8:F4} {1,8:F4} {2,8:F4} {3,8:F4}  {4,8:F4}", Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+                    }
 
                     #endregion
                 }

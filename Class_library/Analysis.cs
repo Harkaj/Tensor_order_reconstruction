@@ -98,6 +98,7 @@ public class Analysis
     {
         return 3.0 * QQ.q1 * QQ.q1 + QQ.q2 * QQ.q2 + QQ.q3 * QQ.q3 + QQ.q4 * QQ.q4 + QQ.q5 * QQ.q5;
     }
+
     /// <summary>
     /// Izračuna trace od Q*Q
     /// </summary>
@@ -143,9 +144,50 @@ public class Analysis
         trQ3 = TrQ_cubed(q1, q2, q3, q4, q5);
 
         if (trQ2 > 0.0) { result = 1 - (6.0 * trQ3 * trQ3) / (trQ2 * trQ2 * trQ2); }
-        else { result = 0; }
+        else { result = 0.0; }
 
         return result;
     }
 
+    public static double Director_field(Q_tensor Q, Parameters P, int i, int j, int k, out double[] n)
+    {
+        double[,] matrix;
+        double[] eigenvalues = new double[3];
+        double[,] eigenvectors = new double[3, 3];
+        double S;
+
+        n = new double[3];
+        matrix = Q_tensor_conversion(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+        alglib.smatrixevd(matrix, 3, 1, true, out eigenvalues, out eigenvectors);
+
+        S = Half_trQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+        S = Math.Sqrt(2.0 * S) / P.tt;
+
+        n[0] = eigenvectors[0, 2];
+        n[1] = eigenvectors[1, 2];
+        n[2] = eigenvectors[2, 2];
+
+        if (n[0] < 0.0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
+
+        return eigenvalues[0];
+    }
+
+    static double[,] Q_tensor_conversion(double q1, double q2, double q3, double q4, double q5)
+    {
+        double[,] matrix = new double[3, 3];
+
+        matrix[0, 0] = q1 + q2;
+        matrix[1, 1] = q1 - q2;
+        matrix[2, 2] = -2.0 * q1;
+
+        matrix[0, 1] = q3;
+        matrix[0, 2] = q4;
+        matrix[1, 2] = q5;
+        /*
+        matrix[1, 0] = q3;
+        matrix[2, 0] = q4;
+        matrix[2, 1] = q5;
+        */
+        return matrix;
+    }
 }

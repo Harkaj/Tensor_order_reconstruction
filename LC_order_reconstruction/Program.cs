@@ -1,6 +1,9 @@
 ﻿using System;
 using Class_library;
 using System.Threading;
+using System.Diagnostics;
+using System.Numerics;
+using System.Security.Cryptography.X509Certificates;
 
 namespace LC_order_reconstruction;
 // See https://aka.ms/new-console-template for more information
@@ -15,24 +18,23 @@ public class Program
             Console.WriteLine("Please use form: LC_order_reconstruction.exe [Parameters_file] [Tensor_file (if used)]");
             return 1;
         }
-
         
-        
-        Parameters P = new Parameters(args[0]);
-        Q_tensor Q = new Q_tensor(args[0], true, P.tt);
-        Q.Simulation_setup(args[0]);
+        Parameters P = new Parameters("Parameters.yml");
+        Q_tensor Q = new Q_tensor("Parameters.yml", true, P.tt);
+        P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
+        Q.Simulation_setup("Parameters.yml");
 
-        //Minimization min = new Minimization(Q, P, 1000);
-        //min.Iteration();
+        Minimization min = new Minimization(Q, P, P.it_out);
+        min.Iteration();
 
-        Q_tensor.Surface_defect[] top = IO_functions.Parse_defect_settings(args[0], "N_defects_top");
+        /*int test1 = 8;
+        int test2 = 2;
+        int test3 = 2;
 
-        for (int i = 0; i < top.Length; i++)
+        if (((test1 | test2 | test3) & (Q_tensor.B_FREE | Q_tensor.I_HOMEOTROPIC)) == 0)
         {
-            Console.WriteLine("{0}  {1}  {2}", top[i].d_x, top[i].d_y, top[i].d_m);
-        }
-        
-        Console.WriteLine("Hello, World!");
+            Console.WriteLine("Bitmask works");
+        }*/
 
         return 0;
     }
