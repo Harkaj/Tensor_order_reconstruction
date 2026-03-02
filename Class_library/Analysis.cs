@@ -143,7 +143,7 @@ public class Analysis
         trQ2 = TrQ_square(q1, q2, q3, q4, q5);
         trQ3 = TrQ_cubed(q1, q2, q3, q4, q5);
 
-        if (trQ2 > 0.0) { result = 1 - (6.0 * trQ3 * trQ3) / (trQ2 * trQ2 * trQ2); }
+        if (trQ2 > 0.0) { result = 1.0 - (6.0 * trQ3 * trQ3) / (trQ2 * trQ2 * trQ2); }
         else { result = 0.0; }
 
         return result;

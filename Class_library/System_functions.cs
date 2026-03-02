@@ -62,11 +62,8 @@ public static class System_functions
     /// <param name="pattern">Pattern (e.g. "*.txt" for all .txt files)</param>
     public static void Delete_files(string dir, string pattern)
     {
+        Check_directory_existence("Beta");
         string[] files = Directory.GetFiles(dir, pattern);
-
-        foreach (string file in files)
-        {
-            File.Delete(file);
-        }
+        foreach (string file in files) { File.Delete(file); }
     }
 }

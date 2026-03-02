@@ -681,8 +681,7 @@ public class Q_tensor
 
                     if (i == 50 && j % 10 == 0 && k % 50 == 0) 
                     { 
-                        Console.WriteLine("{0,6:F3} {1,6:F3}", theta, phi); 
-                        Console.WriteLine("{0,8:F4} {1,8:F4} {2,8:F4} {3,8:F4}  {4,8:F4}", Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+                        Console.WriteLine("{0,6:F3} {1,6:F3}", _tt, phi); 
                     }
 
                     #endregion

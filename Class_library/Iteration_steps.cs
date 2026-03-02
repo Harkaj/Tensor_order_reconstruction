@@ -26,12 +26,10 @@ public class Minimization
 
     public void Iteration()
     {
-        System_functions.Check_directory_existence("Beta");
-        string[] files = Directory.GetFiles("Beta");
-        foreach (string file in files)
-        {
-            File.Delete(file);
-        }
+        System_functions.Delete_files("Beta", "*.txt");
+        System_functions.Delete_files("Tensors", "*.txt");
+        System_functions.Delete_files("Directors", "*.txt");
+        IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny);
         
         Thread thread_Q1 = new Thread(new ThreadStart(Thread_Q1));
         Thread thread_Q2 = new Thread(new ThreadStart(Thread_Q2));
@@ -62,7 +60,7 @@ public class Minimization
     private void Thread_Q1()
     {
         timer.Start();
-        for (int i = 0; i < _P.itmax; i++)
+        for (int i = 0; i <= _P.itmax; i++)
         {
             Iteration_Q1();
             _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
@@ -73,7 +71,7 @@ public class Minimization
     }
     private void Thread_Q2()
     {
-        for (int i = 0; i < _P.itmax; i++)
+        for (int i = 0; i <= _P.itmax; i++)
         {
             Iteration_Q2();
             _Q.Q2 = (double[,,])_Q.Q2_n.Clone();
@@ -82,7 +80,7 @@ public class Minimization
     }
     private void Thread_Q3()
     {
-        for (int i = 0; i < _P.itmax; i++)
+        for (int i = 0; i <= _P.itmax; i++)
         {
             Iteration_Q3();
             _Q.Q3 = (double[,,])_Q.Q3_n.Clone();
@@ -91,7 +89,7 @@ public class Minimization
     }
     private void Thread_Q4()
     {
-        for (int i = 0; i < _P.itmax; i++)
+        for (int i = 0; i <= _P.itmax; i++)
         {
             Iteration_Q4();
             _Q.Q4 = (double[,,])_Q.Q4_n.Clone();
@@ -100,7 +98,7 @@ public class Minimization
     }
     private void Thread_Q5()
     {
-        for (int i = 0; i < _P.itmax; i++)
+        for (int i = 0; i <= _P.itmax; i++)
         {
             Iteration_Q5();
             _Q.Q5 = (double[,,])_Q.Q5_n.Clone();
@@ -115,9 +113,9 @@ public class Minimization
             string filename = "Beta" + it + ".txt";
             Console.WriteLine(filename);
             IO_functions.Text_critical_beta("Beta", filename, _Q, Parameters.beta_c);
-            filename = "Tensor_field" + it + ".txt";
+            filename = "Tensor_field" + it;
             IO_functions.Text_tensor_field("Tensors", filename, _Q, ".txt");
-            filename = "Director_field" + it + ".txt";
+            filename = "Director_field" + it;
             IO_functions.Text_director_field("Directors", filename, _Q, _P, ".txt");
         }
     }
@@ -754,7 +752,6 @@ public class Minimization
     {
         //q4dy = Calculus.D(_Q.Q4[i, jm, k], _Q.Q4[i, jp, k], _P.dy);
         //q5dx = Calculus.D(_Q.Q5[im, j, k], _Q.Q5[ip, j, k], _P.dx);
-
         return Elastic_term_generic(i, j, k, _Q.Q1); // + _P.L_chiral * (-q4dy + q5dx) / 4.0;
     }
     protected virtual double Elastic_term_Q2(int i, int j, int k)

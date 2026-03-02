@@ -1055,7 +1055,6 @@ public static class IO_functions
     public static void GNUplot_beta_2D(string dir, int Nx, int Ny)
     {
         System_functions.Check_directory_existence(dir);
-
         string OS = System_functions.Determine_OS().ToUpper();
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_2D.gp"), false))
@@ -1127,6 +1126,42 @@ public static class IO_functions
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
             writer.WriteLine("    splot [0:{0}] [0:{1}] [0:{2}] data using 1:2:3 with points}", Nx, Ny, Nz);
+        }
+    }
+
+    public static void GNUplot_director_field(string dir, int Nx, int Ny)
+    {
+        System_functions.Check_directory_existence(dir);
+        string OS = System_functions.Determine_OS().ToUpper();
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Director_field_2D.gp"), false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 5");
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset border");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("unset key");
+
+            switch (OS)
+            {
+                case "WIN":
+                    writer.WriteLine("FILES = system(\"dir /b *.txt\")");
+                    break;
+                case "UNIX":
+                    writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
+                    break;
+                default:
+                    writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
+                    break;
+            }
+
+            writer.WriteLine("do for [data in FILES]{");
+            writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
+            writer.WriteLine("    set output filename");
+            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2:4:5 with vectors", Nx, Ny);
+            writer.WriteLine("}");
         }
     }
 
@@ -1395,9 +1430,8 @@ public static class IO_functions
                     for (int k = 0; k < Q.Nz; k++)
                     {
                         beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-                        //if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
-                        beta = Analysis.TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,6:F3}", i, j, k, beta);
+                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
                     }
                 }
             }
