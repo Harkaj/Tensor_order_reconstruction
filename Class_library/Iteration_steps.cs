@@ -29,7 +29,7 @@ public class Minimization
         System_functions.Delete_files("Beta", "*.txt");
         System_functions.Delete_files("Tensors", "*.txt");
         System_functions.Delete_files("Directors", "*.txt");
-        IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny);
+        IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, 5);
         
         Thread thread_Q1 = new Thread(new ThreadStart(Thread_Q1));
         Thread thread_Q2 = new Thread(new ThreadStart(Thread_Q2));
@@ -55,6 +55,8 @@ public class Minimization
         thread_Q3.Join();
         thread_Q4.Join();
         thread_Q5.Join();
+
+        IO_functions.Text_tensor_field("Tensors", "Tensor_field_final", ".txt", _Q);
     }
     
     private void Thread_Q1()
@@ -114,9 +116,9 @@ public class Minimization
             Console.WriteLine(filename);
             IO_functions.Text_critical_beta("Beta", filename, _Q, Parameters.beta_c);
             filename = "Tensor_field" + it;
-            IO_functions.Text_tensor_field("Tensors", filename, _Q, ".txt");
+            IO_functions.Text_tensor_field("Tensors", filename, ".txt", _Q);
             filename = "Director_field" + it;
-            IO_functions.Text_director_field("Directors", filename, _Q, _P, ".txt");
+            IO_functions.Text_director_field("Directors", filename, ".txt", _Q, _P);
         }
     }
     #endregion
@@ -698,7 +700,6 @@ public class Minimization
     protected virtual double Next_value_Q5(int i, int j, int k)
     {
         double EL_en, f_c, f_e, f_f, result;
-        Q_tensor.Q_point QQ5 = _Q.Q_values(i, j, k);
         
         f_c = Condensation_term_Q5(_Q.Q1[i, j, k], _Q.Q2[i, j, k], _Q.Q3[i, j, k], _Q.Q4[i, j, k], _Q.Q5[i, j, k]);
         f_e = Elastic_term_Q5(i, j, k);

@@ -22,11 +22,6 @@ public class Q_tensor
     public double[,,] Q1_i, Q2_i, Q3_i, Q4_i, Q5_i;
     public double[,,,] n_surface, E, B;
     public int[,,] Q_type;
-    public struct Q_point 
-    { 
-        public double q1, q2, q3, q4, q5; 
-        public double[] E, B;
-    }
     public struct Surface_defect
     {
         public int d_x, d_y;
@@ -284,14 +279,14 @@ public class Q_tensor
         Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
 
         Q_values_initialize(upper, lower, bulk, top, bottom);
-        IO_functions.Text_tensor_field("Tensors", "Tensor_field", this, ".txt");
+        IO_functions.Text_tensor_field("Tensors", "Tensor_field", ".txt", this);
 
-        if (E_val > 0.0)
+        if (E_val != 0.0)
         {
             IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
             E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
         }
-        if (B_val > 0.0)
+        if (B_val != 0.0)
         {
             IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
             E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
@@ -590,28 +585,6 @@ public class Q_tensor
         q5 = this.Q5[i, j, k];
     }
 
-    public Q_point Q_values(int i, int j, int k)
-    {
-        Q_point QQ = new Q_point
-        {
-            q1 = this.Q1[i, j, k],
-            q2 = this.Q2[i, j, k],
-            q3 = this.Q3[i, j, k],
-            q4 = this.Q4[i, j, k],
-            q5 = this.Q5[i, j, k],
-            E = new double[3] {this.E[i, j, k, 0], this.E[i, j, k, 1], this.E[i, j, k, 2]},
-            B = new double[3] {this.B[i, j, k, 0], this.B[i, j, k, 1], this.B[i, j, k, 2]}
-        };
-
-        return QQ;
-    }
-
-    public void E_B_values(int i, int j, int k, out double[] E, out double[] B)
-    {
-        E = new double[3] {this.E[i, j, k, 0], this.E[i, j, k, 1], this.E[i, j, k, 2]};
-        B = new double[3] {this.B[i, j, k, 0], this.B[i, j, k, 1], this.B[i, j, k, 2]};
-    }
-
     #region Starting tensor field
 
     public void Q_values_initialize(string upper, string lower, string bulk, Surface_defect[] top, Surface_defect[] bottom)
@@ -638,13 +611,10 @@ public class Q_tensor
                             Q_is_zero = true;
                             break;
                         case I_PLANAR:
-                            if (k == 0) { Q_boundary_topbottom(lower, i, j, bottom, _phi0_lower, out theta, out phi); }
-                            else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, top, _phi0_upper, out theta, out phi); }
-                            break;
                         case I_DEGENERATE:
                         case I_HOMEOTROPIC:
-                            if (k == 0) { Q_boundary_topbottom(lower, i, j, _phi0_lower, out theta, out phi); }
-                            else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, _phi0_upper, out theta, out phi); }
+                            if (k == 0) { Q_boundary_topbottom(lower, i, j, bottom, _phi0_lower, out theta, out phi); }
+                            else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, top, _phi0_upper, out theta, out phi); }
                             else { Q_boundary_angled(i, j, k, out theta, out phi); }
                             break;
                         case B_FREE:
@@ -679,11 +649,6 @@ public class Q_tensor
                     Q4[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
                     Q5[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
-                    if (i == 50 && j % 10 == 0 && k % 50 == 0) 
-                    { 
-                        Console.WriteLine("{0,6:F3} {1,6:F3}", _tt, phi); 
-                    }
-
                     #endregion
                 }
             }
@@ -713,20 +678,12 @@ public class Q_tensor
             case "ESCAPED":
                 phi = Math.Atan2(j - Ny / 2, i - Nx / 2) + _phi0_bulk;// + 0.1 * (0.5 - r.NextDouble());
                 theta = 2.0 * Math.Atan(Math.Sqrt((i - Nx / 2) * (i - Nx / 2) + (j - Ny / 2) * (j - Ny / 2)) / (Nx / 2));
-
-                if (Math.Abs(theta) > (Math.PI / 2.0))
-                {
-                    theta = Math.PI / 2.0;
-                }
+                if (Math.Abs(theta) > (Math.PI / 2.0)) { theta = Math.PI / 2.0; }
                 break;
             case "BOUNDARY_DEFECT":
                 theta = Math.PI / 2.0;
                 phi = _phi0_lower;
-
-                for (int d = 0; d < defects.Length; d++)
-                {
-                    phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x);
-                }
+                for (int d = 0; d < defects.Length; d++) { phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x); }
                 break;
             case "TWIST":
                 theta = Math.PI * k / Nz;
@@ -744,18 +701,11 @@ public class Q_tensor
                 for (int d = 0; d < defects.Length; d++)
                 {
                     RR = Math.Sqrt((i - defects[d].d_x) * (i - defects[d].d_x) + (j - defects[d].d_y) * (j - defects[d].d_y));
-
-                    if (RR < 50.0)
-                    {
-                        theta = 2.0 * Math.Atan(RR / 50.0);
-                    }
+                    if (RR < 50.0) { theta = 2.0 * Math.Atan(RR / 50.0); }
                 }
 
                 phi = Math.PI / 2.0;
-                for (int d = 0; d < defects.Length; d++)
-                {
-                    phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x);
-                }
+                for (int d = 0; d < defects.Length; d++) { phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x); }
                 break;
             default: //Other
                 theta = Math.PI * k / Nz;
@@ -776,34 +726,19 @@ public class Q_tensor
 
     private void Q_boundary_topbottom(string boundary, int i, int j, Surface_defect[] defects, double phi0, out double theta, out double phi)
     {
+        double R_ij;
         boundary = boundary.ToUpper();
         switch (boundary)
         {
             case "PLANAR_PATTERNED":
                 theta = Math.PI / 2.0;
                 phi = phi0;
-                for (int d = 0; d < defects.Length; d++)
-                {
-                    phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x);
-                }
+                for (int d = 0; d < defects.Length; d++) { phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x); }
                 break;
             case "PLANAR":
                 theta = Math.PI / 2.0;
                 phi = phi0;
                 break;
-            default:
-                theta = Math.PI / 2.0;
-                phi = phi0;
-                break;
-        }
-    }
-
-    private void Q_boundary_topbottom(string boundary, int i, int j, double phi0, out double theta, out double phi)
-    {
-        double R_ij;
-        boundary = boundary.ToUpper();
-        switch (boundary)
-        {
             case "DEGENERATE":
                 theta = Math.PI / 2.0;
                 phi = Math.PI * r.NextDouble();
@@ -816,19 +751,13 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (Math.Abs(R_ij) > 30.0 && Math.Abs(R_ij) <= 60.0)
-                {
-                    phi = phi0 + (R_ij - 45.0) * Math.PI / 30;
-                }
-                else if (Math.Abs(R_ij) > 60.0 && Math.Abs(R_ij) <= 90.0)
-                {
-                    phi = phi0 - (R_ij - 75.0) * Math.PI / 30;
-                }
+                if (Math.Abs(R_ij) > 30.0 && Math.Abs(R_ij) <= 60.0) { phi = phi0 + (R_ij - 45.0) * Math.PI / 30; }
+                else if (Math.Abs(R_ij) > 60.0 && Math.Abs(R_ij) <= 90.0) { phi = phi0 - (R_ij - 75.0) * Math.PI / 30; }
                 else { phi = phi0 + Math.PI / 2.0; }
                 break;
             default:
-                theta = 0.0;
-                phi = 0.0;
+                theta = Math.PI / 2.0;
+                phi = phi0;
                 break;
         }
     }

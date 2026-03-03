@@ -1129,7 +1129,7 @@ public static class IO_functions
         }
     }
 
-    public static void GNUplot_director_field(string dir, int Nx, int Ny)
+    public static void GNUplot_director_field(string dir, int Nx, int Ny, int skip_points)
     {
         System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
@@ -1143,7 +1143,6 @@ public static class IO_functions
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
             writer.WriteLine("unset key");
-
             switch (OS)
             {
                 case "WIN":
@@ -1156,11 +1155,12 @@ public static class IO_functions
                     writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
                     break;
             }
-
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2:4:5 with vectors", Nx, Ny);
+            writer.Write("    plot [0:{0}] [0:{1}] data using", Nx, Ny);
+            writer.Write(" (int($1)%{0}=={1}?($1-2*$4):1/0):(int($2)%{0}=={1}?($2-2*$5):1/0):(4*$4):(4*$5)", skip_points, (int)(skip_points / 2));
+            writer.WriteLine(" with vectors nohead");
             writer.WriteLine("}");
         }
     }
@@ -1341,9 +1341,10 @@ public static class IO_functions
     /// Writes the entire tensor field into a simple text file
     /// </summary>
     /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
-    /// <param name="file_extension">File extension for text file (.txt, .dat, .md)</param>
-    public static void Text_tensor_field(string dir, string filename, Q_tensor Q, string extension)
+    public static void Text_tensor_field(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1364,7 +1365,45 @@ public static class IO_functions
         }
     }
 
-    public static void Text_director_field(string dir, string filename, Q_tensor Q, Parameters P, string extension)
+    /// <summary>
+    /// Writes the entire tensor field into a simple text file, with paramaters at the start
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
+    /// <param name="Q">Input tensor field</param>
+    /// <param name="P">Input parameters</param>
+    public static void Text_tensor_field_with_parameters(string dir, string filename, string extension, Q_tensor Q, Parameters P)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+        Text_parameters_output(dir, name, Q, P);
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), true))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        writer.WriteLine("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  {5,4}", Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k], Q.Q_type[i, j, k]);
+                    }
+                    writer.WriteLine();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the director field into a file
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="P">Input parameters</param>
+    public static void Text_director_field(string dir, string filename, string extension, Q_tensor Q, Parameters P)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1443,7 +1482,7 @@ public static class IO_functions
     /// </summary>
     /// <param name="Q">Input tensor field</param>
     /// <param name="P">Input parameter set</param>
-    public static void Parameters_output(Q_tensor Q, Parameters P)
+    public static void Text_parameters_output(Q_tensor Q, Parameters P)
     {
         using (StreamWriter writer = new StreamWriter("Parameters.md", false))
         {
@@ -1468,6 +1507,43 @@ public static class IO_functions
             writer.WriteLine("eps: {0}", P.eps);
             writer.WriteLine("---");
             writer.WriteLine();
+        }
+    }
+
+    /// <summary>
+    /// Creates an .md file containing the simulation parameters
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
+    /// <param name="Q">Input tensor field</param>
+    /// <param name="P">Input parameter set</param>
+    public static void Text_parameters_output(string dir, string filename, Q_tensor Q, Parameters P)
+    {
+        System_functions.Check_directory_existence(dir);
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
+        {
+            writer.WriteLine("%YAML 1.2");
+            writer.WriteLine("---");
+            writer.WriteLine("# System size");
+            writer.WriteLine("Nx: {0}", Q.Nx);
+            writer.WriteLine("Ny: {0}", Q.Ny);
+            writer.WriteLine("Nz: {0}", Q.Nz);
+            writer.WriteLine("a: {0}", P.a);
+            writer.WriteLine("R_min: {0}", P.Rmin);
+            writer.WriteLine("R_max: {0}", P.Rmax);
+            writer.WriteLine("# Cell conditions");
+            writer.WriteLine("t: {0}", P.t);
+            writer.WriteLine("w: {0}", P.w);
+            writer.WriteLine("delta_eps: {0}", P.delta_eps);
+            writer.WriteLine("delta_mu: {0}", P.delta_mu);
+            writer.WriteLine("# Elastic constants");
+            writer.WriteLine("L1: {0}", P.L1);
+            writer.WriteLine("L2: {0}", P.L2);
+            writer.WriteLine("L3: {0}", P.L3);
+            writer.WriteLine("L_chiral: {0}", P.L_chiral);
+            writer.WriteLine("...");
         }
     }
 
