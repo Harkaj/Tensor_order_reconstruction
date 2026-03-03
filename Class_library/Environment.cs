@@ -649,6 +649,14 @@ public class Q_tensor
                     Q4[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
                     Q5[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
+                    if ((this.Q_type[i, j, k] & (I_DEGENERATE | I_PLANAR | I_HOMEOTROPIC)) != 0)
+                    {
+                        Q1_i[i, j, k] = Q1[i, j, k];
+                        Q2_i[i, j, k] = Q2[i, j, k];
+                        Q3_i[i, j, k] = Q3[i, j, k];
+                        Q4_i[i, j, k] = Q4[i, j, k];
+                        Q5_i[i, j, k] = Q5[i, j, k];
+                    }
                     #endregion
                 }
             }
@@ -747,12 +755,13 @@ public class Q_tensor
                 theta = 0.0;
                 phi = 0.0;
                 break;
-            case "MOIRE": // To induce Moire pattern
+            case "MOIRE":
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (Math.Abs(R_ij) > 30.0 && Math.Abs(R_ij) <= 60.0) { phi = phi0 + (R_ij - 45.0) * Math.PI / 30; }
-                else if (Math.Abs(R_ij) > 60.0 && Math.Abs(R_ij) <= 90.0) { phi = phi0 - (R_ij - 75.0) * Math.PI / 30; }
+                if (R_ij <= 30.0) { phi = phi0 + Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = phi0 - (R_ij - 45.0) * Math.PI / 30; }
+                else if (R_ij <= 90.0) { phi = phi0 + (R_ij - 75.0) * Math.PI / 30; }
                 else { phi = phi0 + Math.PI / 2.0; }
                 break;
             default:

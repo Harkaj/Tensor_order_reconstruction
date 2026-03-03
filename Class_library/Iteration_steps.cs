@@ -11,7 +11,7 @@ public class Minimization
     protected Parameters _P;
 
     Barrier _barrier;
-    Stopwatch timer;
+    Stopwatch ?timer;
     public int it_out { get { return this._it_out; } }
 
     public Minimization(Q_tensor Q, Parameters P, int it_out)
@@ -29,8 +29,10 @@ public class Minimization
         System_functions.Delete_files("Beta", "*.txt");
         System_functions.Delete_files("Tensors", "*.txt");
         System_functions.Delete_files("Directors", "*.txt");
-        IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, 5);
-        
+        IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, 98, 5);
+        IO_functions.GNUplot_beta_2D("Beta",_Q.Nx, _Q.Ny);
+        IO_functions.Text_tensor_field("Tensors", "Tensor_field_start", ".txt", _Q);
+             
         Thread thread_Q1 = new Thread(new ThreadStart(Thread_Q1));
         Thread thread_Q2 = new Thread(new ThreadStart(Thread_Q2));
         Thread thread_Q3 = new Thread(new ThreadStart(Thread_Q3));
@@ -56,6 +58,8 @@ public class Minimization
         thread_Q4.Join();
         thread_Q5.Join();
 
+        IO_functions.Text_critical_beta("Beta", "Beta_final.txt", _Q, Parameters.beta_c);
+        IO_functions.Text_director_field("Directors", "Director_field_final", ".txt", _Q, _P);
         IO_functions.Text_tensor_field("Tensors", "Tensor_field_final", ".txt", _Q);
     }
     
@@ -110,7 +114,7 @@ public class Minimization
 
     private void Post_phase_action(long it)
     {
-        if (_it_out > 0 && it % _it_out == 0)
+        if (_it_out > 0 && (it + 1) % _it_out == 0)
         {
             string filename = "Beta" + it + ".txt";
             Console.WriteLine(filename);
@@ -886,7 +890,10 @@ public class Minimization
         double dvafi = Math.Atan2(_Q.Q3[i, j, k], _Q.Q2[i, j, k]);
 
         _Q.Q2_n[i, j, k] = _P.tt * Math.Cos(dvafi) / 2.0;
-        _Q.Q2_n[i, j, k] = _P.tt * Math.Sin(dvafi) / 2.0;
+        _Q.Q3_n[i, j, k] = _P.tt * Math.Sin(dvafi) / 2.0;
+
+        _Q.Q2_i[i, j, k] = _Q.Q2_n[i, j, k];
+        _Q.Q3_i[i, j, k] = _Q.Q3_n[i, j, k];
     }
     
     private void Surface_term_planar_degenerate(int i, int j, int k)

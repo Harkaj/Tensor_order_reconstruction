@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Numerics;
 
 namespace Class_library;
 
@@ -1066,7 +1067,6 @@ public static class IO_functions
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
             writer.WriteLine("unset key");
-
             switch (OS)
             {
                 case "WIN":
@@ -1079,11 +1079,11 @@ public static class IO_functions
                     writer.WriteLine("FILES = system(\"ls -1 *.txt\")");
                     break;
             }
-
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2 with points}", Nx, Ny);
+            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2 with points", Nx, Ny);
+            writer.WriteLine("}");
         }
     }
     
@@ -1129,7 +1129,7 @@ public static class IO_functions
         }
     }
 
-    public static void GNUplot_director_field(string dir, int Nx, int Ny, int skip_points)
+    public static void GNUplot_director_field(string dir, int Nx, int Ny, int plane, int skip_points)
     {
         System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
@@ -1159,7 +1159,7 @@ public static class IO_functions
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
             writer.Write("    plot [0:{0}] [0:{1}] data using", Nx, Ny);
-            writer.Write(" (int($1)%{0}=={1}?($1-2*$4):1/0):(int($2)%{0}=={1}?($2-2*$5):1/0):(4*$4):(4*$5)", skip_points, (int)(skip_points / 2));
+            writer.Write(" (int($3)=={0}?(int($1)%{1}=={2}?($1-2*$4):1/0):1/0):(int($2)%{1}=={2}?($2-2*$5):1/0):(4*$4):(4*$5)", plane, skip_points, (int)(skip_points / 2));
             writer.WriteLine(" with vectors nohead");
             writer.WriteLine("}");
         }

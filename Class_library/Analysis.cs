@@ -159,7 +159,7 @@ public class Analysis
 
         if (n[0] < 0.0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
 
-        return eigenvalues[0];
+        return S; //eigenvalues[0];
     }
 
     static double[,] Q_tensor_conversion(double q1, double q2, double q3, double q4, double q5)
