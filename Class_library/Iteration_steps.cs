@@ -26,25 +26,26 @@ public class Minimization
 
     public void Iteration()
     {
+        #region Starting IO setup
+
         System_functions.Delete_files("Beta", "*.txt");
         System_functions.Delete_files("Tensors", "*.txt");
         System_functions.Delete_files("Directors", "*.txt");
         IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, 98, 5);
         IO_functions.GNUplot_beta_2D("Beta",_Q.Nx, _Q.Ny);
         IO_functions.Text_tensor_field("Tensors", "Tensor_field_start", ".txt", _Q);
+        Console.Write("Progress: [                    ]\rProgress: [");
+
+        #endregion
              
         Thread thread_Q1 = new Thread(new ThreadStart(Thread_Q1));
         Thread thread_Q2 = new Thread(new ThreadStart(Thread_Q2));
         Thread thread_Q3 = new Thread(new ThreadStart(Thread_Q3));
         Thread thread_Q4 = new Thread(new ThreadStart(Thread_Q4));
         Thread thread_Q5 = new Thread(new ThreadStart(Thread_Q5));
-        //new Thread (Thread_Q2).Start();
-        //new Thread (Thread_Q3).Start();
-        //new Thread (Thread_Q4).Start();
-        //new Thread (Thread_Q5).Start();
 
         timer = new Stopwatch();
-        //timer.Start();
+        timer.Start();
 
         thread_Q1.Start();
         thread_Q2.Start();
@@ -58,22 +59,25 @@ public class Minimization
         thread_Q4.Join();
         thread_Q5.Join();
 
+        #region Final IO
+
         IO_functions.Text_critical_beta("Beta", "Beta_final.txt", _Q, Parameters.beta_c);
         IO_functions.Text_director_field("Directors", "Director_field_final", ".txt", _Q, _P);
         IO_functions.Text_tensor_field("Tensors", "Tensor_field_final", ".txt", _Q);
+        timer.Stop();
+        Console.WriteLine("] Time needed: " + timer.Elapsed);
+
+        #endregion
     }
     
     private void Thread_Q1()
     {
-        timer.Start();
         for (int i = 0; i <= _P.itmax; i++)
         {
             Iteration_Q1();
             _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
             _barrier.SignalAndWait();
         }
-        timer.Stop();
-        Console.WriteLine(timer.Elapsed);
     }
     private void Thread_Q2()
     {
@@ -114,10 +118,11 @@ public class Minimization
 
     private void Post_phase_action(long it)
     {
+        //Interface_interactions();
+        if (it % ((int)(_P.itmax / 20)) == 0) { Console.Write("#"); }
         if (_it_out > 0 && (it + 1) % _it_out == 0)
         {
             string filename = "Beta" + it + ".txt";
-            Console.WriteLine(filename);
             IO_functions.Text_critical_beta("Beta", filename, _Q, Parameters.beta_c);
             filename = "Tensor_field" + it;
             IO_functions.Text_tensor_field("Tensors", filename, ".txt", _Q);
@@ -137,35 +142,35 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
+                    if ((_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE)) != 0)
                     {
-                        case Q_tensor.LC:
-                        case Q_tensor.B_PERIODIC:
-                            _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
-                            break;
-                        case Q_tensor.B_FREE:
-                            if (i == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i + 1, j, k]; }
-                            else if (j == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j + 1, k]; }
-                            else if (k == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j, k + 1]; }
-                            else if (i == _Q.Nx - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i - 1, j, k]; }
-                            else if (i == _Q.Ny - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j - 1, k]; }
-                            else if (i == _Q.Nz - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j, k - 1]; }
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (_P.w >= Parameters.w_c) { _Q.Q1_n[i, j, k] = _Q.Q1_i[i, j, k]; }
-                            else 
-                            {
-                                _Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
-                                _Q.Q1_n[i, j, k] = (_Q.Q1[i, j, k] + _P.w * _P.dz * _Q.Q1_i[i, j, k]) / (1 + _P.w * _P.dz); 
-                            }
-                            break;
-                        case Q_tensor.FROZEN:
-                        default:
-                            break;
+                        _Q.Q1_n[i, j, k] = Free_energy.Q1(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                    }
+                    else
+                    {
+                        switch (_Q.Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                if (i == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i + 1, j, k]; }
+                                else if (j == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j + 1, k]; }
+                                else if (k == 0) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j, k + 1]; }
+                                else if (i == _Q.Nx - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i - 1, j, k]; }
+                                else if (i == _Q.Ny - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j - 1, k]; }
+                                else if (i == _Q.Nz - 1) { _Q.Q1_n[i, j, k] = _Q.Q1[i, j, k - 1]; }
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (_P.w >= Parameters.w_c) { _Q.Q1_n[i, j, k] = _Q.Q1_i[i, j, k]; }
+                                else 
+                                {
+                                    //_Q.Q1_n[i, j, k] = Next_value_Q1(i, j, k);
+                                    _Q.Q1_n[i, j, k] = Free_energy.Q1(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                    _Q.Q1_n[i, j, k] = (_Q.Q1[i, j, k] + _P.w * _P.dz * _Q.Q1_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                                }
+                                break;
+                        }
                     }
                 }
             }
@@ -179,36 +184,40 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
+                    if ((_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
                     {
-                        case Q_tensor.LC:
-                        case Q_tensor.B_PERIODIC:
-                            _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
-                            break;
-                        case Q_tensor.B_FREE:
-                            if (i == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i + 1, j, k]; }
-                            else if (j == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j + 1, k]; }
-                            else if (k == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j, k + 1]; }
-                            else if (i == _Q.Nx - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i - 1, j, k]; }
-                            else if (i == _Q.Ny - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j - 1, k]; }
-                            else if (i == _Q.Nz - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j, k - 1]; }
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
-                            Surface_term_planar_degenerate_old(i, j, k);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (_P.w >= Parameters.w_c) { _Q.Q2_n[i, j, k] = _Q.Q2_i[i, j, k]; }
-                            else 
-                            {
-                                _Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
-                                _Q.Q2_n[i, j, k] = (_Q.Q2[i, j, k] + _P.w * _P.dz * _Q.Q2_i[i, j, k]) / (1 + _P.w * _P.dz); 
-                            }
-                            break;
-                        case Q_tensor.FROZEN:
-                        default:
-                            break;
+                        _Q.Q2_n[i, j, k] = Free_energy.Q2(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                    }
+                    else
+                    {
+                        switch (_Q.Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                if (i == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i + 1, j, k]; }
+                                else if (j == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j + 1, k]; }
+                                else if (k == 0) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j, k + 1]; }
+                                else if (i == _Q.Nx - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i - 1, j, k]; }
+                                else if (i == _Q.Ny - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j - 1, k]; }
+                                else if (i == _Q.Nz - 1) { _Q.Q2_n[i, j, k] = _Q.Q2[i, j, k - 1]; }
+                                break;
+                            case Q_tensor.I_DEGENERATE:
+                                _Q.Q2_n[i, j, k] = Free_energy.Q2(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                Surface_term_planar_degenerate_old(i, j, k);
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (_P.w >= Parameters.w_c) { _Q.Q2_n[i, j, k] = _Q.Q2_i[i, j, k]; }
+                                else 
+                                {
+                                    //_Q.Q2_n[i, j, k] = Next_value_Q2(i, j, k);
+                                    _Q.Q2_n[i, j, k] = Free_energy.Q2(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                    _Q.Q2_n[i, j, k] = (_Q.Q2[i, j, k] + _P.w * _P.dz * _Q.Q2_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                                }
+                                break;
+                        }
                     }
                 }
             }
@@ -222,36 +231,40 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
+                    if ((_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
                     {
-                        case Q_tensor.LC:
-                        case Q_tensor.B_PERIODIC:
-                            _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
-                            break;
-                        case Q_tensor.B_FREE:
-                            if (i == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i + 1, j, k]; }
-                            else if (j == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j + 1, k]; }
-                            else if (k == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j, k + 1]; }
-                            else if (i == _Q.Nx - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i - 1, j, k]; }
-                            else if (i == _Q.Ny - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j - 1, k]; }
-                            else if (i == _Q.Nz - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j, k - 1]; }
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
-                            Surface_term_planar_degenerate_old(i, j, k);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (_P.w >= Parameters.w_c) { _Q.Q3_n[i, j, k] = _Q.Q3_i[i, j, k]; }
-                            else 
-                            {
-                                _Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
-                                _Q.Q3_n[i, j, k] = (_Q.Q3[i, j, k] + _P.w * _P.dz * _Q.Q3_i[i, j, k]) / (1 + _P.w * _P.dz); 
-                            }
-                            break;
-                        case Q_tensor.FROZEN:
-                        default:
-                            break;
+                        _Q.Q3_n[i, j, k] = Free_energy.Q3(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                    }
+                    else
+                    {
+                        switch (_Q.Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                if (i == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i + 1, j, k]; }
+                                else if (j == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j + 1, k]; }
+                                else if (k == 0) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j, k + 1]; }
+                                else if (i == _Q.Nx - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i - 1, j, k]; }
+                                else if (i == _Q.Ny - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j - 1, k]; }
+                                else if (i == _Q.Nz - 1) { _Q.Q3_n[i, j, k] = _Q.Q3[i, j, k - 1]; }
+                                break;
+                            case Q_tensor.I_DEGENERATE:
+                                _Q.Q3_n[i, j, k] = Free_energy.Q3(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                Surface_term_planar_degenerate_old(i, j, k);
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (_P.w >= Parameters.w_c) { _Q.Q3_n[i, j, k] = _Q.Q3_i[i, j, k]; }
+                                else 
+                                {
+                                    //_Q.Q3_n[i, j, k] = Next_value_Q3(i, j, k);
+                                    _Q.Q3_n[i, j, k] = Free_energy.Q3(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                    _Q.Q3_n[i, j, k] = (_Q.Q3[i, j, k] + _P.w * _P.dz * _Q.Q3_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                                }
+                                break;
+                        }
                     }
                 }
             }
@@ -265,35 +278,34 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
+                    if ((_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE)) != 0)
                     {
-                        case Q_tensor.LC:
-                        case Q_tensor.B_PERIODIC:
-                            _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
-                            break;
-                        case Q_tensor.B_FREE:
-                            if (i == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i + 1, j, k]; }
-                            else if (j == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j + 1, k]; }
-                            else if (k == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j, k + 1]; }
-                            else if (i == _Q.Nx - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i - 1, j, k]; }
-                            else if (i == _Q.Ny - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j - 1, k]; }
-                            else if (i == _Q.Nz - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j, k - 1]; }
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (_P.w >= Parameters.w_c) { _Q.Q4_n[i, j, k] = _Q.Q4_i[i, j, k]; }
-                            else 
-                            {
-                                _Q.Q4_n[i, j, k] = Next_value_Q4(i, j, k);
-                                _Q.Q4_n[i, j, k] = (_Q.Q4[i, j, k] + _P.w * _P.dz * _Q.Q4_i[i, j, k]) / (1 + _P.w * _P.dz); 
-                            }
-                            break;
-                        case Q_tensor.FROZEN:
-                        default:
-                            break;
+                        _Q.Q4_n[i, j, k] = Free_energy.Q4(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                    }
+                    else
+                    {
+                        switch (_Q.Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                if (i == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i + 1, j, k]; }
+                                else if (j == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j + 1, k]; }
+                                else if (k == 0) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j, k + 1]; }
+                                else if (i == _Q.Nx - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i - 1, j, k]; }
+                                else if (i == _Q.Ny - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j - 1, k]; }
+                                else if (i == _Q.Nz - 1) { _Q.Q4_n[i, j, k] = _Q.Q4[i, j, k - 1]; }
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (_P.w >= Parameters.w_c) { _Q.Q4_n[i, j, k] = _Q.Q4_i[i, j, k]; }
+                                else 
+                                {
+                                    _Q.Q4_n[i, j, k] = Free_energy.Q4(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                    _Q.Q4_n[i, j, k] = (_Q.Q4[i, j, k] + _P.w * _P.dz * _Q.Q4_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                                }
+                                break;
+                        }
                     }
                 }
             }
@@ -307,35 +319,35 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    switch (_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_FREE | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE | Q_tensor.I_PLANAR | Q_tensor.I_HOMEOTROPIC | Q_tensor.FROZEN))
+                    if ((_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC | Q_tensor.I_DEGENERATE)) != 0)
                     {
-                        case Q_tensor.LC:
-                        case Q_tensor.B_PERIODIC:
-                            _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
-                            break;
-                        case Q_tensor.B_FREE:
-                            if (i == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i + 1, j, k]; }
-                            else if (j == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j + 1, k]; }
-                            else if (k == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j, k + 1]; }
-                            else if (i == _Q.Nx - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i - 1, j, k]; }
-                            else if (i == _Q.Ny - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j - 1, k]; }
-                            else if (i == _Q.Nz - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j, k - 1]; }
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (_P.w >= Parameters.w_c) { _Q.Q5_n[i, j, k] = _Q.Q5_i[i, j, k]; }
-                            else 
-                            {
-                                _Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
-                                _Q.Q5_n[i, j, k] = (_Q.Q5[i, j, k] + _P.w * _P.dz * _Q.Q5_i[i, j, k]) / (1 + _P.w * _P.dz); 
-                            }
-                            break;
-                        case Q_tensor.FROZEN:
-                        default:
-                            break;
+                        _Q.Q5_n[i, j, k] = Free_energy.Q5(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                    }
+                    else
+                    {
+                        switch (_Q.Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                if (i == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i + 1, j, k]; }
+                                else if (j == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j + 1, k]; }
+                                else if (k == 0) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j, k + 1]; }
+                                else if (i == _Q.Nx - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i - 1, j, k]; }
+                                else if (i == _Q.Ny - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j - 1, k]; }
+                                else if (i == _Q.Nz - 1) { _Q.Q5_n[i, j, k] = _Q.Q5[i, j, k - 1]; }
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (_P.w >= Parameters.w_c) { _Q.Q5_n[i, j, k] = _Q.Q5_i[i, j, k]; }
+                                else 
+                                {
+                                    //_Q.Q5_n[i, j, k] = Next_value_Q5(i, j, k);
+                                    _Q.Q5_n[i, j, k] = Free_energy.Q5(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, i, j, k, _P.t, _P.dx, _P.dy, _P.dz,
+                                                                    _Q.E, _P.delta_eps, _P.AA, _P.kor);
+                                    _Q.Q5_n[i, j, k] = (_Q.Q5[i, j, k] + _P.w * _P.dz * _Q.Q5_i[i, j, k]) / (1 + _P.w * _P.dz); 
+                                }
+                                break;
+                        }
                     }
                 }
             }
@@ -780,9 +792,9 @@ public class Minimization
     {
         double d_x, d_y, d_z;
 
-        Analysis.Periodic_conditions(_Q.Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(_Q.Ny, j, out int jm, out int jp);
-        Analysis.Periodic_conditions(_Q.Nz, k, out int km, out int kp);
+        Analysis.Periodic_conditions_v2(_Q.Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions_v2(_Q.Ny, j, out int jm, out int jp);
+        Analysis.Periodic_conditions_v2(_Q.Nz, k, out int km, out int kp);
 
         d_x = Calculus.D2(Qi[im, j, k], Qi[i, j, k], Qi[ip, j, k], _P.dx);
         d_y = Calculus.D2(Qi[i, jm, k], Qi[i, j, k], Qi[i, jp, k], _P.dy);
@@ -828,10 +840,8 @@ public class Minimization
             {
                 for (int k = 0; k < _Q.Nz; k++)
                 {
-                    if (_Q.Q_type[i, j, k] == Q_tensor.LC) { continue; }
-                    if (_Q.Q_type[i, j, k] == Q_tensor.FROZEN) { continue; }
-                    if (_Q.Q_type[i, j, k] == Q_tensor.B_PERIODIC) { continue; }
-
+                    if ((_Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.FROZEN | Q_tensor.B_PERIODIC)) != 0) { continue; }
+                    
                     switch (_Q.Q_type[i, j, k])
                     {
                         case Q_tensor.B_FREE:
