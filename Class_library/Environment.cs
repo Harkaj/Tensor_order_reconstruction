@@ -667,6 +667,7 @@ public class Q_tensor
     {
         double directorx, directory, directorz, RR;
         Q_is_zero = false;
+        double R_ij;
         bulk = bulk.ToUpper();
         switch (bulk)
         {
@@ -715,6 +716,15 @@ public class Q_tensor
                 phi = Math.PI / 2.0;
                 for (int d = 0; d < defects.Length; d++) { phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x); }
                 break;
+            case "MOIRE":
+                theta = Math.PI / 2.0;
+                R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
+                R_ij = Math.Sqrt(R_ij);
+                if (R_ij <= 40.0) { phi = Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = - (R_ij - 50.0) * Math.PI / 20; }
+                else if (R_ij <= 80.0) { phi = (R_ij - 70.0) * Math.PI / 20; }
+                else { phi = Math.PI / 2.0; }
+                break;
             default: //Other
                 theta = Math.PI * k / Nz;
                 phi = 0.0;
@@ -759,9 +769,9 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (R_ij <= 30.0) { phi = phi0 + Math.PI / 2.0; }
-                else if (R_ij <= 60.0) { phi = phi0 - (R_ij - 45.0) * Math.PI / 30; }
-                else if (R_ij <= 90.0) { phi = phi0 + (R_ij - 75.0) * Math.PI / 30; }
+                if (R_ij <= 40.0) { phi = phi0 + Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = phi0 - (R_ij - 50.0) * Math.PI / 20; }
+                else if (R_ij <= 80.0) { phi = phi0 + (R_ij - 70.0) * Math.PI / 20; }
                 else { phi = phi0 + Math.PI / 2.0; }
                 break;
             default:

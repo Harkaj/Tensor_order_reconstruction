@@ -2,68 +2,260 @@ using System;
 
 namespace Class_library;
 
-public static class Free_energy
+public static class Q_iteration
 {
-    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, double dx, double dy, double dz,
+    public static void Minimization(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
+                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                        double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i,
+                        int Nx, int Ny, int Nz, double t, double dx, double dy, double dz, double w,
                         double[,,,] F, double EM_const, double AA, double kor)
     {
-        double f_c, f_e, f_f, EL_en;
+        Parallel.For(0, Nx, i => 
+        {
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                    {
+                        Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+
+                        continue;
+                    }
+                    switch (Q_type[i, j, k])
+                    {
+                        case Q_tensor.B_FREE:
+                            Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, i, j, k, Nx, Ny, Nz);
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+
+                            Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_n, Q3_n, Q2_i, Q3_i, i, j, k, t);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (w > Parameters.w_c) 
+                            {
+                                Q1_n[i, j, k] = Q1_i[i, j, k];
+                                Q2_n[i, j, k] = Q2_i[i, j, k];
+                                Q3_n[i, j, k] = Q3_i[i, j, k];
+                                Q4_n[i, j, k] = Q4_i[i, j, k];
+                                Q5_n[i, j, k] = Q5_i[i, j, k];
+                            }
+                            else
+                            {
+                                Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+
+                                Q1_n[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
+                                Q2_n[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
+                                Q3_n[i, j, k] = (Q3[i, j, k] + w * dz * Q3_i[i, j, k]) / (1 + w * dz);
+                                Q4_n[i, j, k] = (Q4[i, j, k] + w * dz * Q4_i[i, j, k]) / (1 + w * dz);
+                                Q5_n[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
+                            }
+                            break;
+                    }
+                }
+            }
+        });
+    }
+
+    public static void Time_evolution(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
+                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                        double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i,
+                        int Nx, int Ny, int Nz, double t, double dx, double dy, double dz, double w,
+                        double[,,,] F, double EM_const, double AA, double dt, double gamma)
+    {
+        Parallel.For(0, Nx, i => 
+        {
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                    {
+                        Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                        Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                        Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                        Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                        Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+
+                        continue;
+                    }
+                    switch (Q_type[i, j, k])
+                    {
+                        case Q_tensor.B_FREE:
+                            Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, i, j, k, Nx, Ny, Nz);
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                            Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                            Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                            Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                            Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+
+                            Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_n, Q3_n, Q2_i, Q3_i, i, j, k, t);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (w > Parameters.w_c) { Interface_interactions.Surface_term_strong(Q1_i, Q2_i, Q3_i, Q4_i, Q5_i, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, i, j, k); }
+                            else
+                            {
+                                Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                                Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                                Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                                Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+                                Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
+
+                                Interface_interactions.Surface_term_weak(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, Q1_i, Q2_i, Q3_i, Q4_i, Q5_i, i, j, k, w, dz);
+                            }
+                            break;
+                    }
+                }
+            }
+        });
+    }
+}
+
+public static class Free_energy
+{
+    #region Minimization
+
+    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double kor)
+    {
+        double f_c, f_e, EL_en;//, f_f;
         f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        f_e = Elastic_energy.Equal_constants(Q1, i, j, k, dx, dy, dz);
-        f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
-        EL_en = f_c * AA + f_e + f_f * AA;
+        f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e;// + f_f * AA;
 
         return Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
     }
     public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double kor)
     {
-        double f_c, f_e, f_f, EL_en;
+        double f_c, f_e, EL_en;//, f_f;
         f_c = Condensation_energy.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        f_e = Elastic_energy.Equal_constants(Q2, i, j, k, dx, dy, dz);
-        f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
-        EL_en = f_c * AA + f_e + f_f * AA;
+        f_e = Elastic_energy.Equal_constants(Q2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e;// + f_f * AA;
 
         return Next_value.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
     }
     public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double kor)
     {
-        double f_c, f_e, f_f, EL_en;
+        double f_c, f_e, EL_en;//, f_f;
         f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        f_e = Elastic_energy.Equal_constants(Q3, i, j, k, dx, dy, dz);
-        f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
-        EL_en = f_c * AA + f_e + f_f * AA;
+        f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e; //+ f_f * AA
 
         return Next_value.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
     }
     public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double kor)
     {
-        double f_c, f_e, f_f, EL_en;
+        double f_c, f_e, EL_en;//, f_f;
         f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        f_e = Elastic_energy.Equal_constants(Q4, i, j, k, dx, dy, dz);
-        f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
-        EL_en = f_c * AA + f_e + f_f * AA;
+        f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e; //+ f_f * AA
 
         return Next_value.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
     }
     public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double kor)
     {
-        double f_c, f_e, f_f, EL_en;
+        double f_c, f_e, EL_en; //, f_f;
         f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        f_e = Elastic_energy.Equal_constants(Q5, i, j, k, dx, dy, dz);
-        f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
-        EL_en = f_c * AA + f_e + f_f * AA;
+        f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en = f_c * AA + f_e; //+ f_f * AA
 
         return Next_value.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
     }
+    #endregion
+
+    #region Time evolution
+    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double dt, double gamma)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e;// + f_f * AA;
+
+        return Next_value_dt.Q1(Q1[i, j, k], EL_en, dt, gamma);
+    }
+    public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double dt, double gamma)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e;// + f_f * AA;
+
+        return Next_value_dt.Q2(Q2[i, j, k], EL_en, dt, gamma);
+    }
+    public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double dt, double gamma)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e; //+ f_f * AA
+
+        return Next_value_dt.Q3(Q3[i, j, k], EL_en, dt, gamma);
+    }
+    public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double dt, double gamma)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e; //+ f_f * AA
+
+        return Next_value_dt.Q4(Q4[i, j, k], EL_en, dt, gamma);
+    }
+    public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double dt, double gamma)
+    {
+        double f_c, f_e, EL_en; //, f_f;
+        f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en = f_c * AA + f_e; //+ f_f * AA
+
+        return Next_value_dt.Q5(Q5[i, j, k], EL_en, dt, gamma);
+    }
+    #endregion
 }
 
 public static class Condensation_energy
@@ -101,19 +293,415 @@ public static class Condensation_energy
 
 public static class Elastic_energy
 {
-    public static double Equal_constants(double[,,] Q, int i, int j, int k, double dx, double dy, double dz)
+    public static double Equal_constants(double[,,] Q, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
     {
         double d_x, d_y, d_z;
 
-        Analysis.Periodic_conditions(Q.GetLength(0), j, out int jm, out int jp);
-        Analysis.Periodic_conditions(Q.GetLength(1), k, out int km, out int kp);
-        Analysis.Periodic_conditions(Q.GetLength(2), i, out int im, out int ip);
+        Analysis.Periodic_conditions(Nx, j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Ny, k, out int km, out int kp);
+        Analysis.Periodic_conditions(Nz, i, out int im, out int ip);
 
         d_x = Calculus.D2(Q[im, j, k], Q[i, j, k], Q[ip, j, k], dx);
         d_y = Calculus.D2(Q[i, jm, k], Q[i, j, k], Q[i, jp, k], dy);
         d_z = Calculus.D2(Q[i, j, km], Q[i, j, k], Q[i, j, kp], dz);
 
         return d_x + d_y + d_z;
+    }
+
+    public static double Q1_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
+                            double dx, double dy, double dz, double L1, double L2, double L3)
+    {
+        double l1, l2, l3_1, l3_2;
+        double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
+        double q1d2x, q1d2y, q1d2z, q2d2x, q2d2y, qd1, qd2, q1dxy, q1dxz, q1dyz, q3dxy, q4dxz, q5dyz;
+
+        Analysis.Periodic_conditions(Q1.GetLength(0), i, out int im, out int ip);
+        Analysis.Periodic_conditions(Q1.GetLength(1), j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Q1.GetLength(2), k, out int km, out int kp);
+
+        #region First order derivatives
+
+        q1dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        q1dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        q1dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
+
+        q2dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        q2dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+
+        q3dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        q3dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+
+        q4dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        q4dz = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dz);
+
+        q5dy = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dy);
+        q5dz = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dz);
+
+        #endregion
+
+        #region Second order derivatives
+
+        q1d2x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        q1d2y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        q1d2z = Calculus.D2(Q1[i, j, km], Q1[i, j, k], Q1[i, j, kp], dz);
+
+        q2d2x = Calculus.D2(Q2[im, j, k], Q2[i, j, k], Q2[ip, j, k], dx);
+        q2d2y = Calculus.D2(Q2[i, jm, k], Q2[i, j, k], Q2[i, jp, k], dy);
+
+        #endregion
+
+        #region Mixed second order derivatives
+
+        qd1 = Calculus.D(Q1[im, jm, k], Q1[ip, jm, k], dx);
+        qd2 = Calculus.D(Q1[im, jp, k], Q1[ip, jp, k], dx);
+        q1dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q1[im, j, km], Q1[ip, j, km], dx);
+        qd2 = Calculus.D(Q1[im, j, kp], Q1[ip, j, kp], dx);
+        q1dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q1[i, jm, km], Q1[i, jp, km], dy);
+        qd2 = Calculus.D(Q1[i, jm, kp], Q1[i, jp, kp], dy);
+        q1dyz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q3[im, jm, k], Q3[ip, jm, k], dx);
+        qd2 = Calculus.D(Q3[im, jp, k], Q3[ip, jp, k], dx);
+        q3dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q4[im, j, km], Q4[ip, j, km], dx);
+        qd2 = Calculus.D(Q4[im, j, kp], Q4[ip, j, kp], dx);
+        q4dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q5[i, jm, km], Q5[i, jp, km], dy);
+        qd2 = Calculus.D(Q5[i, jm, kp], Q5[i, jp, kp], dy);
+        q5dyz = Calculus.D(qd1, qd2, dz);
+
+        #endregion
+
+        l1 = q1d2x + q1d2y + q1d2z;
+        l2 = q1d2x + q1d2y + 4.0 * q1d2z + q2d2x - q2d2y + 2.0 * q3dxy - q4dxz - q5dyz;
+        l3_1 = 2.0 * q1dz * q1dz - q5dz * q1dy - q1dy * q1dy + q1dy * q2dy - 2.0 * Q5[i, j, k] * q1dz + Q2[i, j, k] * q1d2y - q4dz * q1dx - q3dy * q1dx - q1dx * q1dx;
+        l3_2 = -q1dx * q2dx - q1dy * q3dx - q1dz * (q5dy + q4dx) - 2.0 * Q4[i, j, k] * q1dxz - 2.0 * Q3[i, j, k] * q1dxy + Q1[i, j, k] * (2.0 * q1d2z - q1d2y - q1d2x) - Q2[i, j, k] * q1d2x;
+        //l3_1 = q1 * (q1d2x + q1d2y - 4.0 * q1d2z) + q2 * (q1d2x + q1d2y) + 2.0 * q3 * q1dxy + 2.0 * q4 * q1dxz + 2.0 * q5 * q1dyz;
+        //  l3_2 = q1dx * q1dx + q1dy * q1dy - 2.0 * q1dz * q1dz + q1dx * q2dx - q1dy * q2dy + q1dx * q3dy + q1dy * q3dx + q1dx * q4dz + q1dz * q4dx + q1dy * q5dz + q1dz * q5dy;
+
+        return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
+    }
+    public static double Q2_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
+                            double dx, double dy, double dz, double L1, double L2, double L3)
+    {
+        double l1, l2, l3_1, l3_2;
+        double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
+        double q1d2x, q1d2y, q1d2z, q2d2x, q2d2y, qd1, qd2, q1dxy, q1dxz, q1dyz, q3dxy, q4dxz, q5dyz;
+
+        Analysis.Periodic_conditions(Q1.GetLength(0), i, out int im, out int ip);
+        Analysis.Periodic_conditions(Q1.GetLength(1), j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Q1.GetLength(2), k, out int km, out int kp);
+
+        #region First order derivatives
+
+        q1dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        q1dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        q1dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
+
+        q2dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        q2dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+
+        q3dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        q3dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+
+        q4dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        q4dz = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dz);
+
+        q5dy = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dy);
+        q5dz = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dz);
+
+        #endregion
+
+        #region Second order derivatives
+
+        q1d2x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        q1d2y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        q1d2z = Calculus.D2(Q1[i, j, km], Q1[i, j, k], Q1[i, j, kp], dz);
+
+        q2d2x = Calculus.D2(Q2[im, j, k], Q2[i, j, k], Q2[ip, j, k], dx);
+        q2d2y = Calculus.D2(Q2[i, jm, k], Q2[i, j, k], Q2[i, jp, k], dy);
+
+        #endregion
+
+        #region Mixed second order derivatives
+
+        qd1 = Calculus.D(Q1[im, jm, k], Q1[ip, jm, k], dx);
+        qd2 = Calculus.D(Q1[im, jp, k], Q1[ip, jp, k], dx);
+        q1dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q1[im, j, km], Q1[ip, j, km], dx);
+        qd2 = Calculus.D(Q1[im, j, kp], Q1[ip, j, kp], dx);
+        q1dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q1[i, jm, km], Q1[i, jp, km], dy);
+        qd2 = Calculus.D(Q1[i, jm, kp], Q1[i, jp, kp], dy);
+        q1dyz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q3[im, jm, k], Q3[ip, jm, k], dx);
+        qd2 = Calculus.D(Q3[im, jp, k], Q3[ip, jp, k], dx);
+        q3dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q4[im, j, km], Q4[ip, j, km], dx);
+        qd2 = Calculus.D(Q4[im, j, kp], Q4[ip, j, kp], dx);
+        q4dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q5[i, jm, km], Q5[i, jp, km], dy);
+        qd2 = Calculus.D(Q5[i, jm, kp], Q5[i, jp, kp], dy);
+        q5dyz = Calculus.D(qd1, qd2, dz);
+
+        #endregion
+
+        l1 = q1d2x + q1d2y + q1d2z;
+        l2 = q1d2x + q1d2y + 4.0 * q1d2z + q2d2x - q2d2y + 2.0 * q3dxy - q4dxz - q5dyz;
+        l3_1 = 2.0 * q1dz * q1dz - q5dz * q1dy - q1dy * q1dy + q1dy * q2dy - 2.0 * Q5[i, j, k] * q1dz + Q2[i, j, k] * q1d2y - q4dz * q1dx - q3dy * q1dx - q1dx * q1dx;
+        l3_2 = -q1dx * q2dx - q1dy * q3dx - q1dz * (q5dy + q4dx) - 2.0 * Q4[i, j, k] * q1dxz - 2.0 * Q3[i, j, k] * q1dxy + Q1[i, j, k] * (2.0 * q1d2z - q1d2y - q1d2x) - Q2[i, j, k] * q1d2x;
+        //l3_1 = q1 * (q1d2x + q1d2y - 4.0 * q1d2z) + q2 * (q1d2x + q1d2y) + 2.0 * q3 * q1dxy + 2.0 * q4 * q1dxz + 2.0 * q5 * q1dyz;
+        //  l3_2 = q1dx * q1dx + q1dy * q1dy - 2.0 * q1dz * q1dz + q1dx * q2dx - q1dy * q2dy + q1dx * q3dy + q1dy * q3dx + q1dx * q4dz + q1dz * q4dx + q1dy * q5dz + q1dz * q5dy;
+
+        return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
+    }
+    public static double Q3_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
+                            double dx, double dy, double dz, double L1, double L2, double L3)
+    {
+        double l1, l2, l3_1, l3_2;
+        double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
+        double q1d2x, q1d2y, q1d2z, q2d2x, q2d2y, qd1, qd2, q1dxy, q1dxz, q1dyz, q3dxy, q4dxz, q5dyz;
+
+        Analysis.Periodic_conditions(Q1.GetLength(0), i, out int im, out int ip);
+        Analysis.Periodic_conditions(Q1.GetLength(1), j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Q1.GetLength(2), k, out int km, out int kp);
+
+        #region First order derivatives
+
+        q1dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        q1dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        q1dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
+
+        q2dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        q2dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+
+        q3dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        q3dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+
+        q4dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        q4dz = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dz);
+
+        q5dy = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dy);
+        q5dz = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dz);
+
+        #endregion
+
+        #region Second order derivatives
+
+        q1d2x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        q1d2y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        q1d2z = Calculus.D2(Q1[i, j, km], Q1[i, j, k], Q1[i, j, kp], dz);
+
+        q2d2x = Calculus.D2(Q2[im, j, k], Q2[i, j, k], Q2[ip, j, k], dx);
+        q2d2y = Calculus.D2(Q2[i, jm, k], Q2[i, j, k], Q2[i, jp, k], dy);
+
+        #endregion
+
+        #region Mixed second order derivatives
+
+        qd1 = Calculus.D(Q1[im, jm, k], Q1[ip, jm, k], dx);
+        qd2 = Calculus.D(Q1[im, jp, k], Q1[ip, jp, k], dx);
+        q1dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q1[im, j, km], Q1[ip, j, km], dx);
+        qd2 = Calculus.D(Q1[im, j, kp], Q1[ip, j, kp], dx);
+        q1dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q1[i, jm, km], Q1[i, jp, km], dy);
+        qd2 = Calculus.D(Q1[i, jm, kp], Q1[i, jp, kp], dy);
+        q1dyz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q3[im, jm, k], Q3[ip, jm, k], dx);
+        qd2 = Calculus.D(Q3[im, jp, k], Q3[ip, jp, k], dx);
+        q3dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q4[im, j, km], Q4[ip, j, km], dx);
+        qd2 = Calculus.D(Q4[im, j, kp], Q4[ip, j, kp], dx);
+        q4dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q5[i, jm, km], Q5[i, jp, km], dy);
+        qd2 = Calculus.D(Q5[i, jm, kp], Q5[i, jp, kp], dy);
+        q5dyz = Calculus.D(qd1, qd2, dz);
+
+        #endregion
+
+        l1 = q1d2x + q1d2y + q1d2z;
+        l2 = q1d2x + q1d2y + 4.0 * q1d2z + q2d2x - q2d2y + 2.0 * q3dxy - q4dxz - q5dyz;
+        l3_1 = 2.0 * q1dz * q1dz - q5dz * q1dy - q1dy * q1dy + q1dy * q2dy - 2.0 * Q5[i, j, k] * q1dz + Q2[i, j, k] * q1d2y - q4dz * q1dx - q3dy * q1dx - q1dx * q1dx;
+        l3_2 = -q1dx * q2dx - q1dy * q3dx - q1dz * (q5dy + q4dx) - 2.0 * Q4[i, j, k] * q1dxz - 2.0 * Q3[i, j, k] * q1dxy + Q1[i, j, k] * (2.0 * q1d2z - q1d2y - q1d2x) - Q2[i, j, k] * q1d2x;
+        //l3_1 = q1 * (q1d2x + q1d2y - 4.0 * q1d2z) + q2 * (q1d2x + q1d2y) + 2.0 * q3 * q1dxy + 2.0 * q4 * q1dxz + 2.0 * q5 * q1dyz;
+        //  l3_2 = q1dx * q1dx + q1dy * q1dy - 2.0 * q1dz * q1dz + q1dx * q2dx - q1dy * q2dy + q1dx * q3dy + q1dy * q3dx + q1dx * q4dz + q1dz * q4dx + q1dy * q5dz + q1dz * q5dy;
+
+        return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
+    }
+    public static double Q4_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
+                            double dx, double dy, double dz, double L1, double L2, double L3)
+    {
+        double l1, l2, l3_1, l3_2;
+        double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
+        double q1d2x, q1d2y, q1d2z, q2d2x, q2d2y, qd1, qd2, q1dxy, q1dxz, q1dyz, q3dxy, q4dxz, q5dyz;
+
+        Analysis.Periodic_conditions(Q1.GetLength(0), i, out int im, out int ip);
+        Analysis.Periodic_conditions(Q1.GetLength(1), j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Q1.GetLength(2), k, out int km, out int kp);
+
+        #region First order derivatives
+
+        q1dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        q1dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        q1dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
+
+        q2dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        q2dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+
+        q3dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        q3dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+
+        q4dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        q4dz = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dz);
+
+        q5dy = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dy);
+        q5dz = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dz);
+
+        #endregion
+
+        #region Second order derivatives
+
+        q1d2x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        q1d2y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        q1d2z = Calculus.D2(Q1[i, j, km], Q1[i, j, k], Q1[i, j, kp], dz);
+
+        q2d2x = Calculus.D2(Q2[im, j, k], Q2[i, j, k], Q2[ip, j, k], dx);
+        q2d2y = Calculus.D2(Q2[i, jm, k], Q2[i, j, k], Q2[i, jp, k], dy);
+
+        #endregion
+
+        #region Mixed second order derivatives
+
+        qd1 = Calculus.D(Q1[im, jm, k], Q1[ip, jm, k], dx);
+        qd2 = Calculus.D(Q1[im, jp, k], Q1[ip, jp, k], dx);
+        q1dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q1[im, j, km], Q1[ip, j, km], dx);
+        qd2 = Calculus.D(Q1[im, j, kp], Q1[ip, j, kp], dx);
+        q1dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q1[i, jm, km], Q1[i, jp, km], dy);
+        qd2 = Calculus.D(Q1[i, jm, kp], Q1[i, jp, kp], dy);
+        q1dyz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q3[im, jm, k], Q3[ip, jm, k], dx);
+        qd2 = Calculus.D(Q3[im, jp, k], Q3[ip, jp, k], dx);
+        q3dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q4[im, j, km], Q4[ip, j, km], dx);
+        qd2 = Calculus.D(Q4[im, j, kp], Q4[ip, j, kp], dx);
+        q4dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q5[i, jm, km], Q5[i, jp, km], dy);
+        qd2 = Calculus.D(Q5[i, jm, kp], Q5[i, jp, kp], dy);
+        q5dyz = Calculus.D(qd1, qd2, dz);
+
+        #endregion
+
+        l1 = q1d2x + q1d2y + q1d2z;
+        l2 = q1d2x + q1d2y + 4.0 * q1d2z + q2d2x - q2d2y + 2.0 * q3dxy - q4dxz - q5dyz;
+        l3_1 = 2.0 * q1dz * q1dz - q5dz * q1dy - q1dy * q1dy + q1dy * q2dy - 2.0 * Q5[i, j, k] * q1dz + Q2[i, j, k] * q1d2y - q4dz * q1dx - q3dy * q1dx - q1dx * q1dx;
+        l3_2 = -q1dx * q2dx - q1dy * q3dx - q1dz * (q5dy + q4dx) - 2.0 * Q4[i, j, k] * q1dxz - 2.0 * Q3[i, j, k] * q1dxy + Q1[i, j, k] * (2.0 * q1d2z - q1d2y - q1d2x) - Q2[i, j, k] * q1d2x;
+        //l3_1 = q1 * (q1d2x + q1d2y - 4.0 * q1d2z) + q2 * (q1d2x + q1d2y) + 2.0 * q3 * q1dxy + 2.0 * q4 * q1dxz + 2.0 * q5 * q1dyz;
+        //  l3_2 = q1dx * q1dx + q1dy * q1dy - 2.0 * q1dz * q1dz + q1dx * q2dx - q1dy * q2dy + q1dx * q3dy + q1dy * q3dx + q1dx * q4dz + q1dz * q4dx + q1dy * q5dz + q1dz * q5dy;
+
+        return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
+    }
+    public static double Q5_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
+                            double dx, double dy, double dz, double L1, double L2, double L3)
+    {
+        double l1, l2, l3_1, l3_2;
+        double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
+        double q1d2x, q1d2y, q1d2z, q2d2x, q2d2y, qd1, qd2, q1dxy, q1dxz, q1dyz, q3dxy, q4dxz, q5dyz;
+
+        Analysis.Periodic_conditions(Q1.GetLength(0), i, out int im, out int ip);
+        Analysis.Periodic_conditions(Q1.GetLength(1), j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Q1.GetLength(2), k, out int km, out int kp);
+
+        #region First order derivatives
+
+        q1dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        q1dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        q1dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
+
+        q2dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        q2dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+
+        q3dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        q3dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+
+        q4dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        q4dz = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dz);
+
+        q5dy = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dy);
+        q5dz = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dz);
+
+        #endregion
+
+        #region Second order derivatives
+
+        q1d2x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        q1d2y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        q1d2z = Calculus.D2(Q1[i, j, km], Q1[i, j, k], Q1[i, j, kp], dz);
+
+        q2d2x = Calculus.D2(Q2[im, j, k], Q2[i, j, k], Q2[ip, j, k], dx);
+        q2d2y = Calculus.D2(Q2[i, jm, k], Q2[i, j, k], Q2[i, jp, k], dy);
+
+        #endregion
+
+        #region Mixed second order derivatives
+
+        qd1 = Calculus.D(Q1[im, jm, k], Q1[ip, jm, k], dx);
+        qd2 = Calculus.D(Q1[im, jp, k], Q1[ip, jp, k], dx);
+        q1dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q1[im, j, km], Q1[ip, j, km], dx);
+        qd2 = Calculus.D(Q1[im, j, kp], Q1[ip, j, kp], dx);
+        q1dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q1[i, jm, km], Q1[i, jp, km], dy);
+        qd2 = Calculus.D(Q1[i, jm, kp], Q1[i, jp, kp], dy);
+        q1dyz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q3[im, jm, k], Q3[ip, jm, k], dx);
+        qd2 = Calculus.D(Q3[im, jp, k], Q3[ip, jp, k], dx);
+        q3dxy = Calculus.D(qd1, qd2, dy);
+
+        qd1 = Calculus.D(Q4[im, j, km], Q4[ip, j, km], dx);
+        qd2 = Calculus.D(Q4[im, j, kp], Q4[ip, j, kp], dx);
+        q4dxz = Calculus.D(qd1, qd2, dz);
+
+        qd1 = Calculus.D(Q5[i, jm, km], Q5[i, jp, km], dy);
+        qd2 = Calculus.D(Q5[i, jm, kp], Q5[i, jp, kp], dy);
+        q5dyz = Calculus.D(qd1, qd2, dz);
+
+        #endregion
+
+        l1 = q1d2x + q1d2y + q1d2z;
+        l2 = q1d2x + q1d2y + 4.0 * q1d2z + q2d2x - q2d2y + 2.0 * q3dxy - q4dxz - q5dyz;
+        l3_1 = 2.0 * q1dz * q1dz - q5dz * q1dy - q1dy * q1dy + q1dy * q2dy - 2.0 * Q5[i, j, k] * q1dz + Q2[i, j, k] * q1d2y - q4dz * q1dx - q3dy * q1dx - q1dx * q1dx;
+        l3_2 = -q1dx * q2dx - q1dy * q3dx - q1dz * (q5dy + q4dx) - 2.0 * Q4[i, j, k] * q1dxz - 2.0 * Q3[i, j, k] * q1dxy + Q1[i, j, k] * (2.0 * q1d2z - q1d2y - q1d2x) - Q2[i, j, k] * q1d2x;
+        //l3_1 = q1 * (q1d2x + q1d2y - 4.0 * q1d2z) + q2 * (q1d2x + q1d2y) + 2.0 * q3 * q1dxy + 2.0 * q4 * q1dxz + 2.0 * q5 * q1dyz;
+        //  l3_2 = q1dx * q1dx + q1dy * q1dy - 2.0 * q1dz * q1dz + q1dx * q2dx - q1dy * q2dy + q1dx * q3dy + q1dy * q3dx + q1dx * q4dz + q1dz * q4dx + q1dy * q5dz + q1dz * q5dy;
+
+        return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
 }
 
@@ -227,6 +815,63 @@ public static class Interface_interactions
     }
     
     #endregion
+
+    public static void Boundary_term_free(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                                        int i, int j, int k, int Nx, int Ny, int Nz)
+    {
+        int i_n = i, j_n = j, k_n = k;
+        if (i == 0) { i_n = 1; }
+        if (i == Nx) { i_n = Nx - 2; }
+
+        if (j == 0) { j_n = 1; }
+        if (j == Ny) { j_n = Ny - 2; }
+
+        if (k == 0) { k_n = 1; }
+        if (k == Nz) { k_n = Nz - 2; }
+
+        Q1_n[i, j, k] = Q1[i_n, j_n, k_n];
+        Q2_n[i, j, k] = Q2[i_n, j_n, k_n];
+        Q3_n[i, j, k] = Q3[i_n, j_n, k_n];
+        Q4_n[i, j, k] = Q4[i_n, j_n, k_n];
+        Q5_n[i, j, k] = Q5[i_n, j_n, k_n];
+    }
+
+    public static void Surface_term_strong(double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i, 
+                                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                                        int i, int j, int k)
+    {
+        Q1_n[i, j, k] = Q1_i[i, j, k];
+        Q2_n[i, j, k] = Q2_i[i, j, k];
+        Q3_n[i, j, k] = Q3_i[i, j, k];
+        Q4_n[i, j, k] = Q4_i[i, j, k];
+        Q5_n[i, j, k] = Q5_i[i, j, k];
+    }
+
+    public static void Surface_term_weak(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
+                                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                                        double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i, 
+                                        int i, int j, int k, double w, double dz)
+    {
+        Q1_n[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
+        Q2_n[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
+        Q3_n[i, j, k] = (Q3[i, j, k] + w * dz * Q3_i[i, j, k]) / (1 + w * dz);
+        Q4_n[i, j, k] = (Q4[i, j, k] + w * dz * Q4_i[i, j, k]) / (1 + w * dz);
+        Q5_n[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
+    }
+
+    public static void Surface_term_planar_degenerate_old(double[,,] Q2, double[,,] Q3, double[,,] Q2_n, double[,,] Q3_n,
+                                        double[,,] Q2_i, double[,,] Q3_i, int i, int j, int k, double t)
+    {
+        double dvafi = Math.Atan2(Q3[i, j, k], Q2[i, j, k]);
+        double tt = 1.0 + Math.Sqrt(1.0 - t);
+
+        Q2_n[i, j, k] = tt * Math.Cos(dvafi) / 2.0;
+        Q3_n[i, j, k] = tt * Math.Sin(dvafi) / 2.0;
+
+        Q2_i[i, j, k] = Q2_n[i, j, k];
+        Q3_i[i, j, k] = Q3_n[i, j, k];
+    }
 }
 
 public static class Next_value
@@ -287,4 +932,28 @@ public static class Next_value
         return q5 - kor * EL_en / dEL_en;
     }
 
+}
+
+public static class Next_value_dt
+{
+    public static double Q1(double q1, double EL_en, double dt, double gamma)
+    {
+        return q1 + dt * 2.0 * EL_en / gamma;
+    }
+    public static double Q2(double q2, double EL_en, double dt, double gamma)
+    {
+        return q2 + dt * 2.0 * EL_en / gamma;
+    }
+    public static double Q3(double q3, double EL_en, double dt, double gamma)
+    {
+        return q3 + dt * 2.0 * EL_en / gamma;
+    }
+    public static double Q4(double q4, double EL_en, double dt, double gamma)
+    {
+        return q4 + dt * 2.0 * EL_en / gamma;
+    }
+    public static double Q5(double q5, double EL_en, double dt, double gamma)
+    {
+        return q5 + dt * 2.0 * EL_en / gamma;
+    }
 }
