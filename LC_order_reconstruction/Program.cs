@@ -10,8 +10,12 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
+    const int MAJOR = 0, MINOR = 3, PATCH = 0;
     static int Main(string[] args)
     {
+        Version LC_ver = new Version(MAJOR, MINOR, PATCH);
+        Console.WriteLine("LC_order_reconstruction program for simulating liquid crystal, ver. {0}", LC_ver);
+            
         if (args.Length < 1)
         {
             Console.WriteLine("Please enter the file containing the system parameters");
