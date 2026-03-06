@@ -44,9 +44,13 @@ public class Minimization
         for (int i = 0; i <= _P.itmax; i++)
         {
             Q_iteration.Minimization(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, _Q.Q_type, _Q.Q1_n, _Q.Q2_n, _Q.Q3_n, _Q.Q4_n, _Q.Q5_n, 
-                                _Q.Q1_i, _Q.Q2_i, _Q.Q3_i, _Q.Q4_i, _Q.Q5, _Q.Nx, _Q.Ny, _Q.Nz, 
+                                _Q.Q1_i, _Q.Q2_i, _Q.Q3_i, _Q.Q4_i, _Q.Q5_i, _Q.Nx, _Q.Ny, _Q.Nz, 
                                 _P.t, _P.dx, _P.dy, _P.dz, _P.w, _Q.E, _P.delta_eps, _P.AA, _P.kor);
             
+            /*Q_iteration.Time_evolution(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, _Q.Q_type, _Q.Q1_n, _Q.Q2_n, _Q.Q3_n, _Q.Q4_n, _Q.Q5_n, 
+                                _Q.Q1_i, _Q.Q2_i, _Q.Q3_i, _Q.Q4_i, _Q.Q5_i, _Q.Nx, _Q.Ny, _Q.Nz, 
+                                _P.t, _P.dx, _P.dy, _P.dz, _P.w, _Q.E, _P.delta_eps, _P.AA, _P.dt, _P.gamma);*/
+
             _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
             _Q.Q2 = (double[,,])_Q.Q2_n.Clone();
             _Q.Q3 = (double[,,])_Q.Q3_n.Clone();

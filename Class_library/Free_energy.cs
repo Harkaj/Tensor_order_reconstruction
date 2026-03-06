@@ -42,15 +42,15 @@ public static class Q_iteration
                             break;
                         case Q_tensor.I_PLANAR:
                         case Q_tensor.I_HOMEOTROPIC:
-                            if (w > Parameters.w_c) 
-                            {
-                                Q1_n[i, j, k] = Q1_i[i, j, k];
-                                Q2_n[i, j, k] = Q2_i[i, j, k];
-                                Q3_n[i, j, k] = Q3_i[i, j, k];
-                                Q4_n[i, j, k] = Q4_i[i, j, k];
-                                Q5_n[i, j, k] = Q5_i[i, j, k];
+                            if (w < Parameters.w_c) 
+                            /*{
+                                Q1_n[i, j, k] = Q1[i, j, k];
+                                Q2_n[i, j, k] = Q2[i, j, k];
+                                Q3_n[i, j, k] = Q3[i, j, k];
+                                Q4_n[i, j, k] = Q4[i, j, k];
+                                Q5_n[i, j, k] = Q5[i, j, k];
                             }
-                            else
+                            else*/
                             {
                                 Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
                                 Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
@@ -297,9 +297,9 @@ public static class Elastic_energy
     {
         double d_x, d_y, d_z;
 
-        Analysis.Periodic_conditions(Nx, j, out int jm, out int jp);
-        Analysis.Periodic_conditions(Ny, k, out int km, out int kp);
-        Analysis.Periodic_conditions(Nz, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
 
         d_x = Calculus.D2(Q[im, j, k], Q[i, j, k], Q[ip, j, k], dx);
         d_y = Calculus.D2(Q[i, jm, k], Q[i, j, k], Q[i, jp, k], dy);

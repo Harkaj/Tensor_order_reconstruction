@@ -43,7 +43,7 @@
 ## Analysis
 - ~~trace~~
 - ~~interpolation~~
-- director field
+- ~~director field~~
 - streamline
 - clustering
 - energy density

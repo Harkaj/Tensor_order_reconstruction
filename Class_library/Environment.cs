@@ -649,6 +649,12 @@ public class Q_tensor
                     Q4[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
                     Q5[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
+                    Q1_n[i, j, k] = Q1[i, j, k];
+                    Q2_n[i, j, k] = Q2[i, j, k];
+                    Q3_n[i, j, k] = Q3[i, j, k];
+                    Q4_n[i, j, k] = Q4[i, j, k];
+                    Q5_n[i, j, k] = Q5[i, j, k];
+
                     if ((this.Q_type[i, j, k] & (I_DEGENERATE | I_PLANAR | I_HOMEOTROPIC)) != 0)
                     {
                         Q1_i[i, j, k] = Q1[i, j, k];
@@ -769,10 +775,10 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (R_ij <= 40.0) { phi = phi0 + Math.PI / 2.0; }
-                else if (R_ij <= 60.0) { phi = phi0 - (R_ij - 50.0) * Math.PI / 20; }
-                else if (R_ij <= 80.0) { phi = phi0 + (R_ij - 70.0) * Math.PI / 20; }
-                else { phi = phi0 + Math.PI / 2.0; }
+                if (R_ij <= 40.0) { phi = Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = -(R_ij - 50.0) * Math.PI / 20; }
+                else if (R_ij <= 80.0) { phi = (R_ij - 70.0) * Math.PI / 20; }
+                else { phi = Math.PI / 2.0; }
                 break;
             default:
                 theta = Math.PI / 2.0;
