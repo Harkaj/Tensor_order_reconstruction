@@ -10,26 +10,19 @@ public static class Q_iteration
                         int Nx, int Ny, int Nz, double t, double dx, double dy, double dz, double w,
                         double[,,,] F, double EM_const, double AA, double kor)
     {
-        double q1, q2, q3, q4, q5;
         Parallel.For(0, Nx, i => 
         {
             for (int j = 0; j < Ny; j++)
             {
                 for (int k = 0; k < Nz; k++)
                 {
-                    q1 = Q1[i, j, k];
-                    q2 = Q2[i, j, k];
-                    q3 = Q3[i, j, k];
-                    q4 = Q4[i, j, k];
-                    q5 = Q5[i, j, k];
-
                     if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
                     {
-                        Q1_n[i, j, k] = Free_energy.Q1(Q1, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                        Q2_n[i, j, k] = Free_energy.Q2(Q2, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                        Q3_n[i, j, k] = Free_energy.Q3(Q3, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                        Q4_n[i, j, k] = Free_energy.Q4(Q4, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                        Q5_n[i, j, k] = Free_energy.Q5(Q5, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                        Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
 
                         continue;
                     }
@@ -39,11 +32,11 @@ public static class Q_iteration
                             Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, i, j, k, Nx, Ny, Nz);
                             break;
                         case Q_tensor.I_DEGENERATE:
-                            Q1_n[i, j, k] = Free_energy.Q1(Q1, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                            Q2_n[i, j, k] = Free_energy.Q2(Q2, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                            Q3_n[i, j, k] = Free_energy.Q3(Q3, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                            Q4_n[i, j, k] = Free_energy.Q4(Q4, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                            Q5_n[i, j, k] = Free_energy.Q5(Q5, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                            Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
 
                             Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_n, Q3_n, Q2_i, Q3_i, i, j, k, t);
                             break;
@@ -59,11 +52,11 @@ public static class Q_iteration
                             }
                             else*/
                             {
-                                Q1_n[i, j, k] = Free_energy.Q1(Q1, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                                Q2_n[i, j, k] = Free_energy.Q2(Q2, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                                Q3_n[i, j, k] = Free_energy.Q3(Q3, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                                Q4_n[i, j, k] = Free_energy.Q4(Q4, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
-                                Q5_n[i, j, k] = Free_energy.Q5(Q5, q1, q2, q3, q4, q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
+                                Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, kor);
 
                                 Q1_n[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
                                 Q2_n[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
@@ -138,6 +131,67 @@ public static class Q_iteration
 public static class Free_energy
 {
     #region Minimization
+
+    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double kor)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e;// + f_f * AA;
+
+        return Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double kor)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e;// + f_f * AA;
+
+        return Next_value.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double kor)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e; //+ f_f * AA
+
+        return Next_value.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double kor)
+    {
+        double f_c, f_e, EL_en;//, f_f;
+        f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e; //+ f_f * AA
+
+        return Next_value.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        double[,,,] F, double EM_const, double AA, double kor)
+    {
+        double f_c, f_e, EL_en; //, f_f;
+        f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        //f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en = f_c * AA + f_e; //+ f_f * AA
+
+        return Next_value.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
 
     public static double Q1(double[,,] Q1, double q1, double q2, double q3, double q4, double q5, 
                         int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,

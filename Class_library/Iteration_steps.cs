@@ -78,6 +78,5 @@ public class Minimization
         IO_functions.Text_tensor_field_with_parameters("Tensors", "Tensor_field_final", ".txt", _Q, _P);
 
         #endregion
-    }
-    
+    }   
 }
