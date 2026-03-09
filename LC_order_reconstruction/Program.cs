@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 3, PATCH = 2;
+    const int MAJOR = 0, MINOR = 4, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -26,16 +26,17 @@ public class Program
         Parameters P = new Parameters("Parameters.yml");
         Q_tensor Q = new Q_tensor("Parameters.yml", true, P.tt);
         P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
-        Q.Simulation_setup("Parameters.yml");
         
         string method = IO_functions.Determine_minimization_method("Parameters.yml");
         if (method == "MINIMIZATION")
         {
+            Q.Simulation_setup("Parameters.yml");
             Minimization min = new Minimization(Q, P, P.it_out);
             min.Iteration();
         }
         if (method == "TIME_EVOLUTION")
         {
+            Q.Simulation_setup("Parameters.yml", false);
             Time_evolution t_e = new Time_evolution(Q, P, P.it_out);
             t_e.Iteration();            
         }

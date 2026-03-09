@@ -496,10 +496,10 @@ public static class IO_functions
                         is_homogeneous = bool.Parse(data[1]);
                         break;
                     case "E_theta":
-                        F_theta = double.Parse(data[1]);
+                        F_theta = double.Parse(data[1]) * Math.PI / 180.0;
                         break;
                     case "E_phi":
-                        F_phi = double.Parse(data[1]);
+                        F_phi = double.Parse(data[1]) * Math.PI / 180.0;
                         break;
                 }
             }
@@ -511,10 +511,10 @@ public static class IO_functions
                         is_homogeneous = bool.Parse(data[1]);
                         break;
                     case "B_theta":
-                        F_theta = double.Parse(data[1]);
+                        F_theta = double.Parse(data[1]) * Math.PI / 180.0;
                         break;
                     case "B_phi":
-                        F_phi = double.Parse(data[1]);
+                        F_phi = double.Parse(data[1]) * Math.PI / 180.0;
                         break;
                 }
             }
@@ -569,6 +569,7 @@ public static class IO_functions
         {
             data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
             if (data[0] == "method") { return data[1]; }
+            if (line == "...") { return ""; }
         }
         return "";
     }
