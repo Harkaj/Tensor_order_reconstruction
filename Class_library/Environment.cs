@@ -195,15 +195,37 @@ public class Q_tensor
 
         #endregion
 
+        #region Using existing tensor file
+
         if (!new_Q)
         {
-            IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
-            this.Q1_n = (double[,,])Q5.Clone();
-            this.Q2_n = (double[,,])Q5.Clone();
-            this.Q3_n = (double[,,])Q5.Clone();
-            this.Q4_n = (double[,,])Q5.Clone();
+            IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
+            this.Q1_n = (double[,,])Q1.Clone();
+            this.Q2_n = (double[,,])Q2.Clone();
+            this.Q3_n = (double[,,])Q3.Clone();
+            this.Q4_n = (double[,,])Q4.Clone();
             this.Q5_n = (double[,,])Q5.Clone();
+
+            for (int i = 0; i < _Nx; i++)
+            {
+                for (int j = 0; j < _Ny; j++)
+                {
+                    for (int k = 0; k < _Nz; k++)
+                    {
+                        if ((Q_type[i, j, k] & (I_DEGENERATE | I_HOMEOTROPIC | I_PLANAR)) != 0)
+                        {
+                            Q1_i[i, j, k] = Q1[i, j, k];
+                            Q2_i[i, j, k] = Q2[i, j, k];
+                            Q3_i[i, j, k] = Q3[i, j, k];
+                            Q4_i[i, j, k] = Q4[i, j, k];
+                            Q5_i[i, j, k] = Q5[i, j, k];
+                        }
+                    }
+                }
+            }
         }
+
+        #endregion
     }
 
     public Q_tensor(string file, int Nx, int Ny, int Nz, double tt)
@@ -242,12 +264,12 @@ public class Q_tensor
 
         #endregion
 
-        IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q1, Q2, Q3, Q4, Q5);
+        IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
 
-        this.Q1_n = (double[,,])Q5.Clone();
-        this.Q2_n = (double[,,])Q5.Clone();
-        this.Q3_n = (double[,,])Q5.Clone();
-        this.Q4_n = (double[,,])Q5.Clone();
+        this.Q1_n = (double[,,])Q1.Clone();
+        this.Q2_n = (double[,,])Q2.Clone();
+        this.Q3_n = (double[,,])Q3.Clone();
+        this.Q4_n = (double[,,])Q4.Clone();
         this.Q5_n = (double[,,])Q5.Clone();
     }
 
@@ -275,11 +297,47 @@ public class Q_tensor
 
         #endregion
 
+        #region Q values initialization
+
         Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
         Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
 
         Q_values_initialize(upper, lower, bulk, top, bottom);
-        IO_functions.Text_tensor_field("Tensors", "Tensor_field", ".txt", this);
+        if (E_val != 0.0)
+        {
+            IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
+            E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
+        }
+        if (B_val != 0.0)
+        {
+            IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
+            E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
+        }
+
+        #endregion
+    }
+
+    public void Simulation_setup(string file, bool overwrite_I)
+    {
+        IO_functions.Parse_simulation_settings(file, out bool insert, out bool topbottom, out string bulk,
+                                                out string upper, out string lower, out string sides,
+                                                out _phi0_bulk, out _phi0_upper, out _phi0_lower,
+                                                out double E_val, out double B_val);
+        if (overwrite_I)
+        {
+            if (insert)
+            {
+                IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2,
+                                                out int c_x, out int c_y, out int c_z);
+                Insert_setup(type, size1, size2, c_x, c_y, c_z);
+            }
+            Q_type_cleanup();
+
+            Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
+            Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
+
+            Q_values_initialize(upper, lower, top, bottom);
+        }
 
         if (E_val != 0.0)
         {
@@ -664,6 +722,33 @@ public class Q_tensor
                         Q5_i[i, j, k] = Q5[i, j, k];
                     }
                     #endregion
+                }
+            }
+        }
+    }
+
+    public void Q_values_initialize(string upper, string lower, Surface_defect[] top, Surface_defect[] bottom)
+    {
+        double theta = 0.0, phi = 0.0;
+
+        for (int i = 0; i < this.Nx; i++)
+        {
+            for (int j = 0; j < this.Ny; j++)
+            {
+                for (int k = 0; k < this.Nz; k++)
+                {
+                    if ((this.Q_type[i, j, k] & (I_DEGENERATE | I_PLANAR | I_HOMEOTROPIC)) != 0)
+                    {
+                        if (k == 0) { Q_boundary_topbottom(lower, i, j, bottom, _phi0_lower, out theta, out phi); }
+                        else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, top, _phi0_upper, out theta, out phi); }
+                        else { Q_boundary_angled(i, j, k, out theta, out phi); }
+
+                        Q1_i[i, j, k] = _tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        Q2_i[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        Q3_i[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        Q4_i[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        Q5_i[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    }
                 }
             }
         }
