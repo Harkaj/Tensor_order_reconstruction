@@ -56,6 +56,20 @@ public static class System_functions
     }
 
     /// <summary>
+    /// Check for existence of specific files within a directory
+    /// </summary>
+    /// <param name="dir">Directory</param>
+    /// <param name="pattern">Pattern (e.g. "*.txt" for all .txt files)</param>
+    /// <returns></returns>
+    public static bool Check_file_exists(string dir, string pattern)
+    {
+        Check_directory_existence("Beta");
+        string[] files = Directory.GetFiles(dir, pattern);
+        if (files.Length == 0) { return false; }
+        return true;
+    }
+
+    /// <summary>
     /// Delete files within a directory that match a pattern
     /// </summary>
     /// <param name="dir">Directory</param>

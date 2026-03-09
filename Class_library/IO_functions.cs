@@ -82,16 +82,13 @@ public static class IO_functions
     /// Fills the 3D tensor field with data provided
     /// </summary>
     /// <param name="file">Input file name</param>
-    /// <param name="Nx">Size in x</param>
-    /// <param name="Ny">Size in y</param>
-    /// <param name="Nz">Size in z</param>
+    /// <param name="Q_type">State of point</param>
     /// <param name="Q1">Q tensor 1</param>
     /// <param name="Q2">Q tensor 2</param>
     /// <param name="Q3">Q tensor 3</param>
     /// <param name="Q4">Q tensor 4</param>
     /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_array_3D_Q_tensor(string file, int Nx, int Ny, int Nz, 
-                                        double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    public static void Fill_array_3D_Q_tensor(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -111,6 +108,55 @@ public static class IO_functions
             Q3[ii, jj, kk] = double.Parse(data[5]);
             Q4[ii, jj, kk] = double.Parse(data[6]);
             Q5[ii, jj, kk] = double.Parse(data[7]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[8]);            
+        }
+    }
+
+    /// <summary>
+    /// Fills the 3D tensor field with data provided
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="Q_type">State of point</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
+    public static void Fill_array_3D_Q_tensor(string file, int Nx, int Ny, int Nz, int[,,] Q_type, 
+                                            double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+        int ii, jj, kk;
+        bool parameters = true;
+
+        ii = 0; jj = 0; kk = 0;
+        foreach (string line in File.ReadLines(file))
+        {
+            if (parameters) 
+            { 
+                if (line == "...") { parameters = false; }
+                continue; 
+            }
+            if (line == null || line.Length == 0) { continue; }
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            Q1[ii, jj, kk] = double.Parse(data[0]);
+            Q2[ii, jj, kk] = double.Parse(data[1]);
+            Q3[ii, jj, kk] = double.Parse(data[2]);
+            Q4[ii, jj, kk] = double.Parse(data[3]);
+            Q5[ii, jj, kk] = double.Parse(data[4]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[5]);
+
+            kk++;
+            if (kk == Nz) { jj++; kk = 0; }
+            if (jj == Ny) { ii++; jj = 0; }
+            if (ii == Nx) { ii = 0; }          
         }
     }
 
@@ -189,6 +235,7 @@ public static class IO_functions
                     I_z = int.Parse(data[1]);
                     break;
             }
+            if (line == "...") { break; }
         }
     }
 
@@ -283,6 +330,7 @@ public static class IO_functions
                     delta_mu = double.Parse(data[1]);
                     break;
             }
+            if (line == "...") { break; }
         }
     }
     
@@ -314,6 +362,7 @@ public static class IO_functions
                     Nz = int.Parse(data[1]);
                     break;
             }
+            if (line == "...") { break; }
         }  
     }
     
@@ -370,6 +419,7 @@ public static class IO_functions
                     B_val = double.Parse(data[1]);
                     break;
             }
+            if (line == "...") { break; }
         }
     }
 
@@ -434,7 +484,7 @@ public static class IO_functions
         is_homogeneous = true;
         F_theta = 0.0; F_phi = 0.0;
 
-        foreach (string line in File.ReadAllLines(file))
+        foreach (string line in File.ReadLines(file))
         {
             data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
@@ -468,6 +518,7 @@ public static class IO_functions
                         break;
                 }
             }
+            if (line == "...") { break; }
         }
     }
 
@@ -505,6 +556,7 @@ public static class IO_functions
                     c_z = int.Parse(data[1]);
                     break;
             }
+            if (line == "...") { break; }
         }
     }
 
@@ -1344,7 +1396,7 @@ public static class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
-    public static void Text_tensor_field(string dir, string filename, string extension, Q_tensor Q)
+    public static void Text_Q_field(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1373,7 +1425,7 @@ public static class IO_functions
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="P">Input parameters</param>
-    public static void Text_tensor_field_with_parameters(string dir, string filename, string extension, Q_tensor Q, Parameters P)
+    public static void Text_Q_field_with_P(string dir, string filename, string extension, Q_tensor Q, Parameters P)
     {
         System_functions.Check_directory_existence(dir);
         string name = filename + extension;
@@ -1403,7 +1455,7 @@ public static class IO_functions
     /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input Q tensor</param>
     /// <param name="P">Input parameters</param>
-    public static void Text_director_field(string dir, string filename, string extension, Q_tensor Q, Parameters P)
+    public static void Text_n_field(string dir, string filename, string extension, Q_tensor Q, Parameters P)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1486,26 +1538,31 @@ public static class IO_functions
     {
         using (StreamWriter writer = new StreamWriter("Parameters.md", false))
         {
+            writer.WriteLine("%YAML 1.2");
             writer.WriteLine("---");
-            writer.WriteLine("model: Time independent");
+            writer.WriteLine("# System size");
             writer.WriteLine("Nx: {0}", Q.Nx);
             writer.WriteLine("Ny: {0}", Q.Ny);
             writer.WriteLine("Nz: {0}", Q.Nz);
             writer.WriteLine("a: {0}", P.a);
+            writer.WriteLine("R_min: {0}", P.Rmin);
+            writer.WriteLine("R_max: {0}", P.Rmax);
+            writer.WriteLine("# Cell conditions");
             writer.WriteLine("t: {0}", P.t);
             writer.WriteLine("w: {0}", P.w);
+            writer.WriteLine("delta_eps: {0}", P.delta_eps);
+            writer.WriteLine("delta_mu: {0}", P.delta_mu);
+            writer.WriteLine("# Elastic constants");
             writer.WriteLine("L1: {0}", P.L1);
             writer.WriteLine("L2: {0}", P.L2);
             writer.WriteLine("L3: {0}", P.L3);
             writer.WriteLine("L_chiral: {0}", P.L_chiral);
             writer.WriteLine("itmax: {0}", P.itmax);
-            writer.WriteLine("deps: {0}", P.delta_eps);
-            writer.WriteLine("dmu: {0}", P.delta_mu);
             writer.WriteLine("dt: {0}", P.dt);
             writer.WriteLine("gamma: {0}", P.gamma);
             writer.WriteLine("kor: {0}", P.kor);
             writer.WriteLine("eps: {0}", P.eps);
-            writer.WriteLine("---");
+            writer.WriteLine("...");
             writer.WriteLine();
         }
     }

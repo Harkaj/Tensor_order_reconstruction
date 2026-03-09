@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 3, PATCH = 1;
+    const int MAJOR = 0, MINOR = 3, PATCH = 2;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -27,19 +27,19 @@ public class Program
         Q_tensor Q = new Q_tensor("Parameters.yml", true, P.tt);
         P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
         Q.Simulation_setup("Parameters.yml");
-
-        Minimization min = new Minimization(Q, P, P.it_out);
-        min.Iteration();
-
-        /*int test1 = 8;
-        int test2 = 2;
-        int test3 = 2;
-
-        if (((test1 | test2 | test3) & (Q_tensor.B_FREE | Q_tensor.I_HOMEOTROPIC)) == 0)
+        
+        string method = IO_functions.Determine_minimization_method("Parameters.yml");
+        if (method == "MINIMIZATION")
         {
-            Console.WriteLine("Bitmask works");
-        }*/
-
+            Minimization min = new Minimization(Q, P, P.it_out);
+            min.Iteration();
+        }
+        if (method == "TIME_EVOLUTION")
+        {
+            Time_evolution t_e = new Time_evolution(Q, P, P.it_out);
+            t_e.Iteration();            
+        }
+       
         return 0;
     }
 }
