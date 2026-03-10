@@ -13,9 +13,9 @@ public class Q_tensor
                      I_HOMEOTROPIC = 32,
                      FROZEN = 64;
 
-    private Parameters _P;
-    private Random r = new Random();
-    private readonly int _Nx, _Ny, _Nz;
+    protected Parameters _P;
+    protected Random r = new Random();
+    protected readonly int _Nx, _Ny, _Nz;
     private double _phi0_upper, _phi0_lower, _phi0_bulk;
 
     public double[,,] Q1, Q2, Q3, Q4, Q5;

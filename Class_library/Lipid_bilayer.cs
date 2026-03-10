@@ -2,51 +2,69 @@ using System;
 
 namespace Class_library;
 
-public class Lipid_bilayer
+public class Lipid_bilayer : Q_tensor
 {
-    private Random r = new Random();
-    private readonly int _Nx, _Ny;
-    private Parameters _P;
+    public double[,,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
+    public double[,,] C1, C2, C1_n, C2_n;
 
-    public double[,,] Q1, Q2, Q3, Q4, Q5, L1, L2, L3, L4, L5;
-    public double[,,] Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, L1_n, L2_n, L3_n, L4_n, L5_n;
-
-    #region Class gets
-    public int Nx { get { return this._Nx; } }
-    public int Ny { get { return this._Ny; } }
-    public Parameters P { get { return this._P; } }
-    #endregion
-
-    public Lipid_bilayer(int Nx, int Ny, Parameters P)
+    public Lipid_bilayer(int Nx, int Ny, int Nz, Parameters P) : base(Nx, Ny, Nz, P)
     {
-        this._Nx = Nx;
-        this._Ny = Ny;
-        this._P = P;
+        L1 = new double[_Nx, _Ny, _Nz];
+        L2 = new double[_Nx, _Ny, _Nz];
+        L3 = new double[_Nx, _Ny, _Nz];
+        L4 = new double[_Nx, _Ny, _Nz];
+        L5 = new double[_Nx, _Ny, _Nz];
 
-        Q1 = new double[_Nx, _Ny, 2];
-        Q2 = new double[_Nx, _Ny, 2];
-        Q3 = new double[_Nx, _Ny, 2];
-        Q4 = new double[_Nx, _Ny, 2];
-        Q5 = new double[_Nx, _Ny, 2];
+        L1_n = new double[_Nx, _Ny, _Nz];
+        L2_n = new double[_Nx, _Ny, _Nz];
+        L3_n = new double[_Nx, _Ny, _Nz];
+        L4_n = new double[_Nx, _Ny, _Nz];
+        L5_n = new double[_Nx, _Ny, _Nz];
 
-        L1 = new double[_Nx, _Ny, 2];
-        L2 = new double[_Nx, _Ny, 2];
-        L3 = new double[_Nx, _Ny, 2];
-        L4 = new double[_Nx, _Ny, 2];
-        L5 = new double[_Nx, _Ny, 2];
-
-        Q1_n = new double[_Nx, _Ny, 2];
-        Q2_n = new double[_Nx, _Ny, 2];
-        Q3_n = new double[_Nx, _Ny, 2];
-        Q4_n = new double[_Nx, _Ny, 2];
-        Q5_n = new double[_Nx, _Ny, 2];
-
-        L1_n = new double[_Nx, _Ny, 2];
-        L2_n = new double[_Nx, _Ny, 2];
-        L3_n = new double[_Nx, _Ny, 2];
-        L4_n = new double[_Nx, _Ny, 2];
-        L5_n = new double[_Nx, _Ny, 2];
+        C1 = new double[_Nx, _Ny, _Nz];
+        C2 = new double[_Nx, _Ny, _Nz];
+        C1_n = new double[_Nx, _Ny, _Nz];
+        C2_n = new double[_Nx, _Ny, _Nz];
     }
 
+    public Lipid_bilayer(Lipid_bilayer L) : base(L)
+    {
+        L1 = new double[_Nx, _Ny, _Nz];
+        L2 = new double[_Nx, _Ny, _Nz];
+        L3 = new double[_Nx, _Ny, _Nz];
+        L4 = new double[_Nx, _Ny, _Nz];
+        L5 = new double[_Nx, _Ny, _Nz];
+
+        L1_n = new double[_Nx, _Ny, _Nz];
+        L2_n = new double[_Nx, _Ny, _Nz];
+        L3_n = new double[_Nx, _Ny, _Nz];
+        L4_n = new double[_Nx, _Ny, _Nz];
+        L5_n = new double[_Nx, _Ny, _Nz];
+
+        C1 = new double[_Nx, _Ny, _Nz];
+        C2 = new double[_Nx, _Ny, _Nz];
+        C1_n = new double[_Nx, _Ny, _Nz];
+        C2_n = new double[_Nx, _Ny, _Nz];
+    }
+
+    public Lipid_bilayer(string file, string file_params, bool new_Q) : base(file, file_params, new_Q)
+    {
+        L1 = new double[_Nx, _Ny, _Nz];
+        L2 = new double[_Nx, _Ny, _Nz];
+        L3 = new double[_Nx, _Ny, _Nz];
+        L4 = new double[_Nx, _Ny, _Nz];
+        L5 = new double[_Nx, _Ny, _Nz];
+
+        L1_n = new double[_Nx, _Ny, _Nz];
+        L2_n = new double[_Nx, _Ny, _Nz];
+        L3_n = new double[_Nx, _Ny, _Nz];
+        L4_n = new double[_Nx, _Ny, _Nz];
+        L5_n = new double[_Nx, _Ny, _Nz];
+
+        C1 = new double[_Nx, _Ny, _Nz];
+        C2 = new double[_Nx, _Ny, _Nz];
+        C1_n = new double[_Nx, _Ny, _Nz];
+        C2_n = new double[_Nx, _Ny, _Nz];
+    }
 
 }

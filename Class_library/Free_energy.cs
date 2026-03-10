@@ -310,7 +310,7 @@ public static class Elastic_energy
     }
 
     public static double Q1_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
-                            double dx, double dy, double dz, double L1, double L2, double L3)
+                                        double dx, double dy, double dz, double L1, double L2, double L3)
     {
         double l1, l2, l3_1, l3_2;
         double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
@@ -389,7 +389,7 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
     public static double Q2_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
-                            double dx, double dy, double dz, double L1, double L2, double L3)
+                                        double dx, double dy, double dz, double L1, double L2, double L3)
     {
         double l1, l2, l3_1, l3_2;
         double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
@@ -468,7 +468,7 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
     public static double Q3_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
-                            double dx, double dy, double dz, double L1, double L2, double L3)
+                                        double dx, double dy, double dz, double L1, double L2, double L3)
     {
         double l1, l2, l3_1, l3_2;
         double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
@@ -547,7 +547,7 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
     public static double Q4_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
-                            double dx, double dy, double dz, double L1, double L2, double L3)
+                                        double dx, double dy, double dz, double L1, double L2, double L3)
     {
         double l1, l2, l3_1, l3_2;
         double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
@@ -626,7 +626,7 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
     public static double Q5_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
-                            double dx, double dy, double dz, double L1, double L2, double L3)
+                                        double dx, double dy, double dz, double L1, double L2, double L3)
     {
         double l1, l2, l3_1, l3_2;
         double q1dx, q1dy, q1dz, q2dx, q2dy, q3dx, q3dy, q4dx, q4dz, q5dy, q5dz;
@@ -703,6 +703,12 @@ public static class Elastic_energy
         //  l3_2 = q1dx * q1dx + q1dy * q1dy - 2.0 * q1dz * q1dz + q1dx * q2dx - q1dy * q2dy + q1dx * q3dy + q1dy * q3dx + q1dx * q4dz + q1dz * q4dx + q1dy * q5dz + q1dz * q5dy;
 
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
+    }
+
+    public static double Q1_Helfrich(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double C1, double C2, 
+                                    int i, int j, int k, double dx, double dy, double dz)
+    {
+        return 0.0;
     }
 }
 
