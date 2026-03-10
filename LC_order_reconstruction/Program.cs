@@ -20,7 +20,7 @@ public class Program
         {
             Console.WriteLine("Please enter the file containing the system parameters");
             Console.WriteLine("Please use form: LC_order_reconstruction.exe [Parameters_file] [Tensor_file (if used)]");
-            return 1;
+            //return 1;
         }
         
         

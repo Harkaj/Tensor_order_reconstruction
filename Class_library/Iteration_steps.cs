@@ -130,11 +130,11 @@ public class Time_evolution : Minimization
             if (_Q.P.it_out > 0 && (i + 1) % _Q.P.it_out == 0)
             {
                 string filename = "Beta" + (i + 1) + ".txt";
-                IO_functions.Text_critical_beta("Beta", filename, _Q, Parameters.beta_c);
+                IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, _Q, Parameters.beta_c);
                 filename = "Tensor_field" + (i + 1);
-                IO_functions.Text_Q_field_with_P("Tensors", filename, ".txt", _Q);
+                IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", _Q);
                 filename = "Director_field" + (i + 1);
-                IO_functions.Text_n_field("Directors", filename, ".txt", _Q);
+                IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", _Q);
             }
         }
         
