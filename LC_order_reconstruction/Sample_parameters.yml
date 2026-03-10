@@ -1,0 +1,76 @@
+%YAML 1.2
+---
+method: TIME_EVOLUTION
+---
+# System size
+Nx: 200
+Ny: 200
+Nz: 100
+a: 25.0
+R_min: 0.0
+R_max: 2.0
+# Number of iterations
+itmax: 1000
+it_out: 100
+# Cell conditions
+t: -8.0
+w: 1000
+delta_eps: 1.0
+delta_mu: 1.0
+# Elastic constants
+K1: 1.0
+K2: 0.0
+K3: 0.0
+L_chiral: 0.0
+# Minimization parameters
+eps: 0.00001
+kor: 1.0
+# Time evolution parameters
+dt: 0.00001
+gamma: 1.0
+---
+# Starting configuration
+overwrite_I: false
+topbottom: true
+bulk: PLANAR
+upper: MOIRE
+lower: PLANAR
+sides: FREE
+phi0_bulk: 90.0
+phi0_upper: 0.0
+phi0_lower: 90.0
+---
+# Boundary defect configuration
+N_defects_top: 0
+top:
+- [25, 25, 0.5]
+- [25, 75, -0.5]
+- [75, 25, -0.5]
+- [75, 75, 0.5]
+N_defects_bottom: 0
+bottom:
+- [25, 25, 0.5]
+- [25, 75, -0.5]
+- [75, 25, -0.5]
+- [75, 75, 0.5]
+---
+# Insert configuration
+insert: false
+type: TORUS
+size1: 40
+size2: 10
+c_x: 100
+c_y: 100
+c_z: 50
+---
+# External E field configuration
+E: 0.0
+E_homogeneous: true
+E_theta: 90.0
+E_phi: 0.0
+# External B field configuration
+B: 0.0
+B_homogeneous: true
+B_theta: 90.0
+B_phi: 0.0
+...
