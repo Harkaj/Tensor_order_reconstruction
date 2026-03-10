@@ -88,7 +88,7 @@ public static class IO_functions
     /// <param name="Q3">Q tensor 3</param>
     /// <param name="Q4">Q tensor 4</param>
     /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_array_3D_Q_tensor(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    public static void Fill_array_3D_Q_tensor_unsafe(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -114,7 +114,7 @@ public static class IO_functions
     }
 
     /// <summary>
-    /// Fills the 3D tensor field with data provided
+    /// Fills the 3D tensor field with data provided from input file
     /// </summary>
     /// <param name="file">Input file name</param>
     /// <param name="Nx">Size in x</param>
@@ -144,6 +144,67 @@ public static class IO_functions
             }
             if (line == null || line.Length == 0) { continue; }
             data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            Q1[ii, jj, kk] = double.Parse(data[0]);
+            Q2[ii, jj, kk] = double.Parse(data[1]);
+            Q3[ii, jj, kk] = double.Parse(data[2]);
+            Q4[ii, jj, kk] = double.Parse(data[3]);
+            Q5[ii, jj, kk] = double.Parse(data[4]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[5]);
+
+            kk++;
+            if (kk == Nz) { jj++; kk = 0; }
+            if (jj == Ny) { ii++; jj = 0; }
+            if (ii == Nx) { ii = 0; }          
+        }
+    }
+
+    /// <summary>
+    /// Fills the 3D tensor field with data provided from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Q_type">State of point</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
+    public static void Fill_array_3D_Q_tensor(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+        int Nx, Ny, Nz, Nx_test, Ny_test, Nz_test, ii, jj, kk;
+        bool parameters = true;
+
+        ii = 0; jj = 0; kk = 0;
+        Nx = Q_type.GetLength(0); Nx_test = Nx;
+        Ny = Q_type.GetLength(1); Ny_test = Ny;
+        Nz = Q_type.GetLength(2); Nz_test = Nz;
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (parameters) 
+            {
+                switch (data[0])
+                {
+                    case "Nx":
+                        Nx = int.Parse(data[1]);
+                        if (Nx != Nx_test) { throw new Exception("Sizes in x do not match!"); }
+                        break;
+                    case "Ny":
+                        Ny = int.Parse(data[1]);
+                        if (Ny != Ny_test) { throw new Exception("Sizes in y do not match!"); }
+                        break;
+                    case "Nz":
+                        Nz = int.Parse(data[1]);
+                        if (Nz != Nz_test) { throw new Exception("Sizes in z do not match!"); }
+                        break;
+                }
+                if (line == "...") { parameters = false; }
+                continue; 
+            }
+            if (line == null || line.Length == 0) { continue; }
 
             Q1[ii, jj, kk] = double.Parse(data[0]);
             Q2[ii, jj, kk] = double.Parse(data[1]);

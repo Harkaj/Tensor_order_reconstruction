@@ -95,6 +95,9 @@ public class Time_evolution : Minimization
 
         string dir = "Time_evolution";
         System_functions.Check_directory_existence(dir);
+        System_functions.Check_directory_existence(Path.Combine(dir, "Beta"));
+        System_functions.Check_directory_existence(Path.Combine(dir, "Directors"));
+        System_functions.Check_directory_existence(Path.Combine(dir, "Tensors"));
 
         if (!System_functions.Check_file_exists(Path.Combine(dir, "Beta"), "*.gp")) 
         {

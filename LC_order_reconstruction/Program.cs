@@ -23,24 +23,29 @@ public class Program
             return 1;
         }
         
-        Parameters P = new Parameters("Parameters.yml");
-        Q_tensor Q = new Q_tensor("Parameters.yml", true, P.tt);
-        P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
         
         string method = IO_functions.Determine_minimization_method("Parameters.yml");
         if (method == "MINIMIZATION")
         {
+            Parameters P = new Parameters("Parameters.yml");
+            Q_tensor Q = new Q_tensor("Parameters.yml", true, P.tt);
+            P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
             Q.Simulation_setup("Parameters.yml");
+
             Minimization min = new Minimization(Q, P, P.it_out);
             min.Iteration();
         }
         if (method == "TIME_EVOLUTION")
         {
+            Parameters P = new Parameters("Parameters.yml");
+            Q_tensor Q = new Q_tensor(Path.Combine("Tensors", "Tensor_field_final.txt"), false, P.tt);
+            P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
             Q.Simulation_setup("Parameters.yml", false);
+
             Time_evolution t_e = new Time_evolution(Q, P, P.it_out);
             t_e.Iteration();            
         }
-       
+
         return 0;
     }
 }
