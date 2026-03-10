@@ -139,7 +139,7 @@ public class Analysis
         return result;
     }
 
-    public static double Director_field(Q_tensor Q, Parameters P, int i, int j, int k, out double[] n)
+    public static double Director_field(Q_tensor Q, int i, int j, int k, out double[] n)
     {
         double[,] matrix;
         double[] eigenvalues = new double[3];
@@ -151,7 +151,7 @@ public class Analysis
         alglib.smatrixevd(matrix, 3, 1, true, out eigenvalues, out eigenvectors);
 
         S = Half_trQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-        S = Math.Sqrt(2.0 * S) / P.tt;
+        S = Math.Sqrt(2.0 * S) / Q.P.tt;
 
         n[0] = eigenvectors[0, 2];
         n[1] = eigenvectors[1, 2];

@@ -79,148 +79,37 @@ public static class IO_functions
     }
 
     /// <summary>
-    /// Fills the 3D tensor field with data provided
-    /// </summary>
-    /// <param name="file">Input file name</param>
-    /// <param name="Q_type">State of point</param>
-    /// <param name="Q1">Q tensor 1</param>
-    /// <param name="Q2">Q tensor 2</param>
-    /// <param name="Q3">Q tensor 3</param>
-    /// <param name="Q4">Q tensor 4</param>
-    /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_array_3D_Q_tensor_unsafe(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
-    {
-        string[] data;
-        string[] separators = { "\t", " " };
-        int ii, jj, kk;
-        string[] datoteka = File.ReadAllLines(file);
-
-        for (int i = 0; i < datoteka.Length; i++)
-        {
-            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
-
-            ii = int.Parse(data[0]);
-            jj = int.Parse(data[1]);
-            kk = int.Parse(data[2]);
-
-            Q1[ii, jj, kk] = double.Parse(data[3]);
-            Q2[ii, jj, kk] = double.Parse(data[4]);
-            Q3[ii, jj, kk] = double.Parse(data[5]);
-            Q4[ii, jj, kk] = double.Parse(data[6]);
-            Q5[ii, jj, kk] = double.Parse(data[7]);
-
-            Q_type[ii, jj, kk] = int.Parse(data[8]);            
-        }
-    }
-
-    /// <summary>
-    /// Fills the 3D tensor field with data provided from input file
+    /// Parse system size from input file
     /// </summary>
     /// <param name="file">Input file name</param>
     /// <param name="Nx">Size in x</param>
     /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
-    /// <param name="Q_type">State of point</param>
-    /// <param name="Q1">Q tensor 1</param>
-    /// <param name="Q2">Q tensor 2</param>
-    /// <param name="Q3">Q tensor 3</param>
-    /// <param name="Q4">Q tensor 4</param>
-    /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_array_3D_Q_tensor(string file, int Nx, int Ny, int Nz, int[,,] Q_type, 
-                                            double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
-    {
-        string[] data;
-        string[] separators = { "\t", " " };
-        int ii, jj, kk;
-        bool parameters = true;
-
-        ii = 0; jj = 0; kk = 0;
-        foreach (string line in File.ReadLines(file))
-        {
-            if (parameters) 
-            { 
-                if (line == "...") { parameters = false; }
-                continue; 
-            }
-            if (line == null || line.Length == 0) { continue; }
-            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
-
-            Q1[ii, jj, kk] = double.Parse(data[0]);
-            Q2[ii, jj, kk] = double.Parse(data[1]);
-            Q3[ii, jj, kk] = double.Parse(data[2]);
-            Q4[ii, jj, kk] = double.Parse(data[3]);
-            Q5[ii, jj, kk] = double.Parse(data[4]);
-
-            Q_type[ii, jj, kk] = int.Parse(data[5]);
-
-            kk++;
-            if (kk == Nz) { jj++; kk = 0; }
-            if (jj == Ny) { ii++; jj = 0; }
-            if (ii == Nx) { ii = 0; }          
-        }
-    }
-
-    /// <summary>
-    /// Fills the 3D tensor field with data provided from input file
-    /// </summary>
-    /// <param name="file">Input file name</param>
-    /// <param name="Q_type">State of point</param>
-    /// <param name="Q1">Q tensor 1</param>
-    /// <param name="Q2">Q tensor 2</param>
-    /// <param name="Q3">Q tensor 3</param>
-    /// <param name="Q4">Q tensor 4</param>
-    /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_array_3D_Q_tensor(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    public static void Parse_system_size(string file, out int Nx, out int Ny, out int Nz)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
-        int Nx, Ny, Nz, Nx_test, Ny_test, Nz_test, ii, jj, kk;
-        bool parameters = true;
 
-        ii = 0; jj = 0; kk = 0;
-        Nx = Q_type.GetLength(0); Nx_test = Nx;
-        Ny = Q_type.GetLength(1); Ny_test = Ny;
-        Nz = Q_type.GetLength(2); Nz_test = Nz;
+        Nx = 0; Ny = 0; Nz = 0; 
         foreach (string line in File.ReadLines(file))
         {
             data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
-            if (parameters) 
+            switch (data[0])
             {
-                switch (data[0])
-                {
-                    case "Nx":
-                        Nx = int.Parse(data[1]);
-                        if (Nx != Nx_test) { throw new Exception("Sizes in x do not match!"); }
-                        break;
-                    case "Ny":
-                        Ny = int.Parse(data[1]);
-                        if (Ny != Ny_test) { throw new Exception("Sizes in y do not match!"); }
-                        break;
-                    case "Nz":
-                        Nz = int.Parse(data[1]);
-                        if (Nz != Nz_test) { throw new Exception("Sizes in z do not match!"); }
-                        break;
-                }
-                if (line == "...") { parameters = false; }
-                continue; 
+                case "Nx":
+                    Nx = int.Parse(data[1]);
+                    break;
+                case "Ny":
+                    Ny = int.Parse(data[1]);
+                    break;
+                case "Nz":
+                    Nz = int.Parse(data[1]);
+                    break;
             }
-            if (line == null || line.Length == 0) { continue; }
-
-            Q1[ii, jj, kk] = double.Parse(data[0]);
-            Q2[ii, jj, kk] = double.Parse(data[1]);
-            Q3[ii, jj, kk] = double.Parse(data[2]);
-            Q4[ii, jj, kk] = double.Parse(data[3]);
-            Q5[ii, jj, kk] = double.Parse(data[4]);
-
-            Q_type[ii, jj, kk] = int.Parse(data[5]);
-
-            kk++;
-            if (kk == Nz) { jj++; kk = 0; }
-            if (jj == Ny) { ii++; jj = 0; }
-            if (ii == Nx) { ii = 0; }          
-        }
+            if (line == "...") { break; }
+        }  
     }
-
+    
     /// <summary>
     /// Parse interferometry parameters from input file
     /// </summary>
@@ -238,33 +127,23 @@ public static class IO_functions
     /// <param name="beta0">Angle of first polarizer</param>
     /// <param name="beta1">Angle of second polarizer</param>
     /// <param name="eps">Error</param>
-    public static void Parse_POM_parameters(string file, out int Nx, out int Ny, out int Nz, out double d, out double lambda,
-                                        out double n_o, out double n_e, out int I_x, out int I_y, out int I_z, 
-                                        out double beta0, out double beta1, out double eps)
+    public static void Parse_POM_parameters(string file, out int Nx, out int Ny, out int Nz, out double d, out double lambda, out double n_o, out double n_e, 
+                                            out int I_x, out int I_y, out int I_z, out double beta0, out double beta1, out double eps)
     {
+        Parse_system_size(file, out Nx, out Ny, out Nz);
+
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        Nx = 0; Ny = 0; Nz = 0;
         d = 0.0; lambda = 0.0; n_o = 0.0; n_e = 0.0;
         beta0 = 0.0; beta1 = 0.0; eps = 0.0;
         I_x = 0; I_y = 0; I_z = 0;
-
         foreach(string line in File.ReadLines(file))
         {
             data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
             switch (data[0])
             {
-                case "Nx":
-                    Nx = int.Parse(data[1]);
-                    break;
-                case "Ny":
-                    Ny = int.Parse(data[1]);
-                    break;
-                case "Nz":
-                    Nz = int.Parse(data[1]);
-                    break;
                 case "d":
                     d = double.Parse(data[1]);
                     break;
@@ -320,9 +199,8 @@ public static class IO_functions
     /// <param name="L_chiral">Chirality elastic constant</param>
     /// <param name="delta_eps">Dielectric constant anisotropy</param>
     /// <param name="delta_mu">Diamagnetic constant anisotropy</param>
-    public static void Parse_simulation_parameters(string file, out int itmax, out int it_out, out double eps, out double kor, out double R_min, out double R_max,
-                                                out double a, out double t, out double w, out double dt, out double gamma,
-                                                out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
+    public static void Parse_parameters(string file, out int itmax, out int it_out, out double eps, out double kor, out double R_min, out double R_max, out double a, out double t, 
+                                                out double w, out double dt, out double gamma, out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
@@ -395,47 +273,13 @@ public static class IO_functions
         }
     }
     
-    /// <summary>
-    /// Parse system size from input file
-    /// </summary>
-    /// <param name="file">Input file name</param>
-    /// <param name="Nx">Size in x</param>
-    /// <param name="Ny">Size in y</param>
-    /// <param name="Nz">Size in z</param>
-    public static void Parse_system_size(string file, out int Nx, out int Ny, out int Nz)
+    public static void Parse_settings(string file, out bool insert, out bool topbottom, out bool overwrite_I, out string bulk, out string upper, out string lower, 
+                                        out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower, out double E_val, out double B_val)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        Nx = 0; Ny = 0; Nz = 0; 
-        foreach (string line in File.ReadLines(file))
-        {
-            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
-            switch (data[0])
-            {
-                case "Nx":
-                    Nx = int.Parse(data[1]);
-                    break;
-                case "Ny":
-                    Ny = int.Parse(data[1]);
-                    break;
-                case "Nz":
-                    Nz = int.Parse(data[1]);
-                    break;
-            }
-            if (line == "...") { break; }
-        }  
-    }
-    
-    public static void Parse_simulation_settings(string file, out bool insert, out bool topbottom, out string bulk,
-                                                out string upper, out string lower, out string sides,
-                                                out double phi0_bulk, out double phi0_upper, out double phi0_lower,
-                                                out double E_val, out double B_val)
-    {
-        string[] data;
-        string[] separators = { "\t", " ", ":"};
-
-        topbottom = true; insert = false;
+        topbottom = true; insert = false; overwrite_I = false;
         bulk = ""; upper = ""; lower= ""; sides = "";
         phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
         E_val = 0.0; B_val = 0.0;
@@ -451,6 +295,9 @@ public static class IO_functions
                     break;
                 case "topbottom":
                     topbottom = bool.Parse(data[1]);
+                    break;
+                case "overwrite_I":
+                    overwrite_I = bool.Parse(data[1]);
                     break;
                 case "bulk":
                     bulk = data[1];
@@ -583,8 +430,7 @@ public static class IO_functions
         }
     }
 
-    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2,
-                                            out int c_x, out int c_y, out int c_z)
+    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
@@ -633,6 +479,148 @@ public static class IO_functions
             if (line == "...") { return ""; }
         }
         return "";
+    }
+
+    /// <summary>
+    /// Fills the 3D tensor field with data provided
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Q_type">State of point</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
+    public static void Fill_3D_Q_tensor_unsafe(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+        int ii, jj, kk;
+        string[] datoteka = File.ReadAllLines(file);
+
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+
+            Q1[ii, jj, kk] = double.Parse(data[3]);
+            Q2[ii, jj, kk] = double.Parse(data[4]);
+            Q3[ii, jj, kk] = double.Parse(data[5]);
+            Q4[ii, jj, kk] = double.Parse(data[6]);
+            Q5[ii, jj, kk] = double.Parse(data[7]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[8]);            
+        }
+    }
+
+    /// <summary>
+    /// Fills the 3D tensor field with data provided from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="Q_type">State of point</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
+    public static void Fill_3D_Q_tensor(string file, int Nx, int Ny, int Nz, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+        int ii, jj, kk;
+        bool parameters = true;
+
+        ii = 0; jj = 0; kk = 0;
+        foreach (string line in File.ReadLines(file))
+        {
+            if (parameters) 
+            { 
+                if (line == "...") { parameters = false; }
+                continue; 
+            }
+            if (line == null || line.Length == 0) { continue; }
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            Q1[ii, jj, kk] = double.Parse(data[0]);
+            Q2[ii, jj, kk] = double.Parse(data[1]);
+            Q3[ii, jj, kk] = double.Parse(data[2]);
+            Q4[ii, jj, kk] = double.Parse(data[3]);
+            Q5[ii, jj, kk] = double.Parse(data[4]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[5]);
+
+            kk++;
+            if (kk == Nz) { jj++; kk = 0; }
+            if (jj == Ny) { ii++; jj = 0; }
+            if (ii == Nx) { ii = 0; }          
+        }
+    }
+
+    /// <summary>
+    /// Fills the 3D tensor field with data provided from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Q_type">State of point</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
+    public static void Fill_3D_Q_tensor(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+        int Nx, Ny, Nz, Nx_test, Ny_test, Nz_test, ii, jj, kk;
+        bool parameters = true;
+
+        ii = 0; jj = 0; kk = 0;
+        Nx = Q_type.GetLength(0); Nx_test = Nx;
+        Ny = Q_type.GetLength(1); Ny_test = Ny;
+        Nz = Q_type.GetLength(2); Nz_test = Nz;
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (parameters) 
+            {
+                switch (data[0])
+                {
+                    case "Nx":
+                        Nx = int.Parse(data[1]);
+                        if (Nx != Nx_test) { throw new Exception("Sizes in x do not match!"); }
+                        break;
+                    case "Ny":
+                        Ny = int.Parse(data[1]);
+                        if (Ny != Ny_test) { throw new Exception("Sizes in y do not match!"); }
+                        break;
+                    case "Nz":
+                        Nz = int.Parse(data[1]);
+                        if (Nz != Nz_test) { throw new Exception("Sizes in z do not match!"); }
+                        break;
+                }
+                if (line == "...") { parameters = false; }
+                continue; 
+            }
+            if (line == null || line.Length == 0) { continue; }
+
+            Q1[ii, jj, kk] = double.Parse(data[0]);
+            Q2[ii, jj, kk] = double.Parse(data[1]);
+            Q3[ii, jj, kk] = double.Parse(data[2]);
+            Q4[ii, jj, kk] = double.Parse(data[3]);
+            Q5[ii, jj, kk] = double.Parse(data[4]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[5]);
+
+            kk++;
+            if (kk == Nz) { jj++; kk = 0; }
+            if (jj == Ny) { ii++; jj = 0; }
+            if (ii == Nx) { ii = 0; }          
+        }
     }
 
     #endregion
@@ -1487,11 +1475,11 @@ public static class IO_functions
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="P">Input parameters</param>
-    public static void Text_Q_field_with_P(string dir, string filename, string extension, Q_tensor Q, Parameters P)
+    public static void Text_Q_field_with_P(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
         string name = filename + extension;
-        Text_parameters_output(dir, name, Q, P);
+        Text_parameters_output(dir, name, Q);
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), true))
         {
@@ -1517,7 +1505,7 @@ public static class IO_functions
     /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input Q tensor</param>
     /// <param name="P">Input parameters</param>
-    public static void Text_n_field(string dir, string filename, string extension, Q_tensor Q, Parameters P)
+    public static void Text_n_field(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1532,7 +1520,7 @@ public static class IO_functions
                 {
                     for (int k = 0; k < Q.Nz; k++)
                     {
-                        S = Analysis.Director_field(Q, P, i, j, k, out double[] n);
+                        S = Analysis.Director_field(Q, i, j, k, out double[] n);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n[0], n[1], n[2], S);
                     }
                 }
@@ -1596,7 +1584,7 @@ public static class IO_functions
     /// </summary>
     /// <param name="Q">Input tensor field</param>
     /// <param name="P">Input parameter set</param>
-    public static void Text_parameters_output(Q_tensor Q, Parameters P)
+    public static void Text_parameters_output(Q_tensor Q)
     {
         using (StreamWriter writer = new StreamWriter("Parameters.md", false))
         {
@@ -1606,24 +1594,24 @@ public static class IO_functions
             writer.WriteLine("Nx: {0}", Q.Nx);
             writer.WriteLine("Ny: {0}", Q.Ny);
             writer.WriteLine("Nz: {0}", Q.Nz);
-            writer.WriteLine("a: {0}", P.a);
-            writer.WriteLine("R_min: {0}", P.Rmin);
-            writer.WriteLine("R_max: {0}", P.Rmax);
+            writer.WriteLine("a: {0}", Q.P.a);
+            writer.WriteLine("R_min: {0}", Q.P.Rmin);
+            writer.WriteLine("R_max: {0}", Q.P.Rmax);
             writer.WriteLine("# Cell conditions");
-            writer.WriteLine("t: {0}", P.t);
-            writer.WriteLine("w: {0}", P.w);
-            writer.WriteLine("delta_eps: {0}", P.delta_eps);
-            writer.WriteLine("delta_mu: {0}", P.delta_mu);
+            writer.WriteLine("t: {0}", Q.P.t);
+            writer.WriteLine("w: {0}", Q.P.w);
+            writer.WriteLine("delta_eps: {0}", Q.P.delta_eps);
+            writer.WriteLine("delta_mu: {0}", Q.P.delta_mu);
             writer.WriteLine("# Elastic constants");
-            writer.WriteLine("L1: {0}", P.L1);
-            writer.WriteLine("L2: {0}", P.L2);
-            writer.WriteLine("L3: {0}", P.L3);
-            writer.WriteLine("L_chiral: {0}", P.L_chiral);
-            writer.WriteLine("itmax: {0}", P.itmax);
-            writer.WriteLine("dt: {0}", P.dt);
-            writer.WriteLine("gamma: {0}", P.gamma);
-            writer.WriteLine("kor: {0}", P.kor);
-            writer.WriteLine("eps: {0}", P.eps);
+            writer.WriteLine("L1: {0}", Q.P.L1);
+            writer.WriteLine("L2: {0}", Q.P.L2);
+            writer.WriteLine("L3: {0}", Q.P.L3);
+            writer.WriteLine("L_chiral: {0}", Q.P.L_chiral);
+            writer.WriteLine("itmax: {0}", Q.P.itmax);
+            writer.WriteLine("dt: {0}", Q.P.dt);
+            writer.WriteLine("gamma: {0}", Q.P.gamma);
+            writer.WriteLine("kor: {0}", Q.P.kor);
+            writer.WriteLine("eps: {0}", Q.P.eps);
             writer.WriteLine("...");
             writer.WriteLine();
         }
@@ -1637,7 +1625,7 @@ public static class IO_functions
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="P">Input parameter set</param>
-    public static void Text_parameters_output(string dir, string filename, Q_tensor Q, Parameters P)
+    public static void Text_parameters_output(string dir, string filename, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1649,19 +1637,19 @@ public static class IO_functions
             writer.WriteLine("Nx: {0}", Q.Nx);
             writer.WriteLine("Ny: {0}", Q.Ny);
             writer.WriteLine("Nz: {0}", Q.Nz);
-            writer.WriteLine("a: {0}", P.a);
-            writer.WriteLine("R_min: {0}", P.Rmin);
-            writer.WriteLine("R_max: {0}", P.Rmax);
+            writer.WriteLine("a: {0}", Q.P.a);
+            writer.WriteLine("R_min: {0}", Q.P.Rmin);
+            writer.WriteLine("R_max: {0}", Q.P.Rmax);
             writer.WriteLine("# Cell conditions");
-            writer.WriteLine("t: {0}", P.t);
-            writer.WriteLine("w: {0}", P.w);
-            writer.WriteLine("delta_eps: {0}", P.delta_eps);
-            writer.WriteLine("delta_mu: {0}", P.delta_mu);
+            writer.WriteLine("t: {0}", Q.P.t);
+            writer.WriteLine("w: {0}", Q.P.w);
+            writer.WriteLine("delta_eps: {0}", Q.P.delta_eps);
+            writer.WriteLine("delta_mu: {0}", Q.P.delta_mu);
             writer.WriteLine("# Elastic constants");
-            writer.WriteLine("L1: {0}", P.L1);
-            writer.WriteLine("L2: {0}", P.L2);
-            writer.WriteLine("L3: {0}", P.L3);
-            writer.WriteLine("L_chiral: {0}", P.L_chiral);
+            writer.WriteLine("L1: {0}", Q.P.L1);
+            writer.WriteLine("L2: {0}", Q.P.L2);
+            writer.WriteLine("L3: {0}", Q.P.L3);
+            writer.WriteLine("L_chiral: {0}", Q.P.L_chiral);
             writer.WriteLine("...");
         }
     }
