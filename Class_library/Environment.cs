@@ -13,9 +13,10 @@ public class Q_tensor
                      I_HOMEOTROPIC = 32,
                      FROZEN = 64;
 
+    private Parameters _P;
     private Random r = new Random();
     private readonly int _Nx, _Ny, _Nz;
-    private double _phi0_upper, _phi0_lower, _phi0_bulk, _tt;
+    private double _phi0_upper, _phi0_lower, _phi0_bulk;
 
     public double[,,] Q1, Q2, Q3, Q4, Q5;
     public double[,,] Q1_n, Q2_n, Q3_n, Q4_n, Q5_n;
@@ -33,24 +34,24 @@ public class Q_tensor
     public int Nx { get { return this._Nx; } }
     public int Ny { get { return this._Ny; } }
     public int Nz { get { return this._Nz; } }
+    public Parameters P { get { return this._P; } }
     #endregion
 
     #region Class gets and sets
     public double phi0_upper { get { return this._phi0_upper; } set { this._phi0_upper = value; } }
     public double phi0_lower { get { return this._phi0_lower; } set { this._phi0_lower = value; } }
     public double phi0_bulk { get { return this._phi0_bulk; } set { this._phi0_bulk = value; } }
-    public double tt { get { return this._tt; } set { this._tt = value; } }
     #endregion
 
     #region Class constructors
     
-    public Q_tensor(int Nx, int Ny, int Nz, double tt)
+    public Q_tensor(int Nx, int Ny, int Nz, Parameters P)
     {
         this._Nx = Nx;
         this._Ny = Ny;
         this._Nz = Nz;
-        this._tt = tt;
-
+        this._P = new Parameters(P);
+        
         #region Tensor field arrays
 
         this.Q1 = new double[_Nx, _Ny, _Nz];
@@ -85,8 +86,7 @@ public class Q_tensor
         this._Nx = Q.Nx;
         this._Ny = Q.Ny;
         this._Nz = Q.Nz;
-
-        this._tt = Q.tt;
+        this._P = Q.P;
 
         #region Tensor field arrays
 
@@ -162,10 +162,10 @@ public class Q_tensor
         #endregion
     }
     
-    public Q_tensor(string file, bool new_Q, double tt)
+    public Q_tensor(string file, string file_params, bool new_Q)
     {
         IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
-        this._tt = tt;
+        this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
         
         #region Tensor field arrays
 
@@ -195,11 +195,48 @@ public class Q_tensor
 
         #endregion
 
+        #region Boundary and interface settings
+
+        IO_functions.Parse_settings(file, out bool insert, out bool topbottom, out bool overwrite_I, out string bulk, out string upper, out string lower, out string sides,
+                                                out _phi0_bulk, out _phi0_upper, out _phi0_lower, out double E_val, out double B_val);
+        
+        if (E_val != 0.0)
+        {
+            IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
+            E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
+        }
+        if (B_val != 0.0)
+        {
+            IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
+            E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
+        }
+
+        Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
+        Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
+
+        #endregion
+
+        #region Creating new tensor field
+        
+        if (new_Q)
+        {
+            Q_type_setup(topbottom, upper, lower, sides);
+            if (insert)
+            {
+                IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z);
+                Insert_setup(type, size1, size2, c_x, c_y, c_z);
+            }
+            Q_type_cleanup();
+            Q_values_initialize(upper, lower, bulk, top, bottom);
+        }
+
+        #endregion
+
         #region Using existing tensor file
 
-        if (!new_Q)
+        else
         {
-            IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
+            IO_functions.Fill_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
             this.Q1_n = (double[,,])Q1.Clone();
             this.Q2_n = (double[,,])Q2.Clone();
             this.Q3_n = (double[,,])Q3.Clone();
@@ -223,134 +260,27 @@ public class Q_tensor
                     }
                 }
             }
+
+            if (overwrite_I)
+            {
+                if (insert)
+                {
+                    IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z);
+                    Insert_setup(type, size1, size2, c_x, c_y, c_z);
+                }
+                Q_type_cleanup();
+                Q_values_initialize(upper, lower, top, bottom);
+            }
         }
 
         #endregion
-    }
 
-    public Q_tensor(string file, int Nx, int Ny, int Nz, double tt)
-    {
-        this._Nx = Nx;
-        this._Ny = Ny;
-        this._Nz = Nz;
-        this._tt = tt;
-
-        #region Tensor field arrays
-
-        this.Q1 = new double[_Nx, _Ny, _Nz];
-        this.Q2 = new double[_Nx, _Ny, _Nz];
-        this.Q3 = new double[_Nx, _Ny, _Nz];
-        this.Q4 = new double[_Nx, _Ny, _Nz];
-        this.Q5 = new double[_Nx, _Ny, _Nz];
-
-        this.Q1_n = new double[_Nx, _Ny, _Nz];
-        this.Q2_n = new double[_Nx, _Ny, _Nz];
-        this.Q3_n = new double[_Nx, _Ny, _Nz];
-        this.Q4_n = new double[_Nx, _Ny, _Nz];
-        this.Q5_n = new double[_Nx, _Ny, _Nz];
-
-
-        this.Q1_i = new double[_Nx, _Ny, _Nz];
-        this.Q2_i = new double[_Nx, _Ny, _Nz];
-        this.Q3_i = new double[_Nx, _Ny, _Nz];
-        this.Q4_i = new double[_Nx, _Ny, _Nz];
-        this.Q5_i = new double[_Nx, _Ny, _Nz];
-
-        this.Q_type = new int[_Nx, _Ny, _Nz];
-        this.n_surface = new double[_Nx, _Ny, _Nz, 3];
-
-        this.E = new double[_Nx, _Ny, _Nz, 3];
-        this.B = new double[_Nx, _Ny, _Nz, 3];
-
-        #endregion
-
-        IO_functions.Fill_array_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
-
-        this.Q1_n = (double[,,])Q1.Clone();
-        this.Q2_n = (double[,,])Q2.Clone();
-        this.Q3_n = (double[,,])Q3.Clone();
-        this.Q4_n = (double[,,])Q4.Clone();
-        this.Q5_n = (double[,,])Q5.Clone();
     }
 
     #endregion
 
     #region Class functions
     
-    public void Simulation_setup(string file)
-    {
-        #region Q_type setup
-
-        IO_functions.Parse_simulation_settings(file, out bool insert, out bool topbottom, out string bulk,
-                                                out string upper, out string lower, out string sides,
-                                                out _phi0_bulk, out _phi0_upper, out _phi0_lower,
-                                                out double E_val, out double B_val);
-        
-        Q_type_setup(topbottom, upper, lower, sides);
-        if (insert)
-        {
-            IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2,
-                                            out int c_x, out int c_y, out int c_z);
-            Insert_setup(type, size1, size2, c_x, c_y, c_z);
-        }
-        Q_type_cleanup();
-
-        #endregion
-
-        #region Q values initialization
-
-        Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
-        Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
-
-        Q_values_initialize(upper, lower, bulk, top, bottom);
-        if (E_val != 0.0)
-        {
-            IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
-            E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
-        }
-        if (B_val != 0.0)
-        {
-            IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
-            E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
-        }
-
-        #endregion
-    }
-
-    public void Simulation_setup(string file, bool overwrite_I)
-    {
-        IO_functions.Parse_simulation_settings(file, out bool insert, out bool topbottom, out string bulk,
-                                                out string upper, out string lower, out string sides,
-                                                out _phi0_bulk, out _phi0_upper, out _phi0_lower,
-                                                out double E_val, out double B_val);
-        if (overwrite_I)
-        {
-            if (insert)
-            {
-                IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2,
-                                                out int c_x, out int c_y, out int c_z);
-                Insert_setup(type, size1, size2, c_x, c_y, c_z);
-            }
-            Q_type_cleanup();
-
-            Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
-            Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
-
-            Q_values_initialize(upper, lower, top, bottom);
-        }
-
-        if (E_val != 0.0)
-        {
-            IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
-            E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
-        }
-        if (B_val != 0.0)
-        {
-            IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
-            E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
-        }
-    }
-
     public void Q_type_setup(bool topbottom_boundary, string upper, string lower, string sides)
     {
         lower = lower.ToUpper();
@@ -701,11 +631,11 @@ public class Q_tensor
 
                     #region Assigning Q values
                     
-                    Q1[i, j, k] = _tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                    Q2[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                    Q3[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                    Q4[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                    Q5[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    Q1[i, j, k] = _P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                    Q2[i, j, k] = _P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                    Q3[i, j, k] = _P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                    Q4[i, j, k] = _P.tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                    Q5[i, j, k] = _P.tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
                     Q1_n[i, j, k] = Q1[i, j, k];
                     Q2_n[i, j, k] = Q2[i, j, k];
@@ -743,11 +673,11 @@ public class Q_tensor
                         else if (k == this._Nz - 1) { Q_boundary_topbottom(upper, i, j, top, _phi0_upper, out theta, out phi); }
                         else { Q_boundary_angled(i, j, k, out theta, out phi); }
 
-                        Q1_i[i, j, k] = _tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                        Q2_i[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                        Q3_i[i, j, k] = _tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                        Q4_i[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                        Q5_i[i, j, k] = _tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                        Q1_i[i, j, k] = _P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        Q2_i[i, j, k] = _P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        Q3_i[i, j, k] = _P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        Q4_i[i, j, k] = _P.tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        Q5_i[i, j, k] = _P.tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
                     }
                 }
             }
@@ -903,7 +833,7 @@ public class Parameters
     private readonly double _eps, _kor, _R_min, _R_max, _a, _t, _w, _dt;
     private readonly double _AA, _tt, _sb, _gamma, _delta_eps, _delta_mu;
     private readonly double _L1, _L2, _L3, _L_chiral;
-    private double _dx, _dy, _dz, _dxy, _dxz, _dyz, _dxyz;
+    private readonly double _dx, _dy, _dz, _dxy, _dxz, _dyz, _dxyz;
     private int _nap;
     public const double beta_c = 0.8;
     public const double w_c = 100.0;
@@ -945,9 +875,8 @@ public class Parameters
 
     #region Class constructors
 
-    public Parameters(int itmax, int it_out, double eps, double kor, double Rmin, double Rmax, double a, 
-                    double t, double w, double dt, double K1, double K2, double K3, double L_chiral, 
-                    double delta_eps, double delta_mu)
+    public Parameters(int itmax, int it_out, double eps, double kor, double Rmin, double Rmax, double a, double t, double w, double dt, 
+                        double K1, double K2, double K3, double L_chiral, double delta_eps, double delta_mu, int Nx, int Ny, int Nz)
     {
         this._itmax = itmax;
         this._it_out = it_out;
@@ -972,6 +901,15 @@ public class Parameters
 
         this._delta_eps = delta_eps;
         this._delta_mu = delta_mu;
+
+        this._dx = (this._R_max - this._R_min) / ((double)Nx - 1.0);
+        this._dy = (this._R_max - this._R_min) / ((double)Ny - 1.0);
+        this._dz = 1.0 / ((double)Nz - 1.0);
+
+        this._dxy = Math.Sqrt(this._dx * this._dx + this._dy * this._dy);
+        this._dxz = Math.Sqrt(this._dx * this._dx + this._dz * this._dz);
+        this._dyz = Math.Sqrt(this._dy * this._dy + this._dz * this._dz);
+        this._dxyz = Math.Sqrt(this._dx * this._dx + this._dy * this._dy + this._dz * this._dz);
     }
 
     public Parameters(Parameters P)
@@ -998,13 +936,22 @@ public class Parameters
 
         this._delta_eps = P.delta_eps;
         this._delta_mu = P.delta_mu;
+
+        this._dx = P.dx;
+        this._dy = P.dy;
+        this._dz = P.dz;
+
+        this._dxy = P.dxy;
+        this._dxz = P.dxz;
+        this._dyz = P.dyz;
+        this._dxyz = P.dxyz;
     }
     
-    public Parameters(string file)
+    public Parameters(string file, int Nx, int Ny, int Nz)
     {
-        IO_functions.Parse_simulation_parameters(file, out _itmax, out _it_out, out _eps, out _kor, out _R_min, out _R_max,
-                                                out _a, out _t, out _w, out _dt, out _gamma,
-                                                out double K1, out double K2, out double K3, out _L_chiral, out _delta_eps, out _delta_mu);
+        IO_functions.Parse_parameters(file, out _itmax, out _it_out, out _eps, out _kor, out _R_min, out _R_max, out _a, out _t, out _w, out _dt, out _gamma,
+                                        out double K1, out double K2, out double K3, out _L_chiral, out _delta_eps, out _delta_mu);
+        
         
         this._tt = 1.0 + Math.Sqrt(1.0 - t);
         this._AA = this._a * this._a;
@@ -1014,13 +961,7 @@ public class Parameters
         this._L2 = 4.0 * (1.0 - K2 / K1) / (K3 / K1 + 2.0 * K2 / K1 - 1.0);
         this._L3 = 2.0 * (K3 / K1 - 1.0) / ((K3 / K1 + 2.0 * K2 / K1 - 1.0) * a);
         this._L_chiral = L_chiral;
-    }
 
-    #endregion
-
-    #region Class functions
-    public void Dimensions(int Nx, int Ny, int Nz)
-    {
         this._dx = (this._R_max - this._R_min) / ((double)Nx - 1.0);
         this._dy = (this._R_max - this._R_min) / ((double)Ny - 1.0);
         this._dz = 1.0 / ((double)Nz - 1.0);
@@ -1030,5 +971,6 @@ public class Parameters
         this._dyz = Math.Sqrt(this._dy * this._dy + this._dz * this._dz);
         this._dxyz = Math.Sqrt(this._dx * this._dx + this._dy * this._dy + this._dz * this._dz);
     }
+
     #endregion
 }

@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 4, PATCH = 0;
+    const int MAJOR = 0, MINOR = 5, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -27,22 +27,14 @@ public class Program
         string method = IO_functions.Determine_minimization_method("Parameters.yml");
         if (method == "MINIMIZATION")
         {
-            Parameters P = new Parameters("Parameters.yml");
-            Q_tensor Q = new Q_tensor("Parameters.yml", true, P.tt);
-            P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
-            Q.Simulation_setup("Parameters.yml");
-
-            Minimization min = new Minimization(Q, P, P.it_out);
+            Q_tensor Q = new Q_tensor("Parameters.yml", "Parameters.yml", true);
+            Minimization min = new Minimization(Q);
             min.Iteration();
         }
         if (method == "TIME_EVOLUTION")
         {
-            Parameters P = new Parameters("Parameters.yml");
-            Q_tensor Q = new Q_tensor(Path.Combine("Tensors", "Tensor_field_final.txt"), false, P.tt);
-            P.Dimensions(Q.Nx, Q.Ny, Q.Nz);
-            Q.Simulation_setup("Parameters.yml", false);
-
-            Time_evolution t_e = new Time_evolution(Q, P, P.it_out);
+            Q_tensor Q = new Q_tensor(Path.Combine("Tensors", "Tensor_field_final.txt"), "Parameters.yml", false);
+            Time_evolution t_e = new Time_evolution(Q);
             t_e.Iteration();            
         }
 
