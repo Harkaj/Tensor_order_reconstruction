@@ -290,6 +290,36 @@ public static class Condensation_energy
 
         return - t * q5 / 6.0 - q1 * q5 - q2 * q5 + q3 * q4 - q5 * tr_Q2 / 2.0;
     }
+
+    public static double Q1_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        return -  t * q1 / 6.0 - (q1 * tr_Q2) / 2.0;
+    }public static double Q2_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+
+        return - t * q2 / 6.0 - (q2 * tr_Q2) / 2.0;
+    }
+    public static double Q3_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+
+        return - t * q3 / 6.0 - (q3 * tr_Q2) / 2.0;
+    }
+    public static double Q4_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+
+        return - t * q4 / 6.0 - (q4 * tr_Q2) / 2.0;
+    }
+    public static double Q5_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+
+        return - t * q5 / 6.0 - q5 * tr_Q2 / 2.0;
+    }
+
 }
 
 public static class Elastic_energy
