@@ -197,17 +197,17 @@ public class Q_tensor
 
         #region Boundary and interface settings
 
-        IO_functions.Parse_settings(file, out bool insert, out bool topbottom, out bool overwrite_I, out string bulk, out string upper, out string lower, out string sides,
+        IO_functions.Parse_settings(file_params, out bool insert, out bool topbottom, out bool overwrite_I, out string bulk, out string upper, out string lower, out string sides,
                                                 out _phi0_bulk, out _phi0_upper, out _phi0_lower, out double E_val, out double B_val);
         
         if (E_val != 0.0)
         {
-            IO_functions.Parse_field_settings(file, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
+            IO_functions.Parse_field_settings(file_params, 0, out bool is_homogeneous, out double E_theta, out double E_phi);
             E_B_values_setup("ELECTRIC", is_homogeneous, E_val, E_theta, E_phi);
         }
         if (B_val != 0.0)
         {
-            IO_functions.Parse_field_settings(file, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
+            IO_functions.Parse_field_settings(file_params, 1, out bool is_homogeneous, out double B_theta, out double B_phi);
             E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
         }
 
@@ -223,7 +223,7 @@ public class Q_tensor
             Q_type_setup(topbottom, upper, lower, sides);
             if (insert)
             {
-                IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z);
+                IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z);
                 Insert_setup(type, size1, size2, c_x, c_y, c_z);
             }
             Q_type_cleanup();
@@ -265,7 +265,7 @@ public class Q_tensor
             {
                 if (insert)
                 {
-                    IO_functions.Parse_insert_settings(file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z);
+                    IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z);
                     Insert_setup(type, size1, size2, c_x, c_y, c_z);
                 }
                 Q_type_cleanup();

@@ -200,11 +200,11 @@ public static class Free_energy
                         int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
-        double f_c, f_e, EL_en;//, f_f;
+        double f_c, f_e, EL_en, f_f;
         f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        //f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
-        EL_en =  f_c * AA + f_e;// + f_f * AA;
+        f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e + f_f * AA;
 
         return Next_value.Q1(Q1[i, j, k], EL_en, dt, gamma);
     }
@@ -212,11 +212,11 @@ public static class Free_energy
                         int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
-        double f_c, f_e, EL_en;//, f_f;
+        double f_c, f_e, EL_en, f_f;
         f_c = Condensation_energy.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        //f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
-        EL_en = f_c * AA + f_e;// + f_f * AA;
+        f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e + f_f * AA;
 
         return Next_value.Q2(Q2[i, j, k], EL_en, dt, gamma);
     }
@@ -224,11 +224,11 @@ public static class Free_energy
                         int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
-        double f_c, f_e, EL_en;//, f_f;
+        double f_c, f_e, EL_en, f_f;
         f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        //f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
-        EL_en = f_c * AA + f_e; //+ f_f * AA
+        f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        EL_en = f_c * AA + f_e + f_f * AA;
 
         return Next_value.Q3(Q3[i, j, k], EL_en, dt, gamma);
     }
@@ -236,11 +236,11 @@ public static class Free_energy
                         int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
-        double f_c, f_e, EL_en;//, f_f;
+        double f_c, f_e, EL_en, f_f;
         f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        //f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
-        EL_en =  f_c * AA + f_e; //+ f_f * AA
+        f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
+        EL_en =  f_c * AA + f_e + f_f * AA;
 
         return Next_value.Q4(Q4[i, j, k], EL_en, dt, gamma);
     }
@@ -248,11 +248,11 @@ public static class Free_energy
                         int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
-        double f_c, f_e, EL_en; //, f_f;
+        double f_c, f_e, EL_en, f_f;
         f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        //f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
-        EL_en = f_c * AA + f_e; //+ f_f * AA
+        f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        EL_en = f_c * AA + f_e + f_f * AA;
 
         return Next_value.Q5(Q5[i, j, k], EL_en, dt, gamma);
     }
@@ -295,7 +295,8 @@ public static class Condensation_energy
     {
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
         return -  t * q1 / 6.0 - (q1 * tr_Q2) / 2.0;
-    }public static double Q2_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    }
+    public static double Q2_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
     {
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
 
@@ -337,6 +338,19 @@ public static class Elastic_energy
         d_z = Calculus.D2(Q[i, j, km], Q[i, j, k], Q[i, j, kp], dz);
 
         return d_x + d_y + d_z;
+    }
+
+    public static double Equal_constants(double[,] Q, int i, int j, int Nx, int Ny, double dx, double dy)
+    {
+        double d_x, d_y;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        d_x = Calculus.D2(Q[im, j], Q[i, j], Q[ip, j], dx);
+        d_y = Calculus.D2(Q[i, jm], Q[i, j], Q[i, jp], dy);
+
+        return d_x + d_y;
     }
 
     public static double Q1_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
