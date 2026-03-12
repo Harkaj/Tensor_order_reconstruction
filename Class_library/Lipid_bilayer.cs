@@ -68,7 +68,7 @@ public class Lipid_bilayer : Q_tensor
 
         if (new_Q)
         {
-            
+            IO_functions.Fill_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
         }
         else
         {
