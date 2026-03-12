@@ -84,6 +84,34 @@ public static class IO_functions
     /// <param name="file">Input file name</param>
     /// <param name="Nx">Size in x</param>
     /// <param name="Ny">Size in y</param>
+    public static void Parse_system_size(string file, out int Nx, out int Ny)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        Nx = 0; Ny = 0; 
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "Nx":
+                    Nx = int.Parse(data[1]);
+                    break;
+                case "Ny":
+                    Ny = int.Parse(data[1]);
+                    break;
+            }
+            if (line == "...") { break; }
+        }  
+    }
+    
+    /// <summary>
+    /// Parse system size from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
     public static void Parse_system_size(string file, out int Nx, out int Ny, out int Nz)
     {

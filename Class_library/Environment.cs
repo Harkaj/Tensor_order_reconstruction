@@ -274,7 +274,40 @@ public class Q_tensor
         }
 
         #endregion
+    }
 
+    public Q_tensor(string file, string file_params)
+    {
+        IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
+        this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
+        
+        #region Tensor field arrays
+
+        this.Q1 = new double[_Nx, _Ny, _Nz];
+        this.Q2 = new double[_Nx, _Ny, _Nz];
+        this.Q3 = new double[_Nx, _Ny, _Nz];
+        this.Q4 = new double[_Nx, _Ny, _Nz];
+        this.Q5 = new double[_Nx, _Ny, _Nz];
+
+        this.Q1_n = new double[_Nx, _Ny, _Nz];
+        this.Q2_n = new double[_Nx, _Ny, _Nz];
+        this.Q3_n = new double[_Nx, _Ny, _Nz];
+        this.Q4_n = new double[_Nx, _Ny, _Nz];
+        this.Q5_n = new double[_Nx, _Ny, _Nz];
+
+        this.Q1_i = new double[_Nx, _Ny, _Nz];
+        this.Q2_i = new double[_Nx, _Ny, _Nz];
+        this.Q3_i = new double[_Nx, _Ny, _Nz];
+        this.Q4_i = new double[_Nx, _Ny, _Nz];
+        this.Q5_i = new double[_Nx, _Ny, _Nz];
+
+        this.Q_type = new int[_Nx, _Ny, _Nz];
+        this.n_surface = new double[_Nx, _Ny, _Nz, 3];
+
+        this.E = new double[_Nx, _Ny, _Nz, 3];
+        this.B = new double[_Nx, _Ny, _Nz, 3];
+
+        #endregion
     }
 
     #endregion
