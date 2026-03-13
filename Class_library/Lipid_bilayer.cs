@@ -4,8 +4,11 @@ namespace Class_library;
 
 public class Lipid_bilayer : Q_tensor
 {
+    private readonly double _rho;
     public double[,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
     public double[,] C1, C2, C1_n, C2_n;
+
+    public double rho { get { return this._rho; } }
 
     public Lipid_bilayer(int Nx, int Ny, int Nz, Parameters P) : base(Nx, Ny, Nz, P)
     {
