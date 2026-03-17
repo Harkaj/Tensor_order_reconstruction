@@ -314,7 +314,7 @@ public class Q_tensor
 
     #region Class functions
     
-    public void Q_type_setup(bool topbottom_boundary, string upper, string lower, string sides)
+    private void Q_type_setup(bool topbottom_boundary, string upper, string lower, string sides)
     {
         lower = lower.ToUpper();
         upper = upper.ToUpper();
@@ -401,7 +401,7 @@ public class Q_tensor
         }
     }
 
-    public void Q_type_cleanup()
+    protected void Q_type_cleanup()
     {
         for (int i = 0; i < this.Nx; i++)
         {
@@ -423,7 +423,7 @@ public class Q_tensor
         }
     }
 
-    public void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int c_z)
+    private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int c_z)
     {
         double R1, R2;
         type = type.ToUpper();
@@ -555,7 +555,7 @@ public class Q_tensor
         }
     }
 
-    public void E_B_values_setup(string field, bool is_homogeneous, double F_strength, double F_theta, double F_phi)
+    private void E_B_values_setup(string field, bool is_homogeneous, double F_strength, double F_theta, double F_phi)
     {
         field = field.ToUpper();
         switch (field)
@@ -597,7 +597,7 @@ public class Q_tensor
         }
     }
 
-    public void Q_values(int i, int j, int k, out double q1, out double q2, out double q3, out double q4, out double q5)
+    private void Q_values(int i, int j, int k, out double q1, out double q2, out double q3, out double q4, out double q5)
     {
         q1 = this.Q1[i, j, k];
         q2 = this.Q2[i, j, k];
@@ -608,7 +608,7 @@ public class Q_tensor
 
     #region Starting tensor field
 
-    public void Q_values_initialize(string upper, string lower, string bulk, Surface_defect[] top, Surface_defect[] bottom)
+    private void Q_values_initialize(string upper, string lower, string bulk, Surface_defect[] top, Surface_defect[] bottom)
     {
         bool Q_is_zero;
         double theta = 0.0, phi = 0.0;
@@ -690,7 +690,7 @@ public class Q_tensor
         }
     }
 
-    public void Q_values_initialize(string upper, string lower, Surface_defect[] top, Surface_defect[] bottom)
+    private void Q_values_initialize(string upper, string lower, Surface_defect[] top, Surface_defect[] bottom)
     {
         double theta = 0.0, phi = 0.0;
 
@@ -823,10 +823,10 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (R_ij <= 40.0) { phi = Math.PI / 2.0; }
-                else if (R_ij <= 60.0) { phi = -(R_ij - 50.0) * Math.PI / 20; }
-                else if (R_ij <= 80.0) { phi = (R_ij - 70.0) * Math.PI / 20; }
-                else { phi = Math.PI / 2.0; }
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = (R_ij - 50.0) * Math.PI / 20; }
+                else if (R_ij <= 80.0) { phi = -(R_ij - 70.0) * Math.PI / 20; }
+                else { phi = -Math.PI / 2.0; }
                 break;
             default:
                 theta = Math.PI / 2.0;

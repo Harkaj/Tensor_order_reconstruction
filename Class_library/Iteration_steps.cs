@@ -31,7 +31,7 @@ public class Minimization
         System_functions.Delete_files("Tensors", "*.txt");
         System_functions.Delete_files("Directors", "*.txt");
         IO_functions.Text_Q_field_with_P("Tensors", "Tensor_field_start", ".txt", _Q);
-        Console.Write("Progress: [                     ]\rProgress: [");
+        Console.Write("Progress: [                    ]\rProgress: [");
 
         timer = new Stopwatch();
         timer.Start();

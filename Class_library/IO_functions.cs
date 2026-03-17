@@ -359,6 +359,27 @@ public static class IO_functions
         }
     }
 
+    public static void Parse_settings(string file, out string sides)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        sides = "";
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "sides":
+                    sides = data[1];
+                    break;
+            }
+            if (line == "...") { break; }
+        }
+    }
+
     public static void Parse_defect_settings(string file, string array_name, out double[,] defects_array)
     {
         string[] data;
