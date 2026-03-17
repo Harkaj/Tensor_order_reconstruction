@@ -71,6 +71,35 @@ public static class Q_iteration
         });
     }
 
+    public static void Minimization(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
+                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                        int Nx, int Ny, int Nz, double t, double dx, double dy, double dz, double AA, double kor)
+    {
+        Parallel.For(0, Nx, i => 
+        {
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                    {
+                        Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, dx, dy, dz, AA, kor);
+                        Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, dx, dy, dz, AA, kor);
+                        Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, dx, dy, dz, AA, kor);
+                        Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, dx, dy, dz, AA, kor);
+                        Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, dx, dy, dz, AA, kor);
+
+                        continue;
+                    }
+                    if ((Q_type[i, j, k] & (Q_tensor.B_FREE)) != 0)
+                    {
+                        Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, i, j, k, Nx, Ny, Nz);
+                    }
+                }
+            }
+        });
+    }
+
     public static void Time_evolution(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
                         double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
                         double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i,
@@ -121,6 +150,35 @@ public static class Q_iteration
                                 Interface_interactions.Surface_term_weak(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, Q1_i, Q2_i, Q3_i, Q4_i, Q5_i, i, j, k, w, dz);
                             }
                             break;
+                    }
+                }
+            }
+        });
+    }
+
+    public static void Time_evolution(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
+                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
+                        int Nx, int Ny, int Nz, double t, double AA, double dt, double gamma)
+    {
+        Parallel.For(0, Nx, i => 
+        {
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                    {
+                        Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, AA, dt, gamma);
+                        Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, AA, dt, gamma);
+                        Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, AA, dt, gamma);
+                        Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, AA, dt, gamma);
+                        Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, AA, dt, gamma);
+
+                        continue;
+                    }
+                    if ((Q_type[i, j, k] & (Q_tensor.B_FREE)) != 0)
+                    {
+                        Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, i, j, k, Nx, Ny, Nz);
                     }
                 }
             }
@@ -196,8 +254,9 @@ public static class Free_energy
     #endregion
 
     #region Time evolution
+
     public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
         double f_c, f_e, EL_en, f_f;
@@ -209,7 +268,7 @@ public static class Free_energy
         return Next_value.Q1(Q1[i, j, k], EL_en, dt, gamma);
     }
     public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
         double f_c, f_e, EL_en, f_f;
@@ -221,7 +280,7 @@ public static class Free_energy
         return Next_value.Q2(Q2[i, j, k], EL_en, dt, gamma);
     }
     public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
         double f_c, f_e, EL_en, f_f;
@@ -233,7 +292,7 @@ public static class Free_energy
         return Next_value.Q3(Q3[i, j, k], EL_en, dt, gamma);
     }
     public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
         double f_c, f_e, EL_en, f_f;
@@ -245,7 +304,7 @@ public static class Free_energy
         return Next_value.Q4(Q4[i, j, k], EL_en, dt, gamma);
     }
     public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
-                        int i, int j , int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
+                        int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
                         double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
         double f_c, f_e, EL_en, f_f;
@@ -256,6 +315,143 @@ public static class Free_energy
 
         return Next_value.Q5(Q5[i, j, k], EL_en, dt, gamma);
     }
+    
+    #endregion
+
+    #region Minimization lipids
+
+    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double dx, double dy, double dz, double AA, double kor)
+    {
+        double f_c, EL_en;
+        f_c = Condensation_energy.Q1_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        EL_en =  f_c * AA;
+
+        return Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double dx, double dy, double dz, double AA, double kor)
+    {
+        double f_c, EL_en;
+        f_c = Condensation_energy.Q2_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        EL_en = f_c * AA;
+
+        return Next_value.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double dx, double dy, double dz, double AA, double kor)
+    {
+        double f_c, EL_en;
+        f_c = Condensation_energy.Q3_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        EL_en = f_c * AA;
+
+        return Next_value.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double dx, double dy, double dz, double AA, double kor)
+    {
+        double f_c, EL_en;
+        f_c = Condensation_energy.Q4_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        EL_en =  f_c * AA;
+
+        return Next_value.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+    public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double dx, double dy, double dz, double AA, double kor)
+    {
+        double f_c, EL_en;
+        f_c = Condensation_energy.Q5_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        EL_en = f_c * AA;
+
+        return Next_value.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, dz, AA, kor);
+    }
+
+    public static double L1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, 
+                        int i, int j, int k, double t, int Nx, int Ny, double dx, double dy, double AA, double kor)
+    {
+        double f_c, f_e, f_h, EL_en;
+        f_c = Condensation_energy.Q1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(L1, i, j, k, Nx, Ny, dx, dy);
+        EL_en =  f_c * AA + f_e;
+
+        return Next_value.L1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
+    }
+    public static double L2(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, 
+                        int i, int j, int k, double t, int Nx, int Ny, double dx, double dy, double AA, double kor)
+    {
+        double f_c, f_e, f_h, EL_en;
+        f_c = Condensation_energy.Q2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(L2, i, j, k, Nx, Ny, dx, dy);
+        EL_en = f_c * AA + f_e;
+
+        return Next_value.L2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
+    }
+    public static double L3(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, 
+                        int i, int j, int k, double t, int Nx, int Ny, double dx, double dy, double AA, double kor)
+    {
+        double f_c, f_e, f_h, EL_en;
+        f_c = Condensation_energy.Q3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(L3, i, j, k, Nx, Ny, dx, dy);
+        EL_en = f_c * AA + f_e;
+
+        return Next_value.L3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
+    }
+    public static double L4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, 
+                        int i, int j, int k, double t, int Nx, int Ny, double dx, double dy, double AA, double kor)
+    {
+        double f_c, f_e, f_h, EL_en;
+        f_c = Condensation_energy.Q4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(L4, i, j, k, Nx, Ny, dx, dy);
+        EL_en =  f_c * AA + f_e;
+
+        return Next_value.L4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
+    }
+    public static double L5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, 
+                        int i, int j, int k, double t, int Nx, int Ny, double dx, double dy, double AA, double kor)
+    {
+        double f_c, f_e, f_h, EL_en;
+        f_c = Condensation_energy.Q5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(L5, i, j, k, Nx, Ny, dx, dy);
+        EL_en = f_c * AA + f_e;
+
+        return Next_value.L5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
+    }
+
+    #endregion
+
+    #region Time evolution lipids
+
+    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double AA, double dt, double gamma)
+    {
+        double f_c = Condensation_energy.Q1_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        return Next_value.Q1(Q1[i, j, k], f_c * AA, dt, gamma);
+    }
+    public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double AA, double dt, double gamma)
+    {
+        double f_c = Condensation_energy.Q2_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        return Next_value.Q2(Q2[i, j, k], f_c * AA, dt, gamma);
+    }
+    public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double AA, double dt, double gamma)
+    {
+        double f_c = Condensation_energy.Q3_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        return Next_value.Q3(Q3[i, j, k], f_c * AA, dt, gamma);
+    }
+    public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double AA, double dt, double gamma)
+    {
+        double f_c = Condensation_energy.Q4_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        return Next_value.Q4(Q4[i, j, k], f_c * AA, dt, gamma);
+    }
+    public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
+                        int i, int j, int k, double t, double AA, double dt, double gamma)
+    {
+        double f_c = Condensation_energy.Q5_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        return Next_value.Q5(Q5[i, j, k], f_c * AA, dt, gamma);
+    }
+    
     #endregion
 }
 
@@ -340,15 +536,15 @@ public static class Elastic_energy
         return d_x + d_y + d_z;
     }
 
-    public static double Equal_constants(double[,] Q, int i, int j, int Nx, int Ny, double dx, double dy)
+    public static double Equal_constants(double[,,] Q, int i, int j, int k, int Nx, int Ny, double dx, double dy)
     {
         double d_x, d_y;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
 
-        d_x = Calculus.D2(Q[im, j], Q[i, j], Q[ip, j], dx);
-        d_y = Calculus.D2(Q[i, jm], Q[i, j], Q[i, jp], dy);
+        d_x = Calculus.D2(Q[im, j, k], Q[i, j, k], Q[ip, j, k], dx);
+        d_y = Calculus.D2(Q[i, jm, k], Q[i, j, k], Q[i, jp, k], dy);
 
         return d_x + d_y;
     }
@@ -749,7 +945,7 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
 
-    public static double Q1_Helfrich(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double C1, double C2, 
+    public static double L1_Helfrich(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double C1, double C2, 
                                     int i, int j, int k, double dx, double dy, double dz)
     {
         return 0.0;
@@ -931,10 +1127,8 @@ public static class Next_value
     public static double Q1(double q1, double q2, double q3, double q4, double q5, double EL_en, 
                             double t, double dx, double dy, double dz, double AA, double kor)
     {
-        double dEL_en;
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        dEL_en = -t / 6.0 - 2.0 * q1 - (tr_Q2 + 6.0 * q1 * q1) / 2.0;
+        double dEL_en = -t / 6.0 - 2.0 * q1 - (tr_Q2 + 6.0 * q1 * q1) / 2.0;
         dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) - 2.0 / (dz * dz) + dEL_en * AA;
 
         return q1 - kor * EL_en / dEL_en;
@@ -942,10 +1136,8 @@ public static class Next_value
     public static double Q2(double q1, double q2, double q3, double q4, double q5, double EL_en, 
                             double t, double dx, double dy, double dz, double AA, double kor)
     {
-        double dEL_en;
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        dEL_en = -t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q2 * q2) / 2.0;
+        double dEL_en = -t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q2 * q2) / 2.0;
         dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) - 2.0 / (dz * dz) + dEL_en * AA;
 
         return q2 - kor * EL_en / dEL_en;
@@ -953,10 +1145,8 @@ public static class Next_value
     public static double Q3(double q1, double q2, double q3, double q4, double q5, double EL_en, 
                             double t, double dx, double dy, double dz, double AA, double kor)
     {
-        double dEL_en;
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        dEL_en = -t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q3 * q3) / 2.0;
+        double dEL_en = -t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q3 * q3) / 2.0;
         dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) - 2.0 / (dz * dz) + dEL_en * AA;
 
         return q3 - kor * EL_en / dEL_en;
@@ -964,10 +1154,8 @@ public static class Next_value
     public static double Q4(double q1, double q2, double q3, double q4, double q5, double EL_en, 
                             double t, double dx, double dy, double dz, double AA, double kor)
     {
-        double dEL_en;
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        dEL_en = -t / 6.0 - q1 + q2 - (tr_Q2 + 2.0 * q4 * q4) / 2.0;
+        double dEL_en = -t / 6.0 - q1 + q2 - (tr_Q2 + 2.0 * q4 * q4) / 2.0;
         dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) - 2.0 / (dz * dz) + dEL_en * AA;
 
         return q4 - kor * EL_en / dEL_en;
@@ -975,10 +1163,8 @@ public static class Next_value
     public static double Q5(double q1, double q2, double q3, double q4, double q5, double EL_en, 
                             double t, double dx, double dy, double dz, double AA, double kor)
     {
-        double dEL_en;
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        dEL_en = -t / 6.0 - q1 - q2 - (tr_Q2 + 2.0 * q5 * q5) / 2.0;
+        double dEL_en = -t / 6.0 - q1 - q2 - (tr_Q2 + 2.0 * q5 * q5) / 2.0;
         dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) - 2.0 / (dz * dz) + dEL_en * AA;
 
         return q5 - kor * EL_en / dEL_en;
@@ -1007,5 +1193,49 @@ public static class Next_value
         return q5 + dt * 2.0 * EL_en / gamma;
     }
     #endregion
+
+    #region Minimization lipids
+    public static double L1(double q1, double q2, double q3, double q4, double q5, double EL_en, double t, double dx, double dy, double AA, double kor)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        double dEL_en = -t / 6.0 - 2.0 * q1 - (tr_Q2 + 6.0 * q1 * q1) / 2.0;
+        dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) + dEL_en * AA;
+
+        return q1 - kor * EL_en / dEL_en;
+    }
+    public static double L2(double q1, double q2, double q3, double q4, double q5, double EL_en, double t, double dx, double dy, double AA, double kor)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        double dEL_en = -t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q2 * q2) / 2.0;
+        dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) + dEL_en * AA;
+
+        return q2 - kor * EL_en / dEL_en;
+    }
+    public static double L3(double q1, double q2, double q3, double q4, double q5, double EL_en, double t, double dx, double dy, double AA, double kor)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        double dEL_en = -t / 6.0 + 2.0 * q1 - (tr_Q2 + 2.0 * q3 * q3) / 2.0;
+        dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) + dEL_en * AA;
+
+        return q3 - kor * EL_en / dEL_en;
+    }
+    public static double L4(double q1, double q2, double q3, double q4, double q5, double EL_en, double t, double dx, double dy, double AA, double kor)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        double dEL_en = -t / 6.0 - q1 + q2 - (tr_Q2 + 2.0 * q4 * q4) / 2.0;
+        dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) + dEL_en * AA;
+
+        return q4 - kor * EL_en / dEL_en;
+    }
+    public static double L5(double q1, double q2, double q3, double q4, double q5, double EL_en, double t, double dx, double dy, double AA, double kor)
+    {
+        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        double dEL_en = -t / 6.0 - q1 - q2 - (tr_Q2 + 2.0 * q5 * q5) / 2.0;
+        dEL_en = -2.0 / (dx * dx) - 2.0 / (dy * dy) + dEL_en * AA;
+
+        return q5 - kor * EL_en / dEL_en;
+    }
+    #endregion
+
 }
 
