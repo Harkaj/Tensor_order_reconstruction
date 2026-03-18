@@ -1233,7 +1233,7 @@ public static class IO_functions
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2 with points", Nx, Ny);
+            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2 with points pt 5", Nx, Ny);
             writer.WriteLine("}");
         }
     }

@@ -265,7 +265,7 @@ public static class Free_energy
         f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
         EL_en =  f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Q1(Q1[i, j, k], EL_en, dt, gamma);
+        return Next_value.Time_evolution(Q1[i, j, k], EL_en, dt, gamma);
     }
     public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
@@ -277,7 +277,7 @@ public static class Free_energy
         f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
         EL_en = f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Q2(Q2[i, j, k], EL_en, dt, gamma);
+        return Next_value.Time_evolution(Q2[i, j, k], EL_en, dt, gamma);
     }
     public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
@@ -289,7 +289,7 @@ public static class Free_energy
         f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
         EL_en = f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Q3(Q3[i, j, k], EL_en, dt, gamma);
+        return Next_value.Time_evolution(Q3[i, j, k], EL_en, dt, gamma);
     }
     public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
@@ -301,7 +301,7 @@ public static class Free_energy
         f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
         EL_en =  f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Q4(Q4[i, j, k], EL_en, dt, gamma);
+        return Next_value.Time_evolution(Q4[i, j, k], EL_en, dt, gamma);
     }
     public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, int Nx, int Ny, int Nz, double dx, double dy, double dz,
@@ -313,7 +313,7 @@ public static class Free_energy
         f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
         EL_en = f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Q5(Q5[i, j, k], EL_en, dt, gamma);
+        return Next_value.Time_evolution(Q5[i, j, k], EL_en, dt, gamma);
     }
     
     #endregion
@@ -425,31 +425,31 @@ public static class Free_energy
                         int i, int j, int k, double t, double AA, double dt, double gamma)
     {
         double f_c = Condensation_energy.Q1_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        return Next_value.Q1(Q1[i, j, k], f_c * AA, dt, gamma);
+        return Next_value.Time_evolution(Q1[i, j, k], f_c * AA, dt, gamma);
     }
     public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, double AA, double dt, double gamma)
     {
         double f_c = Condensation_energy.Q2_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        return Next_value.Q2(Q2[i, j, k], f_c * AA, dt, gamma);
+        return Next_value.Time_evolution(Q2[i, j, k], f_c * AA, dt, gamma);
     }
     public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, double AA, double dt, double gamma)
     {
         double f_c = Condensation_energy.Q3_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        return Next_value.Q3(Q3[i, j, k], f_c * AA, dt, gamma);
+        return Next_value.Time_evolution(Q3[i, j, k], f_c * AA, dt, gamma);
     }
     public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, double AA, double dt, double gamma)
     {
         double f_c = Condensation_energy.Q4_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        return Next_value.Q4(Q4[i, j, k], f_c * AA, dt, gamma);
+        return Next_value.Time_evolution(Q4[i, j, k], f_c * AA, dt, gamma);
     }
     public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, 
                         int i, int j, int k, double t, double AA, double dt, double gamma)
     {
         double f_c = Condensation_energy.Q5_quadratic(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
-        return Next_value.Q5(Q5[i, j, k], f_c * AA, dt, gamma);
+        return Next_value.Time_evolution(Q5[i, j, k], f_c * AA, dt, gamma);
     }
     
     #endregion
@@ -946,7 +946,27 @@ public static class Elastic_energy
     }
 
     public static double L1_Helfrich(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double C1, double C2, 
-                                    int i, int j, int k, double dx, double dy, double dz)
+                                    int i, int j, int k, double dx, double dy, double xsi, double xsi_0)
+    {
+        return 0.0;
+    }
+    public static double L2_Helfrich(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double C1, double C2, 
+                                    int i, int j, int k, double dx, double dy, double xsi, double xsi_0)
+    {
+        return 0.0;
+    }
+    public static double L3_Helfrich(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double C1, double C2, 
+                                    int i, int j, int k, double dx, double dy, double xsi, double xsi_0)
+    {
+        return 0.0;
+    }
+    public static double L4_Helfrich(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double C1, double C2, 
+                                    int i, int j, int k, double dx, double dy, double xsi, double xsi_0)
+    {
+        return 0.0;
+    }
+    public static double L5_Helfrich(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double C1, double C2, 
+                                    int i, int j, int k, double dx, double dy, double xsi, double xsi_0)
     {
         return 0.0;
     }
@@ -1172,25 +1192,9 @@ public static class Next_value
     #endregion
 
     #region Time evolution
-    public static double Q1(double q1, double EL_en, double dt, double gamma)
+    public static double Time_evolution(double q, double EL_en, double dt, double gamma)
     {
-        return q1 + dt * 2.0 * EL_en / gamma;
-    }
-    public static double Q2(double q2, double EL_en, double dt, double gamma)
-    {
-        return q2 + dt * 2.0 * EL_en / gamma;
-    }
-    public static double Q3(double q3, double EL_en, double dt, double gamma)
-    {
-        return q3 + dt * 2.0 * EL_en / gamma;
-    }
-    public static double Q4(double q4, double EL_en, double dt, double gamma)
-    {
-        return q4 + dt * 2.0 * EL_en / gamma;
-    }
-    public static double Q5(double q5, double EL_en, double dt, double gamma)
-    {
-        return q5 + dt * 2.0 * EL_en / gamma;
+        return q + dt * 2.0 * EL_en / gamma;
     }
     #endregion
 
