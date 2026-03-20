@@ -823,9 +823,9 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
-                else if (R_ij <= 60.0) { phi = (R_ij - 50.0) * Math.PI / 20; }
-                else if (R_ij <= 80.0) { phi = -(R_ij - 70.0) * Math.PI / 20; }
+                if (R_ij <= 46.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = (R_ij - 54.0) * Math.PI / 14; }
+                else if (R_ij <= 74.0) { phi = -(R_ij - 68.0) * Math.PI / 14; }
                 else { phi = -Math.PI / 2.0; }
                 break;
             default:
