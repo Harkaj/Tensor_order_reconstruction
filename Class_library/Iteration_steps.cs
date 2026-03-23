@@ -1,6 +1,7 @@
 using System;
 using System.Threading;
 using System.Diagnostics;
+using System.Runtime.InteropServices;
 
 namespace Class_library;
 
@@ -14,9 +15,9 @@ public class Minimization
         this._Q = Q;
     }
 
-    public virtual void Iteration()
+    public virtual void Iteration(string file)
     {
-        Starting_output_setup();
+        Starting_output_setup(file);
         IO_functions.Text_Q_field_with_P("Tensors", "Tensor_field_start", ".txt", _Q);
         Console.WriteLine("Running relaxation minimization method for liquid crystals ({0} steps)", _Q.P.itmax);
         Console.Write("Progress: [                    ]\rProgress: [");
@@ -56,10 +57,10 @@ public class Minimization
         Final_output();
     }
 
-    public virtual void Iteration_lipids()
+    public virtual void Iteration_lipids(string file)
     {
         string dir = "Lipids";
-        Starting_output_setup(dir);
+        Starting_output_setup(file, dir);
         Console.WriteLine("Running relaxation minimization method for lipids ({0} steps)", _Q.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
 
@@ -93,34 +94,29 @@ public class Minimization
 
         #endregion
 
-        #region Final IO
-
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
+        Final_output(dir);
 
-        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final.txt", _Q, Parameters.beta_c);
-        IO_functions.Text_n_field(Path.Combine(dir, "Directors"), "Director_field_final", ".txt", _Q);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_final", ".txt", _Q);
-
-        #endregion
     }
 
-    protected void Starting_output_setup()
+    protected void Starting_output_setup(string file)
     {
         if (!System_functions.Check_file_exists("Beta", "*.gp")) 
         {
             IO_functions.GNUplot_beta_2D("Beta",_Q.Nx, _Q.Ny); 
         }
         if (!System_functions.Check_file_exists("Directors", "*.gp")) 
-        { 
-            IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, 98, 5); 
+        {
+            IO_functions.Parse_output_settings(file, out string plane, out int n_plane, out int skip_points);
+            IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, n_plane, skip_points); 
         }
 
         System_functions.Delete_files("Beta", "*.txt");
         System_functions.Delete_files("Tensors", "*.txt");
         System_functions.Delete_files("Directors", "*.txt");
     }
-    protected void Starting_output_setup(string dir)
+    protected void Starting_output_setup(string file, string dir)
     {
         System_functions.Check_directory_existence(dir);
         System_functions.Check_directory_existence(Path.Combine(dir, "Beta"));
@@ -131,8 +127,9 @@ public class Minimization
             IO_functions.GNUplot_beta_2D(Path.Combine(dir, "Beta"),_Q.Nx, _Q.Ny); 
         }
         if (!System_functions.Check_file_exists(Path.Combine(dir, "Directors"), "*.gp")) 
-        { 
-            IO_functions.GNUplot_director_field(Path.Combine(dir, "Directors"), _Q.Nx, _Q.Ny, 98, 5); 
+        {
+            IO_functions.Parse_output_settings(file, out string plane, out int n_plane, out int skip_points);
+            IO_functions.GNUplot_director_field(Path.Combine(dir, "Directors"), _Q.Nx, _Q.Ny, n_plane, skip_points); 
         }
 
         System_functions.Delete_files(Path.Combine(dir, "Beta"), "*.txt");
@@ -158,10 +155,10 @@ public class Time_evolution : Minimization
 {
     public Time_evolution(Q_tensor Q) : base(Q) { }
     
-    public override void Iteration()
+    public override void Iteration(string file)
     {
         string dir = "Time_evolution";
-        Starting_output_setup(dir);
+        Starting_output_setup(file, dir);
         Console.WriteLine("Running time evolution method ({0} steps)", _Q.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
 
@@ -208,7 +205,7 @@ public class Time_evolution : Minimization
         #endregion
     } 
 
-    public override void Iteration_lipids()
+    public override void Iteration_lipids(string file)
     {
         
     }
