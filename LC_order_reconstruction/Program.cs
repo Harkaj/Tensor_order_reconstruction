@@ -29,13 +29,13 @@ public class Program
         {
             Q_tensor Q = new Q_tensor("Parameters.yml", "Parameters.yml", true);
             Minimization min = new Minimization(Q);
-            min.Iteration();
+            min.Iteration("Parameters.yml");
         }
         if (method == "TIME_EVOLUTION")
         {
             Q_tensor Q = new Q_tensor(Path.Combine("Tensors", "Tensor_field_final.txt"), "Parameters.yml", false);
             Time_evolution t_e = new Time_evolution(Q);
-            t_e.Iteration();            
+            t_e.Iteration("Parameters.yml");            
         }
 
         return 0;

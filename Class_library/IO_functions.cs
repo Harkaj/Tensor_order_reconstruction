@@ -84,6 +84,34 @@ public static class IO_functions
     /// <param name="file">Input file name</param>
     /// <param name="Nx">Size in x</param>
     /// <param name="Ny">Size in y</param>
+    public static void Parse_system_size(string file, out int Nx, out int Ny)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        Nx = 0; Ny = 0; 
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "Nx":
+                    Nx = int.Parse(data[1]);
+                    break;
+                case "Ny":
+                    Ny = int.Parse(data[1]);
+                    break;
+            }
+            if (line == "...") { break; }
+        }  
+    }
+    
+    /// <summary>
+    /// Parse system size from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
     public static void Parse_system_size(string file, out int Nx, out int Ny, out int Nz)
     {
@@ -176,6 +204,31 @@ public static class IO_functions
                     break;
             }
             if (line == "...") { break; }
+        }
+    }
+
+    public static void Parse_output_settings(string file, out string plane, out int n_plane, out int skip_points)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        plane = ""; n_plane = 0; skip_points = 1;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "plane":
+                    plane = data[1];
+                    break;
+                case "n_plane":
+                    n_plane = int.Parse(data[1]);
+                    break;
+                case "skip_points":
+                    skip_points = int.Parse(data[1]);
+                    break;
+            }
         }
     }
 
@@ -325,6 +378,30 @@ public static class IO_functions
                     break;
                 case "B":
                     B_val = double.Parse(data[1]);
+                    break;
+            }
+            if (line == "...") { break; }
+        }
+    }
+
+    public static void Parse_settings(string file, out string sides, out double rho)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        sides = ""; rho = 0.0;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "sides":
+                    sides = data[1];
+                    break;
+                case "rho":
+                    rho = double.Parse(data[1]);
                     break;
             }
             if (line == "...") { break; }
@@ -1184,7 +1261,7 @@ public static class IO_functions
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2 with points", Nx, Ny);
+            writer.WriteLine("    plot [0:{0}] [0:{1}] data using 1:2 with points pt 5", Nx, Ny);
             writer.WriteLine("}");
         }
     }
@@ -1654,9 +1731,8 @@ public static class IO_functions
         }
     }
 
-    public static void Interferometrty_parameters_output(int Nx, int Ny, int Nz, double d, double lambda,
-                                        double n_o, double n_e, double eps, double beta0, double beta1, 
-                                        int I_x, int I_y, int I_z)
+    public static void Interferometrty_parameters_output(int Nx, int Ny, int Nz, double d, double lambda, double n_o, double n_e, double eps, 
+                                                        double beta0, double beta1, int I_x, int I_y, int I_z)
     {
         using (StreamWriter writer = new StreamWriter("POM_parameters.md", false))
         {
