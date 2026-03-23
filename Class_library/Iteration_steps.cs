@@ -120,7 +120,6 @@ public class Minimization
         System_functions.Delete_files("Tensors", "*.txt");
         System_functions.Delete_files("Directors", "*.txt");
     }
-
     protected void Starting_output_setup(string dir)
     {
         System_functions.Check_directory_existence(dir);

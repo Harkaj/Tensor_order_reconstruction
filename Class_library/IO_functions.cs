@@ -207,6 +207,31 @@ public static class IO_functions
         }
     }
 
+    public static void Parse_output_settings(string file, out string plane, out int n_plane, out int skip_points)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        plane = ""; n_plane = 0; skip_points = 1;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "plane":
+                    plane = data[1];
+                    break;
+                case "n_plane":
+                    n_plane = int.Parse(data[1]);
+                    break;
+                case "skip_points":
+                    skip_points = int.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
     /// <summary>
     /// Parse simulation parameters from input file
     /// </summary>
@@ -1703,9 +1728,8 @@ public static class IO_functions
         }
     }
 
-    public static void Interferometrty_parameters_output(int Nx, int Ny, int Nz, double d, double lambda,
-                                        double n_o, double n_e, double eps, double beta0, double beta1, 
-                                        int I_x, int I_y, int I_z)
+    public static void Interferometrty_parameters_output(int Nx, int Ny, int Nz, double d, double lambda, double n_o, double n_e, double eps, 
+                                                        double beta0, double beta1, int I_x, int I_y, int I_z)
     {
         using (StreamWriter writer = new StreamWriter("POM_parameters.md", false))
         {
