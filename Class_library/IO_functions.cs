@@ -384,12 +384,12 @@ public static class IO_functions
         }
     }
 
-    public static void Parse_settings(string file, out string sides)
+    public static void Parse_settings(string file, out string sides, out double rho)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        sides = "";
+        sides = ""; rho = 0.0;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -399,6 +399,9 @@ public static class IO_functions
             {
                 case "sides":
                     sides = data[1];
+                    break;
+                case "rho":
+                    rho = double.Parse(data[1]);
                     break;
             }
             if (line == "...") { break; }

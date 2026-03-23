@@ -4,11 +4,12 @@ namespace Class_library;
 
 public class Lipid_bilayer : Q_tensor
 {
-    private readonly double _rho;
+    private readonly double _rho, _rho_p;
     public double[,,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
-    public double[,,] C1, C2, C1_n, C2_n;
+    public double[,,] C1, C2, C1_n, C2_n, S, S_n;
 
     public double rho { get { return this._rho; } }
+    public double rho_p { get { return this._rho_p; } }
 
     public Lipid_bilayer(int Nx, int Ny, int Nz, Parameters P) : base(Nx, Ny, Nz, P)
     {
@@ -28,6 +29,12 @@ public class Lipid_bilayer : Q_tensor
         C2 = new double[_Nx, _Ny, _Nz];
         C1_n = new double[_Nx, _Ny, _Nz];
         C2_n = new double[_Nx, _Ny, _Nz];
+        
+        S = new double[_Nx, _Ny, _Nz];
+        S_n = new double[_Nx, _Ny, _Nz];
+
+        this._rho = 8.0;
+        this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
     }
 
     public Lipid_bilayer(Lipid_bilayer L) : base(L)
@@ -48,6 +55,12 @@ public class Lipid_bilayer : Q_tensor
         C2 = new double[_Nx, _Ny, _Nz];
         C1_n = new double[_Nx, _Ny, _Nz];
         C2_n = new double[_Nx, _Ny, _Nz];
+
+        S = new double[_Nx, _Ny, _Nz];
+        S_n = new double[_Nx, _Ny, _Nz];
+
+        this._rho = 8.0;
+        this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
     }
 
     public Lipid_bilayer(string file, string file_params, bool new_Q) : base(file, file_params)
@@ -71,13 +84,18 @@ public class Lipid_bilayer : Q_tensor
         C1_n = new double[_Nx, _Ny, _Nz];
         C2_n = new double[_Nx, _Ny, _Nz];
 
+        S = new double[_Nx, _Ny, _Nz];
+        S_n = new double[_Nx, _Ny, _Nz];
+
         #endregion
 
         #region Filling tensor array
         
         if (new_Q)
         {
-            IO_functions.Parse_settings(file_params, out string sides);
+            IO_functions.Parse_settings(file_params, out string sides, out _rho);
+            this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
+            
             Q_type_setup(sides);
             Q_type_cleanup();
             L_values_initialize();
@@ -147,17 +165,17 @@ public class Lipid_bilayer : Q_tensor
                     Q4_n[i, j, k] = Q4[i, j, k];
                     Q5_n[i, j, k] = Q5[i, j, k];
 
-                    L1[i, j, k] = Q1[i, j, k];
-                    L2[i, j, k] = Q2[i, j, k];
-                    L3[i, j, k] = Q3[i, j, k];
-                    L4[i, j, k] = Q4[i, j, k];
-                    L5[i, j, k] = Q5[i, j, k];
+                    L1[i, j, k] = _rho_p * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                    L2[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                    L3[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                    L4[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                    L5[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
-                    L1_n[i, j, k] = Q1[i, j, k];
-                    L2_n[i, j, k] = Q2[i, j, k];
-                    L3_n[i, j, k] = Q3[i, j, k];
-                    L4_n[i, j, k] = Q4[i, j, k];
-                    L5_n[i, j, k] = Q5[i, j, k];
+                    L1_n[i, j, k] = L1[i, j, k];
+                    L2_n[i, j, k] = L2[i, j, k];
+                    L3_n[i, j, k] = L3[i, j, k];
+                    L4_n[i, j, k] = L4[i, j, k];
+                    L5_n[i, j, k] = L5[i, j, k];
                 }
             }
         }
