@@ -51,15 +51,17 @@ public static class Iteration
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
         Final_output(dir, Q);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_final", ".txt", Q);
     }
 
     public static void Lipids(Lipid_bilayer L, string file)
     {
-        string dir = IO_functions.Determine_minimization_method(file);
+        string dir = "LIPIDS";
+        dir = Path.Combine(dir, IO_functions.Determine_minimization_method(file));
         Starting_output_setup(file, dir, L);
 
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_start", ".txt", L);
-        Console.WriteLine("Running relaxation minimization method for lipids ({0} steps)", L.P.itmax);
+        Console.WriteLine("Running {0} method for lipids ({1} steps)", dir.ToLower(), L.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
 
         timer = new Stopwatch();
@@ -88,11 +90,11 @@ public static class Iteration
             if (L.P.it_out > 0 && (i + 1) % L.P.it_out == 0)
             {
                 string filename = "Beta" + (i + 1) + ".txt";
-                IO_functions.Text_critical_beta("Beta", filename, L, Parameters.beta_c);
-                filename = "Director_field" + (i + 1);
-                IO_functions.Text_n_field("Directors", filename, ".txt", L);
+                IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, L, Parameters.beta_c);
                 filename = "Tensor_field" + (i + 1);
-                IO_functions.Text_Q_field_with_P("Tensors", filename, ".txt", L);
+                IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", L);
+                filename = "Director_field" + (i + 1);
+                IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", L);
             }
         }
 
@@ -101,6 +103,7 @@ public static class Iteration
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
         Final_output(dir, L);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_final", ".txt", L);
     }
 
     private static void Starting_output_setup(string file, string dir, Q_tensor Q)
@@ -128,7 +131,6 @@ public static class Iteration
     {
         IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final.txt", Q, Parameters.beta_c);
         IO_functions.Text_n_field(Path.Combine(dir, "Directors"), "Director_field_final", ".txt", Q);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_final", ".txt", Q);
     }
 
 }

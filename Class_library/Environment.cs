@@ -276,7 +276,7 @@ public class Q_tensor
         #endregion
     }
 
-    public Q_tensor(string file, string file_params)
+    public Q_tensor( string file_params, string file)
     {
         IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
         this._P = new Parameters(file_params, _Nx, _Ny, _Nz);

@@ -63,7 +63,7 @@ public class Lipid_bilayer : Q_tensor
         this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
     }
 
-    public Lipid_bilayer(string file, string file_params, bool new_Q) : base(file, file_params)
+    public Lipid_bilayer(string file_params, string file, bool new_Q) : base(file_params, file)
     {
         #region Tensor field arrays
 
