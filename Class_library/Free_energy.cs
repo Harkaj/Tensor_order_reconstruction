@@ -171,6 +171,39 @@ public static class Q_iteration
         });
     }
 
+    public static void Minimization(Lipid_bilayer L, double C)
+    {
+        Parallel.For(0, L.Nx, i => 
+        {
+            for (int j = 0; j < L.Ny; j++)
+            {
+                for (int k = 0; k < L.Nz; k++)
+                {
+                    if ((L.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                    {
+                        L.Q1_n[i, j, k] = Free_energy.Q1(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.P.t, L.P.dx, L.P.dy, L.P.AA, L.P.kor);
+                        L.Q2_n[i, j, k] = Free_energy.Q2(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.P.t, L.P.dx, L.P.dy, L.P.AA, L.P.kor);
+                        L.Q3_n[i, j, k] = Free_energy.Q3(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.P.t, L.P.dx, L.P.dy, L.P.AA, L.P.kor);
+                        L.Q4_n[i, j, k] = Free_energy.Q4(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.P.t, L.P.dx, L.P.dy, L.P.AA, L.P.kor);
+                        L.Q5_n[i, j, k] = Free_energy.Q5(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.P.t, L.P.dx, L.P.dy, L.P.AA, L.P.kor);
+
+                        L.L1_n[i, j, k] = Free_energy.L1(L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.P.t, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.kor, C);
+                        L.L2_n[i, j, k] = Free_energy.L2(L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.P.t, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.kor, C);
+                        L.L3_n[i, j, k] = Free_energy.L3(L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.P.t, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.kor, C);
+                        L.L4_n[i, j, k] = Free_energy.L4(L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.P.t, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.kor, C);
+                        L.L5_n[i, j, k] = Free_energy.L5(L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.P.t, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.kor, C);
+
+                        continue;
+                    }
+                    if ((L.Q_type[i, j, k] & (Q_tensor.B_FREE)) != 0)
+                    {
+                        Interface_interactions.Boundary_term_free(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, L.Q1_n, L.Q2_n, L.Q3_n, L.Q4_n, L.Q5_n, i, j, k, L.Nx, L.Ny, L.Nz);
+                    }
+                }
+            }
+        });
+    }
+
     public static void Time_evolution(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
                         double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n,
                         double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i,

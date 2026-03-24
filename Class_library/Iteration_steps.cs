@@ -29,9 +29,11 @@ public class Minimization
 
         for (int i = 0; i <= _Q.P.itmax; i++)
         {
-            Q_iteration.Minimization(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, _Q.Q_type, _Q.Q1_n, _Q.Q2_n, _Q.Q3_n, _Q.Q4_n, _Q.Q5_n, _Q.Q1_i, _Q.Q2_i, _Q.Q3_i, _Q.Q4_i, _Q.Q5_i, 
-                                _Q.Nx, _Q.Ny, _Q.Nz, _Q.P.t, _Q.P.dx, _Q.P.dy, _Q.P.dz, _Q.P.w, _Q.E, _Q.P.delta_eps, _Q.P.AA, _Q.P.kor);
+            //Q_iteration.Minimization(_Q.Q1, _Q.Q2, _Q.Q3, _Q.Q4, _Q.Q5, _Q.Q_type, _Q.Q1_n, _Q.Q2_n, _Q.Q3_n, _Q.Q4_n, _Q.Q5_n, _Q.Q1_i, _Q.Q2_i, _Q.Q3_i, _Q.Q4_i, _Q.Q5_i, 
+            //                    _Q.Nx, _Q.Ny, _Q.Nz, _Q.P.t, _Q.P.dx, _Q.P.dy, _Q.P.dz, _Q.P.w, _Q.E, _Q.P.delta_eps, _Q.P.AA, _Q.P.kor);
             
+            Q_iteration.Minimization(_Q);
+
             _Q.Q1 = (double[,,])_Q.Q1_n.Clone();
             _Q.Q2 = (double[,,])_Q.Q2_n.Clone();
             _Q.Q3 = (double[,,])_Q.Q3_n.Clone();
@@ -102,14 +104,14 @@ public class Minimization
 
     protected void Starting_output_setup(string file)
     {
-        if (!System_functions.Check_file_exists("Beta", "*.gp")) 
+        IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
+        if (!System_functions.Check_file_exists("Beta", "*.gp") || overwrite)
         {
             IO_functions.GNUplot_beta_2D("Beta",_Q.Nx, _Q.Ny); 
         }
-        if (!System_functions.Check_file_exists("Directors", "*.gp")) 
+        if (!System_functions.Check_file_exists("Directors", "*.gp") || overwrite)
         {
-            IO_functions.Parse_output_settings(file, out string plane, out int n_plane, out int skip_points);
-            IO_functions.GNUplot_director_field("Directors", _Q.Nx, _Q.Ny, n_plane, skip_points); 
+            IO_functions.GNUplot_director_field("Directors", plane, _Q.Nx, _Q.Ny, _Q.Nz, n_plane, skip_points); 
         }
 
         System_functions.Delete_files("Beta", "*.txt");
@@ -122,14 +124,15 @@ public class Minimization
         System_functions.Check_directory_existence(Path.Combine(dir, "Beta"));
         System_functions.Check_directory_existence(Path.Combine(dir, "Directors"));
         System_functions.Check_directory_existence(Path.Combine(dir, "Tensors"));
-        if (!System_functions.Check_file_exists(Path.Combine(dir, "Beta"), "*.gp")) 
+
+        IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
+        if (!System_functions.Check_file_exists(Path.Combine(dir, "Beta"), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_beta_2D(Path.Combine(dir, "Beta"),_Q.Nx, _Q.Ny); 
         }
-        if (!System_functions.Check_file_exists(Path.Combine(dir, "Directors"), "*.gp")) 
+        if (!System_functions.Check_file_exists(Path.Combine(dir, "Directors"), "*.gp") || overwrite) 
         {
-            IO_functions.Parse_output_settings(file, out string plane, out int n_plane, out int skip_points);
-            IO_functions.GNUplot_director_field(Path.Combine(dir, "Directors"), _Q.Nx, _Q.Ny, n_plane, skip_points); 
+            IO_functions.GNUplot_director_field(Path.Combine(dir, "Directors"), plane, _Q.Nx, _Q.Ny, _Q.Nz, n_plane, skip_points); 
         }
 
         System_functions.Delete_files(Path.Combine(dir, "Beta"), "*.txt");

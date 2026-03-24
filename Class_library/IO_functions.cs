@@ -207,12 +207,13 @@ public static class IO_functions
         }
     }
 
-    public static void Parse_output_settings(string file, out string plane, out int n_plane, out int skip_points)
+    public static void Parse_output_settings(string file, out bool overwrite, out string plane, out int n_plane, out int skip_points)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        plane = ""; n_plane = 0; skip_points = 1;
+        plane = ""; overwrite = false;
+        n_plane = 0; skip_points = 1;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -221,6 +222,9 @@ public static class IO_functions
             {
                 case "plane":
                     plane = data[1];
+                    break;
+                case "overwrite":
+                    overwrite = bool.Parse(data[1]);
                     break;
                 case "n_plane":
                     n_plane = int.Parse(data[1]);
@@ -1308,10 +1312,39 @@ public static class IO_functions
         }
     }
 
-    public static void GNUplot_director_field(string dir, int Nx, int Ny, int plane, int skip_points)
+    public static void GNUplot_director_field(string dir, string plane, int Nx, int Ny, int Nz, int n_plane, int skip_points)
     {
         System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
+
+        #region Output plane parameters setup
+
+        int axis_1, axis_2, axis_3, n_proj_1, n_proj_2, N_1, N_2;
+        switch (plane)
+        {
+            case "xy":
+                axis_1 = 1; axis_2 = 2; axis_3 = 3;
+                n_proj_1 = 4; n_proj_2 = 5;
+                N_1 = Nx; N_2 = Ny;
+                break;
+            case "xz":
+                axis_1 = 1; axis_2 = 3; axis_3 = 2;
+                n_proj_1 = 4; n_proj_2 = 6;
+                N_1 = Nx; N_2 = Nz;
+                break;
+            case "yz":
+                axis_1 = 2; axis_2 = 3; axis_3 = 1;
+                n_proj_1 = 5; n_proj_2 = 6;
+                N_1 = Ny; N_2 = Nz;
+                break;
+            default:
+                axis_1 = 1; axis_2 = 2; axis_3 = 3;
+                n_proj_1 = 4; n_proj_2 = 5;
+                N_1 = Nx; N_2 = Ny;
+                break;
+        }
+
+        #endregion
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Director_field_2D.gp"), false))
         {
@@ -1337,9 +1370,10 @@ public static class IO_functions
             writer.WriteLine("do for [data in FILES]{");
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
-            writer.Write("    plot [0:{0}] [0:{1}] data using", Nx, Ny);
-            writer.Write(" (int($3)=={0}?(int($1)%{1}=={2}?($1-2*$4):1/0):1/0):(int($2)%{1}=={2}?($2-2*$5):1/0):(4*$4):(4*$5)", plane, skip_points, (int)(skip_points / 2));
-            writer.WriteLine(" with vectors nohead");
+            writer.Write("    plot [0:{0}] [0:{1}] data using", N_1, N_2);
+            writer.Write(" (int(${0})=={3}?(int(${1})%{4}=={5}?(${1}-2*${2}):1/0):1/0):", axis_3, axis_1, n_proj_1, n_plane, skip_points, (int)(skip_points / 2));
+            writer.Write("(int(${0})%{2}=={3}?(${0}-2*${1}):1/0):", axis_2, n_proj_2, skip_points, (int)(skip_points / 2));
+            writer.WriteLine("(4*$4):(4*$5) with vectors nohead", n_proj_1, n_proj_2);
             writer.WriteLine("}");
         }
     }
