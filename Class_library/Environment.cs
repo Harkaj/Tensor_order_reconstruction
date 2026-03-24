@@ -162,7 +162,7 @@ public class Q_tensor
         #endregion
     }
     
-    public Q_tensor(string file, string file_params, bool new_Q)
+    public Q_tensor(string file_params, string file, bool new_Q)
     {
         IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
         this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
@@ -211,8 +211,8 @@ public class Q_tensor
             E_B_values_setup("MAGNETIC", is_homogeneous, B_val, B_theta, B_phi);
         }
 
-        Surface_defect[] top = IO_functions.Parse_defect_settings(file, "N_defects_top");
-        Surface_defect[] bottom = IO_functions.Parse_defect_settings(file, "N_defects_bottom");
+        Surface_defect[] top = IO_functions.Parse_defect_settings(file_params, "N_defects_top");
+        Surface_defect[] bottom = IO_functions.Parse_defect_settings(file_params, "N_defects_bottom");
 
         #endregion
 

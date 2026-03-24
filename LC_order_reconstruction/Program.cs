@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 5, PATCH = 5;
+    const int MAJOR = 0, MINOR = 6, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,21 +23,9 @@ public class Program
             //return 1;
         }
         
+        Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"), true);
+        Iteration.Liquid_crystal(Q, "Parameters.yml");
         
-        string method = IO_functions.Determine_minimization_method("Parameters.yml");
-        if (method == "MINIMIZATION")
-        {
-            Q_tensor Q = new Q_tensor("Parameters.yml", "Parameters.yml", true);
-            Minimization min = new Minimization(Q);
-            min.Iteration("Parameters.yml");
-        }
-        if (method == "TIME_EVOLUTION")
-        {
-            Q_tensor Q = new Q_tensor(Path.Combine("Tensors", "Tensor_field_final.txt"), "Parameters.yml", false);
-            Time_evolution t_e = new Time_evolution(Q);
-            t_e.Iteration("Parameters.yml");            
-        }
-
         return 0;
     }
 }

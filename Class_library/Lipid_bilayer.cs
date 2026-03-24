@@ -102,7 +102,17 @@ public class Lipid_bilayer : Q_tensor
         }
         else
         {
-            IO_functions.Fill_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5);
+            IO_functions.Fill_3D_Q_tensor(file, _Nx, _Ny, _Nz, Q_type, Q1, Q2, Q3, Q4, Q5, L1, L2, L3, L4, L5);
+            this.Q1_n = (double[,,])Q1.Clone();
+            this.Q2_n = (double[,,])Q2.Clone();
+            this.Q3_n = (double[,,])Q3.Clone();
+            this.Q4_n = (double[,,])Q4.Clone();
+            this.Q5_n = (double[,,])Q5.Clone();
+            this.L1_n = (double[,,])L1.Clone();
+            this.L2_n = (double[,,])L2.Clone();
+            this.L3_n = (double[,,])L3.Clone();
+            this.L4_n = (double[,,])L4.Clone();
+            this.L5_n = (double[,,])L5.Clone();
         }
 
         #endregion
