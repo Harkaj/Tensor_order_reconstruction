@@ -63,7 +63,7 @@ public static class System_functions
     /// <returns></returns>
     public static bool Check_file_exists(string dir, string pattern)
     {
-        Check_directory_existence("Beta");
+        Check_directory_existence(dir);
         string[] files = Directory.GetFiles(dir, pattern);
         if (files.Length == 0) { return false; }
         return true;
@@ -76,7 +76,7 @@ public static class System_functions
     /// <param name="pattern">Pattern (e.g. "*.txt" for all .txt files)</param>
     public static void Delete_files(string dir, string pattern)
     {
-        Check_directory_existence("Beta");
+        Check_directory_existence(dir);
         string[] files = Directory.GetFiles(dir, pattern);
         foreach (string file in files) { File.Delete(file); }
     }
