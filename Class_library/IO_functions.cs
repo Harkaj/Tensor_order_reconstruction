@@ -614,19 +614,34 @@ public static class IO_functions
     {
         string[] data;
         string[] separators = { "\t", " " };
-        int ii, jj, kk;
+        int ii, jj, kk, Nx_test, Ny_test, Nz_test;
         bool parameters = true;
 
         ii = 0; jj = 0; kk = 0;
         foreach (string line in File.ReadLines(file))
         {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
             if (parameters) 
-            { 
+            {
+                switch (line)
+                {
+                    case "Nx":
+                        Nx_test = int.Parse(data[1]);
+                        if (Nx != Nx_test) { throw new Exception("Sizes in x do not match!"); }
+                        break;
+                    case "Ny":
+                        Ny_test = int.Parse(data[1]);
+                        if (Ny != Ny_test) { throw new Exception("Sizes in y do not match!"); }
+                        break;
+                    case "Nz":
+                        Nz_test = int.Parse(data[1]);
+                        if (Nz != Nz_test) { throw new Exception("Sizes in z do not match!"); }
+                        break;
+                }
                 if (line == "...") { parameters = false; }
                 continue; 
             }
             if (line == null || line.Length == 0) { continue; }
-            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
             Q1[ii, jj, kk] = double.Parse(data[0]);
             Q2[ii, jj, kk] = double.Parse(data[1]);
