@@ -614,19 +614,34 @@ public static class IO_functions
     {
         string[] data;
         string[] separators = { "\t", " " };
-        int ii, jj, kk;
+        int ii, jj, kk, Nx_test, Ny_test, Nz_test;
         bool parameters = true;
 
         ii = 0; jj = 0; kk = 0;
         foreach (string line in File.ReadLines(file))
         {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
             if (parameters) 
-            { 
+            {
+                switch (line)
+                {
+                    case "Nx":
+                        Nx_test = int.Parse(data[1]);
+                        if (Nx != Nx_test) { throw new Exception("Sizes in x do not match!"); }
+                        break;
+                    case "Ny":
+                        Ny_test = int.Parse(data[1]);
+                        if (Ny != Ny_test) { throw new Exception("Sizes in y do not match!"); }
+                        break;
+                    case "Nz":
+                        Nz_test = int.Parse(data[1]);
+                        if (Nz != Nz_test) { throw new Exception("Sizes in z do not match!"); }
+                        break;
+                }
                 if (line == "...") { parameters = false; }
                 continue; 
             }
             if (line == null || line.Length == 0) { continue; }
-            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
             Q1[ii, jj, kk] = double.Parse(data[0]);
             Q2[ii, jj, kk] = double.Parse(data[1]);
@@ -635,6 +650,80 @@ public static class IO_functions
             Q5[ii, jj, kk] = double.Parse(data[4]);
 
             Q_type[ii, jj, kk] = int.Parse(data[5]);
+
+            kk++;
+            if (kk == Nz) { jj++; kk = 0; }
+            if (jj == Ny) { ii++; jj = 0; }
+            if (ii == Nx) { ii = 0; }          
+        }
+    }
+
+    /// <summary>
+    /// Fills the 3D tensor field with data provided from input file
+    /// </summary>
+    /// <param name="file">Input file name</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="Q_type">State of point</param>
+    /// <param name="Q1">Q tensor 1</param>
+    /// <param name="Q2">Q tensor 2</param>
+    /// <param name="Q3">Q tensor 3</param>
+    /// <param name="Q4">Q tensor 4</param>
+    /// <param name="Q5">Q tensor 5</param>
+    /// <param name="L1">L tensor 1</param>
+    /// <param name="L2">L tensor 2</param>
+    /// <param name="L3">L tensor 3</param>
+    /// <param name="L4">L tensor 4</param>
+    /// <param name="L5">L tensor 5</param>
+    /// <exception cref="Exception"></exception>
+    public static void Fill_3D_Q_tensor(string file, int Nx, int Ny, int Nz, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
+                                        double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+        int ii, jj, kk, Nx_test, Ny_test, Nz_test;
+        bool parameters = true;
+
+        ii = 0; jj = 0; kk = 0;
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (parameters) 
+            {
+                switch (line)
+                {
+                    case "Nx":
+                        Nx_test = int.Parse(data[1]);
+                        if (Nx != Nx_test) { throw new Exception("Sizes in x do not match!"); }
+                        break;
+                    case "Ny":
+                        Ny_test = int.Parse(data[1]);
+                        if (Ny != Ny_test) { throw new Exception("Sizes in y do not match!"); }
+                        break;
+                    case "Nz":
+                        Nz_test = int.Parse(data[1]);
+                        if (Nz != Nz_test) { throw new Exception("Sizes in z do not match!"); }
+                        break;
+                }
+                if (line == "...") { parameters = false; }
+                continue; 
+            }
+            if (line == null || line.Length == 0) { continue; }
+
+            Q1[ii, jj, kk] = double.Parse(data[0]);
+            Q2[ii, jj, kk] = double.Parse(data[1]);
+            Q3[ii, jj, kk] = double.Parse(data[2]);
+            Q4[ii, jj, kk] = double.Parse(data[3]);
+            Q5[ii, jj, kk] = double.Parse(data[4]);
+
+            L1[ii, jj, kk] = double.Parse(data[5]);
+            L2[ii, jj, kk] = double.Parse(data[6]);
+            L3[ii, jj, kk] = double.Parse(data[7]);
+            L4[ii, jj, kk] = double.Parse(data[8]);
+            L5[ii, jj, kk] = double.Parse(data[9]);
+
+            Q_type[ii, jj, kk] = int.Parse(data[10]);
 
             kk++;
             if (kk == Nz) { jj++; kk = 0; }
@@ -1585,7 +1674,6 @@ public static class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
-    /// <param name="P">Input parameters</param>
     public static void Text_Q_field_with_P(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
@@ -1609,13 +1697,42 @@ public static class IO_functions
     }
 
     /// <summary>
+    /// Writes the entire tensor field into a simple text file, with paramaters at the start
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
+    /// <param name="L">Input tensor field</param>
+    public static void Text_Q_field_with_P(string dir, string filename, string extension, Lipid_bilayer L)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+        Text_parameters_output(dir, name, L);
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), true))
+        {
+            for (int i = 0; i < L.Nx; i++)
+            {
+                for (int j = 0; j < L.Ny; j++)
+                {
+                    for (int k = 0; k < L.Nz; k++)
+                    {
+                        writer.Write("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  ", L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
+                        writer.WriteLine("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  {5,4}", L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k], L.Q_type[i, j, k]);
+                    }
+                    writer.WriteLine();
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Writes the director field into a file
     /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="filename">Output file name</param>
     /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input Q tensor</param>
-    /// <param name="P">Input parameters</param>
     public static void Text_n_field(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
@@ -1694,7 +1811,6 @@ public static class IO_functions
     /// Creates an .md file containing the simulation parameters
     /// </summary>
     /// <param name="Q">Input tensor field</param>
-    /// <param name="P">Input parameter set</param>
     public static void Text_parameters_output(Q_tensor Q)
     {
         using (StreamWriter writer = new StreamWriter("Parameters.md", false))
