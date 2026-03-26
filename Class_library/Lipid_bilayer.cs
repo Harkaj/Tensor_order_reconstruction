@@ -4,12 +4,15 @@ namespace Class_library;
 
 public class Lipid_bilayer : Q_tensor
 {
-    private readonly double _rho, _rho_p;
+    private readonly double _rho, _rho_p, _xi, _xi_0, _k_c;
     public double[,,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
     public double[,,] C1, C2, C1_n, C2_n, S, S_n;
 
     public double rho { get { return this._rho; } }
     public double rho_p { get { return this._rho_p; } }
+    public double xi { get { return this._xi; } }
+    public double xi_0 { get { return this._xi_0; } }
+    public double k_c { get { return this._k_c; } }
 
     public Lipid_bilayer(int Nx, int Ny, int Nz, Parameters P) : base(Nx, Ny, Nz, P)
     {
@@ -35,6 +38,9 @@ public class Lipid_bilayer : Q_tensor
 
         this._rho = 8.0;
         this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
+        this._xi = 1.0;
+        this._xi_0 = 1.0;
+        this._k_c = 1.0;
     }
 
     public Lipid_bilayer(Lipid_bilayer L) : base(L)
@@ -61,6 +67,9 @@ public class Lipid_bilayer : Q_tensor
 
         this._rho = 8.0;
         this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
+        this._xi = 1.0;
+        this._xi_0 = 1.0;
+        this._k_c = 1.0;
     }
 
     public Lipid_bilayer(string file_params, string file, bool new_Q) : base(file_params, file)
@@ -93,7 +102,7 @@ public class Lipid_bilayer : Q_tensor
         
         if (new_Q)
         {
-            IO_functions.Parse_settings(file_params, out string sides, out _rho);
+            IO_functions.Parse_settings(file_params, out string sides, out _rho, out _k_c, out _xi, out _xi_0);
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
             
             Q_type_setup(sides);
