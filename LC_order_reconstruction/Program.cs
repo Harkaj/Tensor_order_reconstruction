@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 6, PATCH = 1;
+    const int MAJOR = 0, MINOR = 6, PATCH = 2;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,7 +23,7 @@ public class Program
             //return 1;
         }
         
-        //Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"), true);
+        //Q_tensor Q = new Q_tensor("Parameters.yml", "Parameters.yml", true);//Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"), false);
         //Iteration.Liquid_crystal(Q, "Parameters.yml");
 
         Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml", true);

@@ -79,8 +79,8 @@ public static class Iteration
 
         for (int i = 0; i <= L.P.itmax; i++)
         {
-            if (dir == "MINIMIZATION") { Q_iteration.Minimization(L); }
-            if (dir == "TIME_EVOLUTION") { Q_iteration.Time_evolution(L); }
+            if (dir.Contains("MINIMIZATION")) { Q_iteration.Minimization(L); }
+            if (dir.Contains("TIME_EVOLUTION")) { Q_iteration.Time_evolution(L); }
             
             L.Q1 = (double[,,])L.Q1_n.Clone();
             L.Q2 = (double[,,])L.Q2_n.Clone();
