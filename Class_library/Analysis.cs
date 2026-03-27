@@ -150,8 +150,8 @@ public class Analysis
         matrix = Q_tensor_conversion(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
         alglib.smatrixevd(matrix, 3, 1, true, out eigenvalues, out eigenvectors);
 
-        S = Half_trQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-        S = Math.Sqrt(2.0 * S) / Q.P.tt;
+        S = TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+        S = Math.Sqrt(S) / Q.P.tt;
 
         n[0] = eigenvectors[0, 2];
         n[1] = eigenvectors[1, 2];

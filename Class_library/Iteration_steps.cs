@@ -25,8 +25,16 @@ public static class Iteration
 
         for (int i = 0; i <= Q.P.itmax; i++)
         {
-            if (dir == "MINIMIZATION") { Q_iteration.Minimization(Q); }
-            if (dir == "TIME_EVOLUTION") { Q_iteration.Time_evolution(Q); }
+            if (dir == "MINIMIZATION")
+            {
+                Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, 
+                                    Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
+            }
+            if (dir == "TIME_EVOLUTION")
+            {
+                Q_iteration.Time_evolution(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, 
+                                    Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
+            }
             
             Q.Q1 = (double[,,])Q.Q1_n.Clone();
             Q.Q2 = (double[,,])Q.Q2_n.Clone();
@@ -71,8 +79,8 @@ public static class Iteration
 
         for (int i = 0; i <= L.P.itmax; i++)
         {
-            if (dir == "MINIMIZATION") { Q_iteration.Minimization(L); }
-            if (dir == "TIME_EVOLUTION") { Q_iteration.Time_evolution(L); }
+            if (dir.Contains("MINIMIZATION")) { Q_iteration.Minimization(L); }
+            if (dir.Contains("TIME_EVOLUTION")) { Q_iteration.Time_evolution(L); }
             
             L.Q1 = (double[,,])L.Q1_n.Clone();
             L.Q2 = (double[,,])L.Q2_n.Clone();
