@@ -65,11 +65,12 @@ public static class Iteration
     public static void Lipids(Lipid_bilayer L, string file)
     {
         string dir = "LIPIDS";
-        dir = Path.Combine(dir, IO_functions.Determine_minimization_method(file));
+        string dir2 = IO_functions.Determine_minimization_method(file);
+        dir = Path.Combine(dir, dir2);
         Starting_output_setup(file, dir, L);
 
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_start", ".txt", L);
-        Console.WriteLine("Running {0} method for lipids ({1} steps)", dir.ToLower(), L.P.itmax);
+        Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
 
         timer = new Stopwatch();

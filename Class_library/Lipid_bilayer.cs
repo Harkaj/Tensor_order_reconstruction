@@ -170,7 +170,7 @@ public class Lipid_bilayer : Q_tensor
         {
             for (int j = 0; j < this._Ny; j++)
             {
-                theta = Math.Sqrt(i * i + j * j) * Math.PI / (2.0 * (_Nx + _Ny));
+                theta = Math.Sqrt(i * i + j * j) * Math.PI / (_Nx + _Ny);
                 phi = Math.Atan2(j, i);
                 for (int k = 0; k < this._Nz; k++)
                 {
@@ -201,5 +201,4 @@ public class Lipid_bilayer : Q_tensor
             }
         }
     }
-
 }
