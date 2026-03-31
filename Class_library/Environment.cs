@@ -162,7 +162,7 @@ public class Q_tensor
         #endregion
     }
     
-    public Q_tensor(string file_params, string file, bool new_Q)
+    public Q_tensor(string file_params, string file)
     {
         IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
         this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
@@ -197,8 +197,8 @@ public class Q_tensor
 
         #region Boundary and interface settings
 
-        IO_functions.Parse_settings(file_params, out bool insert, out bool topbottom, out bool overwrite_I, out string bulk, out string upper, out string lower, out string sides,
-                                                out _phi0_bulk, out _phi0_upper, out _phi0_lower, out double E_val, out double B_val);
+        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
+                                    out string bulk, out string upper, out string lower, out string sides, out _phi0_bulk, out _phi0_upper, out _phi0_lower);
         
         if (E_val != 0.0)
         {
@@ -276,10 +276,10 @@ public class Q_tensor
         #endregion
     }
 
-    public Q_tensor( string file_params, string file)
+    public Q_tensor(string file)
     {
         IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
-        this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
+        this._P = new Parameters(file, _Nx, _Ny, _Nz);
         
         #region Tensor field arrays
 
