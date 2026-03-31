@@ -43,15 +43,7 @@ public static class Iteration
             Q.Q5 = (double[,,])Q.Q5_n.Clone();
 
             if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (Q.P.it_out > 0 && (i + 1) % Q.P.it_out == 0)
-            {
-                string filename = "Beta" + (i + 1) + ".txt";
-                IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, Q, Parameters.beta_c);
-                filename = "Tensor_field" + (i + 1);
-                IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", Q);
-                filename = "Director_field" + (i + 1);
-                IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", Q);
-            }
+            if (Q.P.it_out > 0 && (i + 1) % Q.P.it_out == 0) { Snapshot_output(dir, Q, i); }
         }
 
         #endregion
@@ -96,15 +88,7 @@ public static class Iteration
             L.L5 = (double[,,])L.L5_n.Clone();
 
             if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (L.P.it_out > 0 && (i + 1) % L.P.it_out == 0)
-            {
-                string filename = "Beta" + (i + 1) + ".txt";
-                IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, L, Parameters.beta_c);
-                filename = "Tensor_field" + (i + 1);
-                IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", L);
-                filename = "Director_field" + (i + 1);
-                IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", L);
-            }
+            if (L.P.it_out > 0 && (i + 1) % L.P.it_out == 0) { Snapshot_output(dir, L, i); }
         }
 
         #endregion
@@ -118,11 +102,16 @@ public static class Iteration
     private static void Starting_output_setup(string file, string dir, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
+        System_functions.Check_directory_existence(Path.Combine(dir, "S"));
         System_functions.Check_directory_existence(Path.Combine(dir, "Beta"));
-        System_functions.Check_directory_existence(Path.Combine(dir, "Directors"));
         System_functions.Check_directory_existence(Path.Combine(dir, "Tensors"));
+        System_functions.Check_directory_existence(Path.Combine(dir, "Directors"));
 
         IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
+        if (!System_functions.Check_file_exists(Path.Combine(dir, "S"), "*.gp") || overwrite) 
+        {
+            IO_functions.GNUplot_beta_2D(Path.Combine(dir, "S"),Q.Nx, Q.Ny); 
+        }
         if (!System_functions.Check_file_exists(Path.Combine(dir, "Beta"), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_beta_2D(Path.Combine(dir, "Beta"),Q.Nx, Q.Ny); 
@@ -132,12 +121,36 @@ public static class Iteration
             IO_functions.GNUplot_director_field(Path.Combine(dir, "Directors"), plane, Q.Nx, Q.Ny, Q.Nz, n_plane, skip_points); 
         }
 
+        System_functions.Delete_files(Path.Combine(dir, "S"), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, "Beta"), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, "Tensors"), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, "Directors"), "*.txt");
     }
+    private static void Snapshot_output(string dir, Q_tensor Q, int i)
+    {
+        string filename = "S" + (i + 1);
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, Q, Parameters.S_c);
+        filename = "Beta" + (i + 1) + ".txt";
+        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, Q, Parameters.beta_c);
+        filename = "Tensor_field" + (i + 1);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", Q);
+        filename = "Director_field" + (i + 1);
+        IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", Q);
+    }
+    private static void Snapshot_output(string dir, Lipid_bilayer L, int i)
+    {
+        string filename = "S" + (i + 1);
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, L, Parameters.S_c);
+        filename = "Beta" + (i + 1) + ".txt";
+        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, L, Parameters.beta_c);
+        filename = "Tensor_field" + (i + 1);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", L);
+        filename = "Director_field" + (i + 1);
+        IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", L);
+    }
     private static void Final_output(string dir, Q_tensor Q)
     {
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), "S_final.txt", Q, Parameters.S_c);
         IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final.txt", Q, Parameters.beta_c);
         IO_functions.Text_n_field(Path.Combine(dir, "Directors"), "Director_field_final", ".txt", Q);
     }
