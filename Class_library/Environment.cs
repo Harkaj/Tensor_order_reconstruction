@@ -868,6 +868,7 @@ public class Parameters
     private readonly double _L1, _L2, _L3, _L_chiral;
     private readonly double _dx, _dy, _dz, _dxy, _dxz, _dyz, _dxyz;
     private int _nap;
+    public const double S_c = 0.5;
     public const double beta_c = 0.8;
     public const double w_c = 100.0;
     #endregion

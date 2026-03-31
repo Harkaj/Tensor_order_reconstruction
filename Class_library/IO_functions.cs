@@ -1779,7 +1779,7 @@ public static class IO_functions
     /// <param name="name">File name, including file extension</param>
     /// <param name="field">Input scalar field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_points(string dir,  string name, double[,,] field, double val_critical)
+    public static void Text_critical_points(string dir, string name, double[,,] field, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1808,7 +1808,7 @@ public static class IO_functions
     /// <param name="name">File name, including file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_beta(string dir,  string name, Q_tensor Q, double val_critical)
+    public static void Text_critical_beta(string dir, string name, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
         double beta;
@@ -1823,6 +1823,35 @@ public static class IO_functions
                     {
                         beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
                         if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the points in the scalar order parameter field below the critical value
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="name">File name, including file extension</param>
+    /// <param name="Q">Input tensor field</param>
+    /// <param name="val_critical">Field critical value</param>
+    public static void Text_critical_S(string dir, string name, Q_tensor Q, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir);
+        double S;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        S = Analysis.Director_field(Q, i, j, k, out double[] n);
+                        if (S < val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                         //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
                     }
                 }
