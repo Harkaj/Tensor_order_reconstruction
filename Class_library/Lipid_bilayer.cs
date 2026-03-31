@@ -72,7 +72,7 @@ public class Lipid_bilayer : Q_tensor
         this._k_c = 1.0;
     }
 
-    public Lipid_bilayer(string file_params, string file, bool new_Q) : base(file_params, file)
+    public Lipid_bilayer(string file_params, string file) : base(file_params)
     {
         #region Tensor field arrays
 
@@ -100,11 +100,10 @@ public class Lipid_bilayer : Q_tensor
 
         #region Filling tensor array
         
+        IO_functions.Parse_settings(file_params, out bool new_Q, out string sides, out _rho, out _k_c, out _xi, out _xi_0);
         if (new_Q)
         {
-            IO_functions.Parse_settings(file_params, out string sides, out _rho, out _k_c, out _xi, out _xi_0);
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
-            
             Q_type_setup(sides);
             Q_type_cleanup();
             L_values_initialize();

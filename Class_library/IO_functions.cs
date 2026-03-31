@@ -330,13 +330,13 @@ public static class IO_functions
         }
     }
     
-    public static void Parse_settings(string file, out bool insert, out bool topbottom, out bool overwrite_I, out string bulk, out string upper, out string lower, 
-                                        out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower, out double E_val, out double B_val)
+    public static void Parse_settings(string file, out bool new_Q, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
+                                    out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        topbottom = true; insert = false; overwrite_I = false;
+        topbottom = true; insert = false; overwrite_I = false; new_Q = false;
         bulk = ""; upper = ""; lower= ""; sides = "";
         phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
         E_val = 0.0; B_val = 0.0;
@@ -347,6 +347,9 @@ public static class IO_functions
 
             switch (data[0])
             {
+                case "new_Q":
+                    new_Q = bool.Parse(data[1]);
+                    break;
                 case "insert":
                     insert = bool.Parse(data[1]);
                     break;
@@ -388,12 +391,12 @@ public static class IO_functions
         }
     }
 
-    public static void Parse_settings(string file, out string sides, out double rho, out double k_c, out double xi, out double xi_0)
+    public static void Parse_settings(string file, out bool new_Q, out string sides, out double rho, out double k_c, out double xi, out double xi_0)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        sides = ""; rho = 0.0;
+        new_Q = false; sides = ""; rho = 0.0;
         k_c = 0.0; xi = 0.0; xi_0 = 0.0;
 
         foreach (string line in File.ReadAllLines(file))
@@ -402,6 +405,9 @@ public static class IO_functions
 
             switch (data[0])
             {
+                case "new_Q":
+                    new_Q = bool.Parse(data[1]);
+                    break;
                 case "sides":
                     sides = data[1];
                     break;
@@ -1795,6 +1801,13 @@ public static class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes the points in the biaxiality field above the critical value
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="name">File name, including file extension</param>
+    /// <param name="Q">Input tensor field</param>
+    /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_beta(string dir,  string name, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
@@ -1857,11 +1870,47 @@ public static class IO_functions
     /// <summary>
     /// Creates an .md file containing the simulation parameters
     /// </summary>
+    /// <param name="L">Input tensor field</param>
+    public static void Text_parameters_output(Lipid_bilayer L)
+    {
+        using (StreamWriter writer = new StreamWriter("Parameters.md", false))
+        {
+            writer.WriteLine("%YAML 1.2");
+            writer.WriteLine("---");
+            writer.WriteLine("# System size");
+            writer.WriteLine("Nx: {0}", L.Nx);
+            writer.WriteLine("Ny: {0}", L.Ny);
+            writer.WriteLine("Nz: {0}", L.Nz);
+            writer.WriteLine("a: {0}", L.P.a);
+            writer.WriteLine("R_min: {0}", L.P.Rmin);
+            writer.WriteLine("R_max: {0}", L.P.Rmax);
+            writer.WriteLine("# Cell conditions");
+            writer.WriteLine("t: {0}", L.P.t);
+            writer.WriteLine("rho: {0}", L.rho);
+            writer.WriteLine("xi: {0}", L.xi);
+            writer.WriteLine("xi_0: {0}", L.xi_0);
+            writer.WriteLine("# Elastic constants");
+            writer.WriteLine("L1: {0}", L.P.L1);
+            writer.WriteLine("L2: {0}", L.P.L2);
+            writer.WriteLine("L3: {0}", L.P.L3);
+            writer.WriteLine("L_chiral: {0}", L.P.L_chiral);
+            writer.WriteLine("k_c: {0}", L.k_c);
+            writer.WriteLine("itmax: {0}", L.P.itmax);
+            writer.WriteLine("dt: {0}", L.P.dt);
+            writer.WriteLine("gamma: {0}", L.P.gamma);
+            writer.WriteLine("kor: {0}", L.P.kor);
+            writer.WriteLine("eps: {0}", L.P.eps);
+            writer.WriteLine("...");
+            writer.WriteLine();
+        }
+    }
+
+    /// <summary>
+    /// Creates an .md file containing the simulation parameters
+    /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="filename">Output file name</param>
-    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="Q">Input tensor field</param>
-    /// <param name="P">Input parameter set</param>
     public static void Text_parameters_output(string dir, string filename, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
@@ -1891,6 +1940,58 @@ public static class IO_functions
         }
     }
 
+    /// <summary>
+    /// Creates an .md file containing the simulation parameters
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="L">Input tensor field</param>
+    public static void Text_parameters_output(string dir, string filename, Lipid_bilayer L)
+    {
+        System_functions.Check_directory_existence(dir);
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
+        {
+            writer.WriteLine("%YAML 1.2");
+            writer.WriteLine("---");
+            writer.WriteLine("# System size");
+            writer.WriteLine("Nx: {0}", L.Nx);
+            writer.WriteLine("Ny: {0}", L.Ny);
+            writer.WriteLine("Nz: {0}", L.Nz);
+            writer.WriteLine("a: {0}", L.P.a);
+            writer.WriteLine("R_min: {0}", L.P.Rmin);
+            writer.WriteLine("R_max: {0}", L.P.Rmax);
+            writer.WriteLine("# Cell conditions");
+            writer.WriteLine("t: {0}", L.P.t);
+            writer.WriteLine("rho: {0}", L.rho);
+            writer.WriteLine("xi: {0}", L.xi);
+            writer.WriteLine("xi_0: {0}", L.xi_0);
+            writer.WriteLine("# Elastic constants");
+            writer.WriteLine("L1: {0}", L.P.L1);
+            writer.WriteLine("L2: {0}", L.P.L2);
+            writer.WriteLine("L3: {0}", L.P.L3);
+            writer.WriteLine("L_chiral: {0}", L.P.L_chiral);
+            writer.WriteLine("k_c: {0}", L.k_c);
+            writer.WriteLine("...");
+        }
+    }
+
+    /// <summary>
+    /// Creates an .md file containing the interferometry parameters
+    /// </summary>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="d">Cell thickness</param>
+    /// <param name="lambda">Light wavelength</param>
+    /// <param name="n_o">Ordinary refractive index</param>
+    /// <param name="n_e">Extraordinary refractive index</param>
+    /// <param name="eps">Error tolerance</param>
+    /// <param name="beta0">Angle of polarizer for incident light</param>
+    /// <param name="beta1">Angle of polarizer for exit light</param>
+    /// <param name="I_x">Number of interpolation point in x</param>
+    /// <param name="I_y">Number of interpolation point in y</param>
+    /// <param name="I_z">Number of interpolation point in z</param>
     public static void Interferometrty_parameters_output(int Nx, int Ny, int Nz, double d, double lambda, double n_o, double n_e, double eps, 
                                                         double beta0, double beta1, int I_x, int I_y, int I_z)
     {
