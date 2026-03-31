@@ -4,16 +4,21 @@ namespace Class_library;
 
 public class Lipid_bilayer : Q_tensor
 {
+    #region Class parameters
     private readonly double _rho, _rho_p, _xi, _xi_0, _k_c;
     public double[,,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
     public double[,,] C1, C2, C1_n, C2_n, S, S_n;
+    #endregion
 
+    #region Class gets
     public double rho { get { return this._rho; } }
     public double rho_p { get { return this._rho_p; } }
     public double xi { get { return this._xi; } }
     public double xi_0 { get { return this._xi_0; } }
     public double k_c { get { return this._k_c; } }
+    #endregion
 
+    #region Class constructors
     public Lipid_bilayer(int Nx, int Ny, int Nz, Parameters P) : base(Nx, Ny, Nz, P)
     {
         L1 = new double[_Nx, _Ny, _Nz];
@@ -126,6 +131,10 @@ public class Lipid_bilayer : Q_tensor
         #endregion
     }
 
+    #endregion
+
+    #region Class functions
+
     private void Q_type_setup(string sides)
     {
         sides = sides.ToUpper();
@@ -200,4 +209,6 @@ public class Lipid_bilayer : Q_tensor
             }
         }
     }
+
+    #endregion
 }

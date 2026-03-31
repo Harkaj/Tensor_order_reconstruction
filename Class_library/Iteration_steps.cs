@@ -27,12 +27,12 @@ public static class Iteration
         {
             if (dir == "MINIMIZATION")
             {
-                Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, 
+                Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
                                     Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
             }
             if (dir == "TIME_EVOLUTION")
             {
-                Q_iteration.Time_evolution(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, 
+                Q_iteration.Time_evolution(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
                                     Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
             }
             
