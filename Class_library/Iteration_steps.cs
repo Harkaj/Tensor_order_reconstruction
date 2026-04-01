@@ -128,7 +128,7 @@ public static class Iteration
     }
     private static void Snapshot_output(string dir, Q_tensor Q, int i)
     {
-        string filename = "S" + (i + 1);
+        string filename = "S" + (i + 1) + ".txt";
         IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, Q, Parameters.S_c);
         filename = "Beta" + (i + 1) + ".txt";
         IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, Q, Parameters.beta_c);
@@ -139,7 +139,7 @@ public static class Iteration
     }
     private static void Snapshot_output(string dir, Lipid_bilayer L, int i)
     {
-        string filename = "S" + (i + 1);
+        string filename = "S" + (i + 1) + ".txt";
         IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, L, Parameters.S_c);
         filename = "Beta" + (i + 1) + ".txt";
         IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, L, Parameters.beta_c);
