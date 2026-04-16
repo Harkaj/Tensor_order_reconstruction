@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 7, PATCH = 5;
+    const int MAJOR = 0, MINOR = 8, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,13 +23,21 @@ public class Program
             //return 1;
         }
         
-        Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
-        Iteration.Liquid_crystal(Q, "Parameters.yml");
-
-        //Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
-        //Iteration.Lipids(L, "Parameters_lipids.yml");
+        Console.WriteLine("Please choose which simulation to run (1 for Liquid crystals, 2 for Lipid bilayers):");
+        string selection = Console.ReadLine();
+        if (selection == "1")
+        {
+            Console.WriteLine("LC selected");
+            Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
+            Iteration.Liquid_crystal(Q, "Parameters.yml");
+        }
+        if (selection == "2")
+        {
+            Console.WriteLine("Lipid bilayer selected");
+            Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
+            Iteration.Lipids(L, "Parameters_lipids.yml");
+        }
         
         return 0;
     }
 }
-
