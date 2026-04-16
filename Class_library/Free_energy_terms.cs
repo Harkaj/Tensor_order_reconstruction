@@ -706,10 +706,10 @@ public static class Elastic_energy
         return C * (-(q1_dx + q1_dy) - (q2_dx + q2_dy) + (q3_dx + q3_dy) + (q4_dx + q4_dy));
     }
 
-    public static double Compression(double l1, double l2, double l3, double l4, double l5, double l, double k_c, double xi, double xi_0)
+    public static double Compression(double l1, double l2, double l3, double l4, double l5, double q, double k_c, double xi, double xi_0)
     {
         double tr_Q2 = Analysis.TrQ_square(l1, l2, l3, l4, l5);
-        return 2.0 * k_c * l * tr_Q2 * xi / xi_0;
+        return 2.0 * k_c * q * tr_Q2 * xi / xi_0;
     }
     
 }
@@ -867,8 +867,7 @@ public static class Interface_interactions
         Q5_n[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
     }
 
-    public static void Surface_term_planar_degenerate_old(double[,,] Q2, double[,,] Q3, double[,,] Q2_n, double[,,] Q3_n,
-                                        double[,,] Q2_i, double[,,] Q3_i, int i, int j, int k, double t)
+    public static void Surface_term_planar_degenerate_old(double[,,] Q2, double[,,] Q3, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q2_i, double[,,] Q3_i, int i, int j, int k, double t)
     {
         double dvafi = Math.Atan2(Q3[i, j, k], Q2[i, j, k]);
         double tt = 1.0 + Math.Sqrt(1.0 - t);
@@ -879,6 +878,7 @@ public static class Interface_interactions
         Q2_i[i, j, k] = Q2_n[i, j, k];
         Q3_i[i, j, k] = Q3_n[i, j, k];
     }
+
 }
 
 public static class Next_value
