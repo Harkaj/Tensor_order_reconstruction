@@ -180,4 +180,39 @@ public class Analysis
         */
         return matrix;
     }
+
+    public static double Splay_bend_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
+    {
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
+
+        double dq1x, dq1y, dq1z, dq2x, dq2y, dq3xm, dq3xp, dq3, dq4xm, dq4xp, dq4, dq5ym, dq5yp, dq5;
+
+        dq1x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        dq1y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        dq1z = Calculus.D2(Q1[i, j, km], Q1[i, j, k], Q1[i, j, kp], dz);
+
+        dq2x = Calculus.D2(Q2[im, j, k], Q2[i, j, k], Q2[ip, j, k], dx);
+        dq2y = Calculus.D2(Q2[i, jm, k], Q2[i, j, k], Q2[i, jp, k], dy);
+
+        dq3xm = Calculus.D(Q3[im, jm, k], Q3[ip, jm, k], dx);
+        dq3xp = Calculus.D(Q3[im, jp, k], Q3[ip, jp, k], dx);
+        dq3 = Calculus.D(dq3xm, dq3xp, dy);
+
+        dq4xm = Calculus.D(Q4[im, j, km], Q4[ip, j, km], dx);
+        dq4xp = Calculus.D(Q4[im, j, kp], Q4[ip, j, kp], dx);
+        dq4 = Calculus.D(dq4xm, dq4xp, dz);
+
+        dq5ym = Calculus.D(Q5[i, jm, km], Q5[i, jp, km], dy);
+        dq5yp = Calculus.D(Q5[i, jm, kp], Q5[i, jp, kp], dy);
+        dq5 = Calculus.D(dq5ym, dq5yp, dz);
+
+        return dq1x + dq1y - 2.0 * dq1z + dq2x - dq2y + 2.0 * dq3 + 2.0 * dq4 + 2.0 * dq5;
+    }
+
+    public static double Twist_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
+    {
+        return 0.0;
+    }
 }
