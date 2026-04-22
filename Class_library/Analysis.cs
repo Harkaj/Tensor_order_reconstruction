@@ -213,6 +213,46 @@ public class Analysis
 
     public static double Twist_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
     {
-        return 0.0;
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
+
+        double q1, q2, q3, q4, q5;
+        double dq1x, dq1y, dq2x, dq2y, dq2z, dq3x, dq3y, dq3z, dq4x, dq4y, dq4z, dq5x, dq5y, dq5z;
+
+        dq1x = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        dq1y = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+
+        dq2x = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        dq2y = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+        dq2z = Calculus.D(Q2[i, j, km], Q2[i, j, kp], dz);
+
+        dq3x = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        dq3y = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+        dq3z = Calculus.D(Q3[i, j, km], Q3[i, j, kp], dz);
+
+        dq4x = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        dq4y = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
+        dq4z = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
+
+        dq5x = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
+        dq5y = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
+        dq5z = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
+
+        q1 = Q1[i, j, k] * (3.0 * dq4y - dq5x);
+        q2 = Q2[i, j, k] * (- 2.0 * dq3z + dq4y + dq5x);
+        q3 = Q3[i, j, k] * (2.0 * dq2z - dq4x + dq5y);
+        q4 = Q4[i, j, k] * (- 3.0 * dq1y - dq2y + dq3x - dq5z);
+        q5 = Q5[i, j, k] * (3.0 * dq1x - dq2x - dq3y + dq4z);
+
+        return q1 + q2 + q3 + q4 + q5;
+    }
+
+    public static double Twist_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double q0)
+    {
+        double nonchiral = Twist_parameter(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        double tr_Q2 = TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+
+        return nonchiral - 27.0 * q0 * tr_Q2 / 8.0;
     }
 }
