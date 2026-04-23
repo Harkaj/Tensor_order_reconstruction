@@ -436,7 +436,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q1_chiral(Q3, Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q1_chiral(Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q1[i, j, k], k_c, xi, xi_0);
         EL_en =  f_c * AA + (f_e + f_ec + f_ed);
 
@@ -460,7 +460,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q3_chiral(Q1, Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q3_chiral(Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q3[i, j, k], k_c, xi, xi_0);
         EL_en = f_c * AA + (f_e + f_ec + f_ed);
 
@@ -472,7 +472,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q4_chiral(Q1, Q2, Q3, Q5, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q4_chiral(Q1, Q2, Q3, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q4[i, j, k], k_c, xi, xi_0);
         EL_en =  f_c * AA + (f_e + f_ec + f_ed);
 
@@ -484,7 +484,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q5_chiral(Q1, Q2, Q3, Q4, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q5_chiral(Q1, Q2, Q3, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q5[i, j, k], k_c, xi, xi_0);
         EL_en = f_c * AA + (f_e + f_ec + f_ed);
 
@@ -557,7 +557,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q1_chiral(Q3, Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q1_chiral(Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q1[i, j, k], k_c, xi, xi_0);
         EL_en =  f_c * AA + (f_e + f_ec + f_ed);
 
@@ -581,7 +581,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q3_chiral(Q1, Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q3_chiral(Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q3[i, j, k], k_c, xi, xi_0);
         EL_en = f_c * AA + (f_e + f_ec + f_ed);
 
@@ -593,7 +593,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q4_chiral(Q1, Q2, Q3, Q5, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q4_chiral(Q1, Q2, Q3, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q4[i, j, k], k_c, xi, xi_0);
         EL_en =  f_c * AA + (f_e + f_ec + f_ed);
 
@@ -605,7 +605,7 @@ public static class Free_energy
         double f_c, f_e, f_ec, f_ed, EL_en;
         f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, dx, dy);
-        f_ec = Elastic_energy.Q5_chiral(Q1, Q2, Q3, Q4, Nx, Ny, C, i, j, k, dx, dy);
+        f_ec = Elastic_energy.Q5_chiral(Q1, Q2, Q3, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Elastic_energy.Compression(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], Q5[i, j, k], k_c, xi, xi_0);
         EL_en = f_c * AA + (f_e + f_ec + f_ed);
 
