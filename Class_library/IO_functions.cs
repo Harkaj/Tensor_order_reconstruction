@@ -1341,12 +1341,12 @@ public static class IO_functions
     /// <param name="dir">Output folder</param>
     /// <param name="Nx">System size in x</param>
     /// <param name="Ny">System size in y</param>
-    public static void GNUplot_beta_2D(string dir, int Nx, int Ny)
+    public static void GNUplot_points_2D(string dir, int Nx, int Ny)
     {
         System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
 
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_2D.gp"), false))
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Plot_2D.gp"), false))
         {
             writer.WriteLine("reset");
             writer.WriteLine("set terminal png size 800,800 lw 5");
@@ -1382,7 +1382,7 @@ public static class IO_functions
     /// <param name="dir">Output folder</param>
     /// <param name="Nx">System size in x</param>
     /// <param name="Ny">System size in y</param>
-    public static void GNUplot_beta_3D(string dir, int Nx, int Ny, int Nz)
+    public static void GNUplot_points_3D(string dir, int Nx, int Ny, int Nz)
     {
         System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
@@ -1451,7 +1451,7 @@ public static class IO_functions
 
         #endregion
 
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Director_field_2D.gp"), false))
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Plot_2D.gp"), false))
         {
             writer.WriteLine("reset");
             writer.WriteLine("set terminal png size 800,800 lw 5");

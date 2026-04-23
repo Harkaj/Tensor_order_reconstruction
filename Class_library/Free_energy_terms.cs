@@ -497,213 +497,126 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
 
-    public static double Q1_chiral(double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    public static double Q1_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
     {
-        double q3_dx, q3_dy, q3_dz, q4_dx, q4_dy, q4_dz, q5_dx, q5_dy, q5_dz;
+        double q4_dy, q5_dx;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
+        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
+
+        return C * 6.0 * (q4_dy - q5_dx);
+    }
+    public static double Q2_chiral(double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    {
+        double q3_dz, q4_dy, q5_dx;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
         Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
 
-        q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
-        q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
         q3_dz = Calculus.D(Q3[i, j, km], Q3[i, j, kp], dz);
-
-        q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
         q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-        q4_dz = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
-
         q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-        q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-        q5_dz = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
 
-        return C *(2.0 * (q3_dx + q3_dy + q3_dz) - (q4_dx + q4_dy + q4_dz) - (q5_dx + q5_dy + q5_dz));
+        return C * 2.0 * (- 2.0 * q3_dz + q4_dy + q5_dx);
     }
-    public static double Q2_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    public static double Q3_chiral(double[,,] Q2, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
     {
-        double q4_dx, q4_dy, q4_dz, q5_dx, q5_dy, q5_dz;
+        double q2_dz, q4_dx, q5_dy;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
         Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
 
+        q2_dz = Calculus.D(Q2[i, j, km], Q2[i, j, kp], dz);
         q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-        q4_dz = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
-
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
         q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-        q5_dz = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
 
-        return C * ((q4_dx + q4_dy + q4_dz) - (q5_dx + q5_dy + q5_dz));
-    }
-    public static double Q3_chiral(double[,,] Q1, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
-    {
-        double q1_dx, q1_dy, q1_dz, q4_dx, q4_dy, q4_dz, q5_dx, q5_dy, q5_dz;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
-
-        q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
-        q1_dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-        q1_dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
-
-        q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-        q4_dz = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
-
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-        q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-        q5_dz = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
-
-        return C * (2.0 * (q1_dx + q1_dy + q1_dz) + (q4_dx + q4_dy + q4_dz) + (q5_dx + q5_dy + q5_dz));
+        return C * 2.0 * (2.0 * q2_dz - q4_dx + q5_dy);
     }
     public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
     {
-        double q1_dx, q1_dy, q1_dz, q2_dx, q2_dy, q2_dz, q3_dx, q3_dy, q3_dz, q5_dx, q5_dy, q5_dz;
+        double q1_dy, q2_dy, q3_dx, q5_dz;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
         Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
 
-        q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
         q1_dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-        q1_dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
-
-        q2_dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
         q2_dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
-        q2_dz = Calculus.D(Q2[i, j, km], Q2[i, j, kp], dz);
-
         q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
-        q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
-        q3_dz = Calculus.D(Q3[i, j, km], Q3[i, j, kp], dz);
-
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-        q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
         q5_dz = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
 
-        return C * (-(q1_dx + q1_dy + q1_dz) + (q2_dx + q2_dy + q2_dz) + (q3_dx + q3_dy + q3_dz) + (q5_dx + q5_dy + q5_dz));
+        return C * 2.0 * (- 3.0 * q1_dy - q2_dy + q3_dx - q5_dz);
     }
     public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
     {
-        double q1_dx, q1_dy, q1_dz, q2_dx, q2_dy, q2_dz, q3_dx, q3_dy, q3_dz, q4_dx, q4_dy, q4_dz;
+        double q1_dx, q2_dx, q3_dy, q4_dz;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
         Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
 
         q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
-        q1_dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-        q1_dz = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
-
         q2_dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
-        q2_dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
-        q2_dz = Calculus.D(Q2[i, j, km], Q2[i, j, kp], dz);
-
-        q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
         q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
-        q3_dz = Calculus.D(Q3[i, j, km], Q3[i, j, kp], dz);
-
-        q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
         q4_dz = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
 
-        return C * (-(q1_dx + q1_dy + q1_dz) - (q2_dx + q2_dy + q2_dz) + (q3_dx + q3_dy + q3_dz) + (q4_dx + q4_dy + q4_dz));
+        return C * 2.0 * (3.0 * q1_dx - q2_dx - q3_dy + q4_dz);
     }
 
-    public static double Q1_chiral(double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
-    {
-        double q3_dx, q3_dy, q4_dx, q4_dy, q5_dx, q5_dy;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
-        q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
-
-        q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-        q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-
-        return C * (2.0 * (q3_dx + q3_dy) - (q4_dx + q4_dy) - (q5_dx + q5_dy));
-    }
     public static double Q2_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
     {
-        double q4_dx, q4_dy, q5_dx, q5_dy;
+        double q4_dy, q5_dx;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
+        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
+
+        return C * 2.0 * (q4_dy + q5_dx);
+    }
+    public static double Q3_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    {
+        double q4_dx, q5_dy;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
 
         q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
         q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
 
-        return C * ((q4_dx + q4_dy) - (q5_dx + q5_dy));
+        return C * 2.0 * (- q4_dx + q5_dy);
     }
-    public static double Q3_chiral(double[,,] Q1, double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
     {
-        double q1_dx, q1_dy, q4_dx, q4_dy, q5_dx, q5_dy;
+        double q1_dy, q2_dy, q3_dx;
 
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
 
-        q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
         q1_dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-
-        q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-        q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-
-        return C * (2.0 * (q1_dx + q1_dy) + (q4_dx + q4_dy) + (q5_dx + q5_dy));
-    }
-    public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
-    {
-        double q1_dx, q1_dy, q2_dx, q2_dy, q3_dx, q3_dy, q5_dx, q5_dy;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
-        q1_dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-
-        q2_dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
         q2_dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
-
         q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+
+        return C * 2.0 * (- 3.0 * q1_dy - q2_dy + q3_dx);
+    }
+    public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    {
+        double q1_dx, q2_dx, q3_dy;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        q2_dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
         q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
 
-        q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-        q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-
-        return C * (-(q1_dx + q1_dy) + (q2_dx + q2_dy) + (q3_dx + q3_dy) + (q5_dx + q5_dy));
-    }
-    public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
-    {
-        double q1_dx, q1_dy, q2_dx, q2_dy, q3_dx, q3_dy, q4_dx, q4_dy;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        q1_dx = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
-        q1_dy = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-
-        q2_dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
-        q2_dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
-
-        q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
-        q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
-
-        q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-
-        return C * (-(q1_dx + q1_dy) - (q2_dx + q2_dy) + (q3_dx + q3_dy) + (q4_dx + q4_dy));
+        return C * 2.0 * (2.0 * q1_dx - q2_dx + q3_dy);
     }
 
     public static double Compression(double l1, double l2, double l3, double l4, double l5, double q, double k_c, double xi, double xi_0)

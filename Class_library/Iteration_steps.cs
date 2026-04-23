@@ -110,11 +110,11 @@ public static class Iteration
         IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
         if (!System_functions.Check_file_exists(Path.Combine(dir, "S"), "*.gp") || overwrite) 
         {
-            IO_functions.GNUplot_beta_2D(Path.Combine(dir, "S"),Q.Nx, Q.Ny); 
+            IO_functions.GNUplot_points_2D(Path.Combine(dir, "S"), Q.Nx, Q.Ny); 
         }
         if (!System_functions.Check_file_exists(Path.Combine(dir, "Beta"), "*.gp") || overwrite) 
         {
-            IO_functions.GNUplot_beta_2D(Path.Combine(dir, "Beta"),Q.Nx, Q.Ny); 
+            IO_functions.GNUplot_points_2D(Path.Combine(dir, "Beta"), Q.Nx, Q.Ny); 
         }
         if (!System_functions.Check_file_exists(Path.Combine(dir, "Directors"), "*.gp") || overwrite) 
         {
