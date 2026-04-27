@@ -1387,7 +1387,7 @@ public static class IO_functions
         System_functions.Check_directory_existence(dir);
         string OS = System_functions.Determine_OS().ToUpper();
 
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Beta_3D.gp"), false))
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Plot_3D.gp"), false))
         {
             writer.WriteLine("reset");
             writer.WriteLine("set terminal png size 800,800 lw 2");
@@ -1766,6 +1766,68 @@ public static class IO_functions
                     {
                         S = Analysis.Director_field(Q, i, j, k, out double[] n);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n[0], n[1], n[2], S);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the splay-bend and twist parameter fields into a file
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="Q">Input Q tensor</param>
+    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q)
+    {
+        System_functions.Check_directory_existence(dir);
+
+        string name = filename + extension;
+        double[,,] sb = new double[Q.Nx, Q.Ny, Q.Nz];
+        double[,,] tw = new double[Q.Nx, Q.Ny, Q.Nz];
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                        tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}", i, j, k, sb[i, j, k], tw[i, j, k]);
+                    }
+                }
+            }
+        }
+
+        name = filename + "_sbpoints" + extension;
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        if (sb[i, j, k] > 10.0) { writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, sb[i, j, k]); }
+                    }
+                }
+            }
+        }
+
+        name = filename + "_twpoints" + extension;
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        if (tw[i, j, k] > 10.0) { writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, tw[i, j, k]); }
                     }
                 }
             }
