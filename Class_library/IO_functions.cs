@@ -1804,34 +1804,10 @@ public static class IO_functions
         }
 
         name = filename + "_sbpoints" + extension;
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
-        {
-            for (int i = 0; i < Q.Nx; i++)
-            {
-                for (int j = 0; j < Q.Ny; j++)
-                {
-                    for (int k = 0; k < Q.Nz; k++)
-                    {
-                        if (sb[i, j, k] > 10.0) { writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, sb[i, j, k]); }
-                    }
-                }
-            }
-        }
+        Text_critical_points(dir, name, sb, 50.0);
 
         name = filename + "_twpoints" + extension;
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
-        {
-            for (int i = 0; i < Q.Nx; i++)
-            {
-                for (int j = 0; j < Q.Ny; j++)
-                {
-                    for (int k = 0; k < Q.Nz; k++)
-                    {
-                        if (tw[i, j, k] > 10.0) { writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, tw[i, j, k]); }
-                    }
-                }
-            }
-        }
+        Text_critical_points(dir, name, tw, 50.0);
     }
 
     /// <summary>
