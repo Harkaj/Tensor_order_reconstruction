@@ -37,7 +37,7 @@ public class Program
                 break;
             case "0":
                 Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
-                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test);
+                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 50.0);
                 break;
             default:
                 break;

@@ -1719,13 +1719,15 @@ public static class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="L">Input tensor field</param>
-    public static void Text_Q_field_with_P(string dir, string filename, string extension, Lipid_bilayer L)
+    public static void Text_Q_field_with_P(string dir1, string dir2, string filename, string extension, Lipid_bilayer L)
     {
-        System_functions.Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir1);
+        System_functions.Check_directory_existence(dir2);
         string name = filename + extension;
-        Text_parameters_output(dir, name, L);
+        Text_parameters_output(dir1, name, L);
+        Text_parameters_output(dir2, name, L);
 
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), true))
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir1, name), true))
         {
             for (int i = 0; i < L.Nx; i++)
             {
@@ -1733,7 +1735,21 @@ public static class IO_functions
                 {
                     for (int k = 0; k < L.Nz; k++)
                     {
-                        writer.Write("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  ", L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
+                        writer.WriteLine("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  {5,4}", L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k], L.Q_type[i, j, k]);
+                    }
+                    writer.WriteLine();
+                }
+            }
+        }
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir2, name), true))
+        {
+            for (int i = 0; i < L.Nx; i++)
+            {
+                for (int j = 0; j < L.Ny; j++)
+                {
+                    for (int k = 0; k < L.Nz; k++)
+                    {
                         writer.WriteLine("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  {5,4}", L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k], L.Q_type[i, j, k]);
                     }
                     writer.WriteLine();
@@ -1766,6 +1782,35 @@ public static class IO_functions
                     {
                         S = Analysis.Director_field(Q, i, j, k, out double[] n);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n[0], n[1], n[2], S);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the points in the scalar field above the critical value
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="name">File name, including file extension</param>
+    /// <param name="field">Input scalar field</param>
+    /// <param name="val_critical">Field critical value</param>
+    public static void Text_critical_points(string dir, string name, double[,,] field, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir);
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < field.GetLength(0); i++)
+            {
+                for (int j = 0; j < field.GetLength(1); j++)
+                {
+                    for (int k = 0; k < field.GetLength(2); k++)
+                    {
+                        if (field[i, j, k] >= val_critical)
+                        {
+                            writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k);
+                        }
                     }
                 }
             }
@@ -1811,44 +1856,16 @@ public static class IO_functions
     }
 
     /// <summary>
-    /// Writes the points in the scalar field above the critical value
-    /// </summary>
-    /// <param name="dir">Output directory</param>
-    /// <param name="name">File name, including file extension</param>
-    /// <param name="field">Input scalar field</param>
-    /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_points(string dir, string name, double[,,] field, double val_critical)
-    {
-        System_functions.Check_directory_existence(dir);
-
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
-        {
-            for (int i = 0; i < field.GetLength(0); i++)
-            {
-                for (int j = 0; j < field.GetLength(1); j++)
-                {
-                    for (int k = 0; k < field.GetLength(2); k++)
-                    {
-                        if (field[i, j, k] >= val_critical)
-                        {
-                            writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k);
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    /// <summary>
     /// Writes the points in the biaxiality field above the critical value
     /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="name">File name, including file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_beta(string dir, string name, Q_tensor Q, double val_critical)
+    public static void Text_critical_beta(string dir, string filename, string extension, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
         double beta;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
@@ -1875,9 +1892,10 @@ public static class IO_functions
     /// <param name="name">File name, including file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_S(string dir, string name, Q_tensor Q, double val_critical)
+    public static void Text_critical_S(string dir, string filename, string extension, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
         double S;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
