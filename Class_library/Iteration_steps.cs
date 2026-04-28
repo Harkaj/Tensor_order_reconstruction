@@ -56,6 +56,8 @@ public static class Iteration
         string dir2 = IO_functions.Determine_minimization_method(file);
         dir = Path.Combine(dir, dir2);
         Starting_output_setup(file, dir, L);
+        System_functions.Delete_files(Path.Combine(dir, "QTensors"), "*.txt");
+        System_functions.Delete_files(Path.Combine(dir, "LTensors"), "*.txt");
 
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), "Tensor_field_start", ".txt", L);
         Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
@@ -115,9 +117,9 @@ public static class Iteration
     }
     private static void Snapshot_output(string dir, Q_tensor Q, int i)
     {
-        string filename = "S" + (i + 1) + ".txt";
+        string filename = "S" + (i + 1);
         IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, ".txt", Q, Parameters.S_c);
-        filename = "Beta" + (i + 1) + ".txt";
+        filename = "Beta" + (i + 1);
         IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, ".txt", Q, Parameters.beta_c);
         filename = "Tensor_field" + (i + 1);
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", Q);
@@ -126,9 +128,9 @@ public static class Iteration
     }
     private static void Snapshot_output(string dir, Lipid_bilayer L, int i)
     {
-        string filename = "S" + (i + 1) + ".txt";
+        string filename = "S" + (i + 1);
         IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, ".txt", L, Parameters.S_c);
-        filename = "Beta" + (i + 1) + ".txt";
+        filename = "Beta" + (i + 1);
         IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, ".txt", L, Parameters.beta_c);
         filename = "Tensor_field" + (i + 1);
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), filename, ".txt", L);
@@ -137,8 +139,8 @@ public static class Iteration
     }
     private static void Final_output(string dir, Q_tensor Q)
     {
-        IO_functions.Text_critical_S(Path.Combine(dir, "S"), "S_final.txt", ".txt", Q, Parameters.S_c);
-        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final.txt", ".txt", Q, Parameters.beta_c);
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), "S_final", ".txt", Q, Parameters.S_c);
+        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final", ".txt", Q, Parameters.beta_c);
         IO_functions.Text_n_field(Path.Combine(dir, "Directors"), "Director_field_final", ".txt", Q);
     }
 
