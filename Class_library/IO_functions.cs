@@ -1779,7 +1779,7 @@ public static class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input Q tensor</param>
-    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q)
+    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -1804,10 +1804,10 @@ public static class IO_functions
         }
 
         name = filename + "_sbpoints" + extension;
-        Text_critical_points(dir, name, sb, 50.0);
+        Text_critical_points(dir, name, sb, val_critical);
 
         name = filename + "_twpoints" + extension;
-        Text_critical_points(dir, name, tw, 50.0);
+        Text_critical_points(dir, name, tw, val_critical);
     }
 
     /// <summary>
