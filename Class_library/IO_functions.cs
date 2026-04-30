@@ -391,13 +391,13 @@ public static class IO_functions
         }
     }
 
-    public static void Parse_settings(string file, out bool new_Q, out string sides, out double rho, out double k_c, out double xi, out double xi_0)
+    public static void Parse_settings(string file, out bool new_Q, out string sides, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
         new_Q = false; sides = ""; rho = 0.0;
-        k_c = 0.0; xi = 0.0; xi_0 = 0.0;
+        k_c = 0.0; k_e = 0.0; xi = 0.0; xi_0 = 0.0;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -416,6 +416,9 @@ public static class IO_functions
                     break;
                 case "k_c":
                     k_c = double.Parse(data[1]);
+                    break;
+                case "k_e":
+                    k_e = double.Parse(data[1]);
                     break;
                 case "xi":
                     xi = double.Parse(data[1]);
@@ -1719,13 +1722,15 @@ public static class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
     /// <param name="L">Input tensor field</param>
-    public static void Text_Q_field_with_P(string dir, string filename, string extension, Lipid_bilayer L)
+    public static void Text_Q_field_with_P(string dir1, string dir2, string filename, string extension, Lipid_bilayer L)
     {
-        System_functions.Check_directory_existence(dir);
+        System_functions.Check_directory_existence(dir1);
+        System_functions.Check_directory_existence(dir2);
         string name = filename + extension;
-        Text_parameters_output(dir, name, L);
+        Text_parameters_output(dir1, name, L);
+        Text_parameters_output(dir2, name, L);
 
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), true))
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir1, name), true))
         {
             for (int i = 0; i < L.Nx; i++)
             {
@@ -1733,7 +1738,21 @@ public static class IO_functions
                 {
                     for (int k = 0; k < L.Nz; k++)
                     {
-                        writer.Write("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  ", L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
+                        writer.WriteLine("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  {5,4}", L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k], L.Q_type[i, j, k]);
+                    }
+                    writer.WriteLine();
+                }
+            }
+        }
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir2, name), true))
+        {
+            for (int i = 0; i < L.Nx; i++)
+            {
+                for (int j = 0; j < L.Ny; j++)
+                {
+                    for (int k = 0; k < L.Nz; k++)
+                    {
                         writer.WriteLine("{0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}  {4,8:F4}  {5,4}", L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k], L.Q_type[i, j, k]);
                     }
                     writer.WriteLine();
@@ -1773,44 +1792,6 @@ public static class IO_functions
     }
 
     /// <summary>
-    /// Writes the splay-bend and twist parameter fields into a file
-    /// </summary>
-    /// <param name="dir">Output directory</param>
-    /// <param name="filename">Output file name</param>
-    /// <param name="extension">Output file extension</param>
-    /// <param name="Q">Input Q tensor</param>
-    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q)
-    {
-        System_functions.Check_directory_existence(dir);
-
-        string name = filename + extension;
-        double[,,] sb = new double[Q.Nx, Q.Ny, Q.Nz];
-        double[,,] tw = new double[Q.Nx, Q.Ny, Q.Nz];
-
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
-        {
-            for (int i = 0; i < Q.Nx; i++)
-            {
-                for (int j = 0; j < Q.Ny; j++)
-                {
-                    for (int k = 0; k < Q.Nz; k++)
-                    {
-                        sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
-                        tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
-                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}", i, j, k, sb[i, j, k], tw[i, j, k]);
-                    }
-                }
-            }
-        }
-
-        name = filename + "_sbpoints" + extension;
-        Text_critical_points(dir, name, sb, 50.0);
-
-        name = filename + "_twpoints" + extension;
-        Text_critical_points(dir, name, tw, 50.0);
-    }
-
-    /// <summary>
     /// Writes the points in the scalar field above the critical value
     /// </summary>
     /// <param name="dir">Output directory</param>
@@ -1840,15 +1821,54 @@ public static class IO_functions
     }
 
     /// <summary>
+    /// Writes the splay-bend and twist parameter fields into a file
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="Q">Input Q tensor</param>
+    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir);
+
+        string name = filename + extension;
+        double[,,] sb = new double[Q.Nx, Q.Ny, Q.Nz];
+        double[,,] tw = new double[Q.Nx, Q.Ny, Q.Nz];
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                        tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                        writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}", i, j, k, sb[i, j, k], tw[i, j, k]);
+                    }
+                }
+            }
+        }
+
+        name = filename + "_sbpoints" + extension;
+        Text_critical_points(dir, name, sb, val_critical);
+
+        name = filename + "_twpoints" + extension;
+        Text_critical_points(dir, name, tw, val_critical);
+    }
+
+    /// <summary>
     /// Writes the points in the biaxiality field above the critical value
     /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="name">File name, including file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_beta(string dir, string name, Q_tensor Q, double val_critical)
+    public static void Text_critical_beta(string dir, string filename, string extension, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
         double beta;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
@@ -1875,9 +1895,10 @@ public static class IO_functions
     /// <param name="name">File name, including file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
-    public static void Text_critical_S(string dir, string name, Q_tensor Q, double val_critical)
+    public static void Text_critical_S(string dir, string filename, string extension, Q_tensor Q, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
         double S;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))

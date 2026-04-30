@@ -1,4 +1,5 @@
 using System;
+using System.Xml.Serialization;
 
 namespace Class_library;
 
@@ -619,12 +620,6 @@ public static class Elastic_energy
         return C * 2.0 * (2.0 * q1_dx - q2_dx + q3_dy);
     }
 
-    public static double Compression(double l1, double l2, double l3, double l4, double l5, double q, double k_c, double xi, double xi_0)
-    {
-        double tr_Q2 = Analysis.TrQ_square(l1, l2, l3, l4, l5);
-        return 2.0 * k_c * q * tr_Q2 * xi / xi_0;
-    }
-    
 }
 
 public static class Field_energy
@@ -889,4 +884,43 @@ public static class Next_value
     }
     #endregion
 
+}
+
+public static class Coupling
+{
+    public static double Q(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] L, int i, int j, int k, 
+                                int Nx, int Ny, double dx, double dy, double q, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, d_x, d_y, tr_Q2;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        d_x = Calculus.D(L[im, j, k], L[ip, j, k], dx);
+        d_y = Calculus.D(L[i, jm, k], L[i, jp, k], dy);
+        f_cb = k_e * (d_x + d_y);
+
+        tr_Q2 = Analysis.TrQ_square(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k]);
+        f_cc = 2.0 * k_c * q * tr_Q2 * xi / xi_0;
+
+        return f_cb + f_cc;
+    }
+
+    public static double L(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double[,,] L, int i, int j, int k, 
+                                int Nx, int Ny, double dx, double dy, double l, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, d_x, d_y, tr_Q2;
+        
+        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
+
+        return 0.0;
+    }
+    
+    public static double Compression(double l1, double l2, double l3, double l4, double l5, double q, double k_c, double xi, double xi_0)
+    {
+        double tr_Q2 = Analysis.TrQ_square(l1, l2, l3, l4, l5);
+        return 2.0 * k_c * q * tr_Q2 * xi / xi_0;
+    }
+    
 }

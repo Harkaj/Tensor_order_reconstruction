@@ -36,11 +36,7 @@ public static class Iteration
                                     Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
             }
             
-            Q.Q1 = (double[,,])Q.Q1_n.Clone();
-            Q.Q2 = (double[,,])Q.Q2_n.Clone();
-            Q.Q3 = (double[,,])Q.Q3_n.Clone();
-            Q.Q4 = (double[,,])Q.Q4_n.Clone();
-            Q.Q5 = (double[,,])Q.Q5_n.Clone();
+            Tensor_field_arrays_clone(out Q.Q1, out Q.Q2, out Q.Q3, out Q.Q4, out Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n);
 
             if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
             if (Q.P.it_out > 0 && (i + 1) % Q.P.it_out == 0) { Snapshot_output(dir, Q, i); }
@@ -60,8 +56,10 @@ public static class Iteration
         string dir2 = IO_functions.Determine_minimization_method(file);
         dir = Path.Combine(dir, dir2);
         Starting_output_setup(file, dir, L);
+        System_functions.Delete_files(Path.Combine(dir, "QTensors"), "*.txt");
+        System_functions.Delete_files(Path.Combine(dir, "LTensors"), "*.txt");
 
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_start", ".txt", L);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), "Tensor_field_start", ".txt", L);
         Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
 
@@ -69,23 +67,16 @@ public static class Iteration
         timer.Start();
 
         #region Iteration
+        int boom = 0;
 
         for (int i = 0; i <= L.P.itmax; i++)
         {
-            if (dir.Contains("MINIMIZATION")) { Q_iteration.Minimization(L); }
+            if (dir.Contains("MINIMIZATION")) { boom = Q_iteration.Minimization(L); }
             if (dir.Contains("TIME_EVOLUTION")) { Q_iteration.Time_evolution(L); }
+            if (boom > 0) { Snapshot_output(dir, L, i); break; }
             
-            L.Q1 = (double[,,])L.Q1_n.Clone();
-            L.Q2 = (double[,,])L.Q2_n.Clone();
-            L.Q3 = (double[,,])L.Q3_n.Clone();
-            L.Q4 = (double[,,])L.Q4_n.Clone();
-            L.Q5 = (double[,,])L.Q5_n.Clone();
-
-            L.L1 = (double[,,])L.L1_n.Clone();
-            L.L2 = (double[,,])L.L2_n.Clone();
-            L.L3 = (double[,,])L.L3_n.Clone();
-            L.L4 = (double[,,])L.L4_n.Clone();
-            L.L5 = (double[,,])L.L5_n.Clone();
+            Tensor_field_arrays_clone(out L.Q1, out L.Q2, out L.Q3, out L.Q4, out L.Q5, L.Q1_n, L.Q2_n, L.Q3_n, L.Q4_n, L.Q5_n);
+            Tensor_field_arrays_clone(out L.L1, out L.L2, out L.L3, out L.L4, out L.L5, L.L1_n, L.L2_n, L.L3_n, L.L4_n, L.L5_n);
 
             if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
             if (L.P.it_out > 0 && (i + 1) % L.P.it_out == 0) { Snapshot_output(dir, L, i); }
@@ -96,7 +87,7 @@ public static class Iteration
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
         Final_output(dir, L);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_final", ".txt", L);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), "Tensor_field_final", ".txt", L);
     }
 
     private static void Starting_output_setup(string file, string dir, Q_tensor Q)
@@ -128,10 +119,10 @@ public static class Iteration
     }
     private static void Snapshot_output(string dir, Q_tensor Q, int i)
     {
-        string filename = "S" + (i + 1) + ".txt";
-        IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, Q, Parameters.S_c);
-        filename = "Beta" + (i + 1) + ".txt";
-        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, Q, Parameters.beta_c);
+        string filename = "S" + (i + 1);
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, ".txt", Q, Parameters.S_c);
+        filename = "Beta" + (i + 1);
+        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, ".txt", Q, Parameters.beta_c);
         filename = "Tensor_field" + (i + 1);
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", Q);
         filename = "Director_field" + (i + 1);
@@ -139,20 +130,29 @@ public static class Iteration
     }
     private static void Snapshot_output(string dir, Lipid_bilayer L, int i)
     {
-        string filename = "S" + (i + 1) + ".txt";
-        IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, L, Parameters.S_c);
-        filename = "Beta" + (i + 1) + ".txt";
-        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, L, Parameters.beta_c);
+        string filename = "S" + (i + 1);
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), filename, ".txt", L, Parameters.S_c);
+        filename = "Beta" + (i + 1);
+        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), filename, ".txt", L, Parameters.beta_c);
         filename = "Tensor_field" + (i + 1);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), filename, ".txt", L);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), filename, ".txt", L);
         filename = "Director_field" + (i + 1);
         IO_functions.Text_n_field(Path.Combine(dir, "Directors"), filename, ".txt", L);
     }
     private static void Final_output(string dir, Q_tensor Q)
     {
-        IO_functions.Text_critical_S(Path.Combine(dir, "S"), "S_final.txt", Q, Parameters.S_c);
-        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final.txt", Q, Parameters.beta_c);
+        IO_functions.Text_critical_S(Path.Combine(dir, "S"), "S_final", ".txt", Q, Parameters.S_c);
+        IO_functions.Text_critical_beta(Path.Combine(dir, "Beta"), "Beta_final", ".txt", Q, Parameters.beta_c);
         IO_functions.Text_n_field(Path.Combine(dir, "Directors"), "Director_field_final", ".txt", Q);
     }
 
+    private static void Tensor_field_arrays_clone(out double[,,] Q1, out double[,,] Q2, out double[,,] Q3, out double[,,] Q4, out double[,,] Q5, 
+                                                    double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n)
+    {
+        Q1 = (double[,,])Q1_n.Clone();
+        Q2 = (double[,,])Q2_n.Clone();
+        Q3 = (double[,,])Q3_n.Clone();
+        Q4 = (double[,,])Q4_n.Clone();
+        Q5 = (double[,,])Q5_n.Clone();
+    }
 }
