@@ -279,7 +279,7 @@ public class Q_tensor
     public Q_tensor(string file)
     {
         IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
-        this._P = new Parameters(file, _Nx, _Ny, _Nz);
+        this._P = new Parameters(file, _Nx, _Ny);
         
         #region Tensor field arrays
 
@@ -999,6 +999,32 @@ public class Parameters
         this._dx = (this._R_max - this._R_min) / ((double)Nx - 1.0);
         this._dy = (this._R_max - this._R_min) / ((double)Ny - 1.0);
         this._dz = 1.0 / ((double)Nz - 1.0);
+
+        this._dxy = Math.Sqrt(this._dx * this._dx + this._dy * this._dy);
+        this._dxz = Math.Sqrt(this._dx * this._dx + this._dz * this._dz);
+        this._dyz = Math.Sqrt(this._dy * this._dy + this._dz * this._dz);
+        this._dxyz = Math.Sqrt(this._dx * this._dx + this._dy * this._dy + this._dz * this._dz);
+    }
+
+
+    public Parameters(string file, int Nx, int Ny)
+    {
+        IO_functions.Parse_parameters(file, out _itmax, out _it_out, out _eps, out _kor, out _R_min, out _R_max, out _a, out _t, out _w, out _dt, out _gamma,
+                                        out double K1, out double K2, out double K3, out _L_chiral, out _delta_eps, out _delta_mu);
+        
+        
+        this._tt = 1.0 + Math.Sqrt(1.0 - t);
+        this._AA = this._a * this._a;
+        this._sb = this._tt;
+
+        this._L1 = K1;
+        this._L2 = 4.0 * (1.0 - K2 / K1) / (K3 / K1 + 2.0 * K2 / K1 - 1.0);
+        this._L3 = 2.0 * (K3 / K1 - 1.0) / ((K3 / K1 + 2.0 * K2 / K1 - 1.0) * a);
+        this._L_chiral = L_chiral;
+
+        this._dx = 1.0 / ((double)Nx - 1.0);
+        this._dy = 1.0 / ((double)Ny - 1.0);
+        this._dz = this._R_max - this._R_min;
 
         this._dxy = Math.Sqrt(this._dx * this._dx + this._dy * this._dy);
         this._dxz = Math.Sqrt(this._dx * this._dx + this._dz * this._dz);
