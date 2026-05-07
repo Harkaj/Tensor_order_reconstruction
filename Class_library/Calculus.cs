@@ -13,8 +13,7 @@ public class Calculus
     /// <returns>First derivative</returns>
     public static double D(double x_minus_1, double x_plus_1, double dx)
     {
-        double result = (x_plus_1 - x_minus_1) / (2 * dx);
-        return result;
+        return (x_plus_1 - x_minus_1) / (2 * dx);
     }
 
     /// <summary>
@@ -27,8 +26,7 @@ public class Calculus
     /// <returns>Second derivative</returns>
     public static double D2(double x_minus_1, double x, double x_plus_1, double dx)
     {
-        double result = (x_plus_1 - 2.0 * x + x_minus_1) / (dx * dx);
-        return result;
+        return (x_plus_1 - 2.0 * x + x_minus_1) / (dx * dx);
     }
 
 }
