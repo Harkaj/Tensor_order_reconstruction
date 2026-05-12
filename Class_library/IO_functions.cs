@@ -1791,6 +1791,34 @@ public static class IO_functions
         }
     }
 
+    public static void Text_n_field(string dir1, string dir2, string filename, string extension, Lipid_bilayer L)
+    {
+        System_functions.Check_directory_existence(dir1);
+        System_functions.Check_directory_existence(dir2);
+
+        string name = filename + extension;
+        double S;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir1, name), false))
+        {
+            using (StreamWriter writer2 = new StreamWriter(Path.Combine(dir2, name), false))
+            {
+                for (int i = 0; i < L.Nx; i++)
+                {
+                    for (int j = 0; j < L.Ny; j++)
+                    {
+                        for (int k = 0; k < L.Nz; k++)
+                        {
+                            S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2);
+                            writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S);
+                            writer2.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S);
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Writes the points in the scalar field above the critical value
     /// </summary>

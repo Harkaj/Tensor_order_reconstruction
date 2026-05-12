@@ -8,6 +8,11 @@ public class Lipid_bilayer : Q_tensor
     private readonly double _rho, _rho_p, _xi, _xi_0, _k_c, _k_e;
     public double[,,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
     public double[,,] C1, C2, C1_n, C2_n, S, S_n;
+    public struct Dir2
+    {
+        public string L, L_n, L_beta, L_S;
+    }
+    public Dir2 dir2;
     #endregion
 
     #region Class gets
@@ -48,6 +53,8 @@ public class Lipid_bilayer : Q_tensor
         this._xi_0 = 1.0;
         this._k_c = 1.0;
         this._k_e = 1.0;
+
+        Output_directories();
     }
 
     public Lipid_bilayer(Lipid_bilayer L) : base(L)
@@ -78,6 +85,8 @@ public class Lipid_bilayer : Q_tensor
         this._xi_0 = 1.0;
         this._k_c = 1.0;
         this._k_e = 1.0;
+
+        Output_directories();
     }
 
     public Lipid_bilayer(string file_params, string file) : base(file_params)
@@ -132,11 +141,21 @@ public class Lipid_bilayer : Q_tensor
         }
 
         #endregion
+
+        Output_directories();
     }
 
     #endregion
 
     #region Class functions
+
+    private void Output_directories()
+    {
+        dir2.L = "Q";
+        dir2.L_n = "Q_n";
+        dir2.L_S = "Q_S";
+        dir2.L_beta = "Q_beta";
+    }
 
     private void Q_type_setup(string sides)
     {
