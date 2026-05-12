@@ -162,6 +162,47 @@ public class Analysis
         return S; //eigenvalues[0];
     }
 
+
+    public static double Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2)
+    {
+        double[,] matrix;
+        double[] eigenvalues = new double[3];
+        double[,] eigenvectors = new double[3, 3];
+        double S;
+
+        #region Q
+        
+        n1 = new double[3];
+        matrix = Q_tensor_conversion(L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
+        alglib.smatrixevd(matrix, 3, 1, true, out eigenvalues, out eigenvectors);
+
+        S = TrQ_square(L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
+        S = Math.Sqrt(S) / L.P.tt;
+
+        n1[0] = eigenvectors[0, 2];
+        n1[1] = eigenvectors[1, 2];
+        n1[2] = eigenvectors[2, 2];
+
+        if (n1[0] < 0.0) { n1[0] = -n1[0]; n1[1] = -n1[1]; n1[2] = -n1[2]; }
+
+        #endregion
+
+        #region L
+
+        n2 = new double[3];
+        matrix = Q_tensor_conversion(L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k]);
+        alglib.smatrixevd(matrix, 3, 1, true, out eigenvalues, out eigenvectors);
+        n2[0] = eigenvectors[0, 2];
+        n2[1] = eigenvectors[1, 2];
+        n2[2] = eigenvectors[2, 2];
+
+        if (n2[0] < 0.0) { n2[0] = -n2[0]; n2[1] = -n2[1]; n2[2] = -n2[2]; }
+
+        #endregion
+
+        return S; //eigenvalues[0];
+    }
+
     static double[,] Q_tensor_conversion(double q1, double q2, double q3, double q4, double q5)
     {
         double[,] matrix = new double[3, 3];

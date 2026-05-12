@@ -28,6 +28,11 @@ public class Q_tensor
         public int d_x, d_y;
         public double d_m;
     }
+    public struct Dir
+    {
+        public string Q, n, beta, S;
+    }
+    public Dir dir;
     #endregion
 
     #region Class gets
@@ -79,6 +84,8 @@ public class Q_tensor
         this.B = new double[_Nx, _Ny, _Nz, 3];
 
         #endregion
+    
+        Output_directories();
     }
 
     public Q_tensor(Q_tensor Q)
@@ -160,6 +167,8 @@ public class Q_tensor
         }
 
         #endregion
+    
+        Output_directories();
     }
     
     public Q_tensor(string file_params, string file)
@@ -274,6 +283,8 @@ public class Q_tensor
         }
 
         #endregion
+
+        Output_directories();
     }
 
     public Q_tensor(string file)
@@ -308,12 +319,22 @@ public class Q_tensor
         this.B = new double[_Nx, _Ny, _Nz, 3];
 
         #endregion
+    
+        Output_directories();
     }
 
     #endregion
 
     #region Class functions
     
+    private void Output_directories()
+    {
+        dir.Q = "Q";
+        dir.n = "Q_n";
+        dir.S = "Q_S";
+        dir.beta = "Q_beta";
+    }
+
     private void Q_type_setup(bool topbottom_boundary, string upper, string lower, string sides)
     {
         lower = lower.ToUpper();
