@@ -1797,7 +1797,7 @@ public static class IO_functions
         System_functions.Check_directory_existence(dir2);
 
         string name = filename + extension;
-        double S;
+        double[] S;
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir1, name), false))
         {
@@ -1810,8 +1810,8 @@ public static class IO_functions
                         for (int k = 0; k < L.Nz; k++)
                         {
                             S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2);
-                            writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S);
-                            writer2.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S);
+                            writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S[0]);
+                            writer2.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S[1]);
                         }
                     }
                 }
@@ -1916,6 +1916,46 @@ public static class IO_functions
         }
     }
 
+    public static void Text_critical_beta(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir1);
+        System_functions.Check_directory_existence(dir2);
+        string name = filename + extension;
+        double beta;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir1, name), false))
+        {
+            for (int i = 0; i < L.Nx; i++)
+            {
+                for (int j = 0; j < L.Ny; j++)
+                {
+                    for (int k = 0; k < L.Nz; k++)
+                    {
+                        beta = Analysis.Beta(L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
+                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
+                    }
+                }
+            }
+        }
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir2, name), false))
+        {
+            for (int i = 0; i < L.Nx; i++)
+            {
+                for (int j = 0; j < L.Ny; j++)
+                {
+                    for (int k = 0; k < L.Nz; k++)
+                    {
+                        beta = Analysis.Beta(L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k]);
+                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Writes the points in the scalar order parameter field below the critical value
     /// </summary>
@@ -1940,6 +1980,34 @@ public static class IO_functions
                         S = Analysis.Director_field(Q, i, j, k, out double[] n);
                         if (S < val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                         //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
+                    }
+                }
+            }
+        }
+    }
+
+    public static void Text_critical_S(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir1);
+        System_functions.Check_directory_existence(dir2);
+        string name = filename + extension;
+        double[] S;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir1, name), false))
+        {
+            using (StreamWriter writer2 = new StreamWriter(Path.Combine(dir2, name), false))
+            {
+                for (int i = 0; i < L.Nx; i++)
+                {
+                    for (int j = 0; j < L.Ny; j++)
+                    {
+                        for (int k = 0; k < L.Nz; k++)
+                        {
+                            S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2);
+                            if (S[0] < val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                            if (S[1] < val_critical) { writer2.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                            //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
+                        }
                     }
                 }
             }

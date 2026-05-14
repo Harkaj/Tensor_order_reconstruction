@@ -839,6 +839,7 @@ public static class Next_value
     {
         return q + dt * 2.0 * EL_en / gamma;
     }
+    
     #endregion
 
     #region Minimization lipids
