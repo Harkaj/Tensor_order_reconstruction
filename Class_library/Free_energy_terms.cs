@@ -3,11 +3,6 @@ using System.Xml.Serialization;
 
 namespace Class_library;
 
-public class Free_energy_terms
-{
-
-}
-
 public static class Condensation_energy
 {
     public static double Q1(double q1, double q2, double q3, double q4, double q5, double t)
@@ -102,6 +97,49 @@ public static class Elastic_energy
         return d_x + d_y;
     }
 
+    public static double Equal_constants_x(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, double dx)
+    {
+        double dq1, dq2, dq3, dq4, dq5;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+
+        dq1 = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        dq2 = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        dq3 = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        dq4 = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        dq5 = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
+
+        return 3.0 * dq1 * dq1 + dq2 * dq2 + dq3 * dq3 + dq4 * dq4 + dq5 * dq5;
+    }
+    public static double Equal_constants_y(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Ny, double dy)
+    {
+        double dq1, dq2, dq3, dq4, dq5;
+
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        dq1 = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        dq2 = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+        dq3 = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+        dq4 = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
+        dq5 = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
+
+        return 3.0 * dq1 * dq1 + dq2 * dq2 + dq3 * dq3 + dq4 * dq4 + dq5 * dq5;
+    }
+    public static double Equal_constants_z(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nz, double dz)
+    {
+        double dq1, dq2, dq3, dq4, dq5;
+
+        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
+
+        dq1 = Calculus.D(Q1[i, j, k], Q1[i, j, kp], dz / 2.0);
+        dq2 = Calculus.D(Q2[i, j, k], Q2[i, j, kp], dz / 2.0);
+        dq3 = Calculus.D(Q3[i, j, k], Q3[i, j, kp], dz / 2.0);
+        dq4 = Calculus.D(Q4[i, j, k], Q4[i, j, kp], dz / 2.0);
+        dq5 = Calculus.D(Q5[i, j, k], Q5[i, j, kp], dz / 2.0);
+
+        return 3.0 * dq1 * dq1 + dq2 * dq2 + dq3 * dq3 + dq4 * dq4 + dq5 * dq5;
+    }
+    
     public static double Q1_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
                                         double dx, double dy, double dz, double L1, double L2, double L3)
     {
@@ -839,6 +877,7 @@ public static class Next_value
     {
         return q + dt * 2.0 * EL_en / gamma;
     }
+
     #endregion
 
     #region Minimization lipids
@@ -906,17 +945,83 @@ public static class Coupling
         return f_cb + f_cc;
     }
 
-    public static double L(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double[,,] L, int i, int j, int k, 
-                                int Nx, int Ny, double dx, double dy, double l, double k_c, double k_e, double xi, double xi_0)
+    public static double L1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
+                                int Nx, int Ny, double dx, double dy, double dz, double l, double k_c, double k_e, double xi, double xi_0)
     {
-        double f_cc, f_cb, d_x, d_y, tr_Q2;
+        double f_cc, Qsq_x, Qsq_y, Qsq_z, f_cb, tr_Q2;
         
+        Qsq_x = Elastic_energy.Equal_constants_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        Qsq_y = Elastic_energy.Equal_constants_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+        Qsq_z = Elastic_energy.Equal_constants_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
+
+        f_cb = Qsq_x + Qsq_y - 2.0 * Qsq_z;
+
         tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
         f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
 
-        return 0.0;
+        return k_e * f_cb;
     }
-    
+    public static double L2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
+                                int Nx, int Ny, double dx, double dy, double l, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, Qsq_x, Qsq_y, f_cb, tr_Q2;
+        
+        Qsq_x = Elastic_energy.Equal_constants_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        Qsq_y = Elastic_energy.Equal_constants_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+
+        f_cb = Qsq_x - Qsq_y;
+
+        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
+
+        return k_e * f_cb;
+    }
+    public static double L3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
+                                int Nx, int Ny, double dx, double dy, double l, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, Qsq_x, Qsq_y, f_cb, tr_Q2;
+        
+        Qsq_x = Elastic_energy.Equal_constants_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        Qsq_y = Elastic_energy.Equal_constants_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+
+        f_cb = 2.0 * (Qsq_x + Qsq_y);
+
+        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
+
+        return k_e * f_cb;
+    }
+    public static double L4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
+                                int Nx, double dx, double dz, double l, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, Qsq_x, Qsq_z, f_cb, tr_Q2;
+        
+        Qsq_x = Elastic_energy.Equal_constants_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        Qsq_z = Elastic_energy.Equal_constants_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
+
+        f_cb = Qsq_x + Qsq_z;
+
+        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
+
+        return k_e * f_cb;
+    }
+    public static double L5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
+                                int Ny, double dy, double dz, double l, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, Qsq_y, Qsq_z, f_cb, tr_Q2;
+        
+        Qsq_y = Elastic_energy.Equal_constants_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+        Qsq_z = Elastic_energy.Equal_constants_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
+
+        f_cb = Qsq_y + Qsq_z;
+
+        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
+        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
+
+        return k_e * f_cb;
+    }
+
     public static double Compression(double l1, double l2, double l3, double l4, double l5, double q, double k_c, double xi, double xi_0)
     {
         double tr_Q2 = Analysis.TrQ_square(l1, l2, l3, l4, l5);

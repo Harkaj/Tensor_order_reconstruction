@@ -151,10 +151,10 @@ public class Lipid_bilayer : Q_tensor
 
     private void Output_directories()
     {
-        dir2.L = "Q";
-        dir2.L_n = "Q_n";
-        dir2.L_S = "Q_S";
-        dir2.L_beta = "Q_beta";
+        dir2.L = "L";
+        dir2.L_n = "L_n";
+        dir2.L_S = "L_S";
+        dir2.L_beta = "L_beta";
     }
 
     private void Q_type_setup(string sides)

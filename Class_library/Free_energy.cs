@@ -69,69 +69,6 @@ public static class Q_iteration
         });
     }
 
-    public static void Minimization(Q_tensor Q)
-    {
-        Parallel.For(0, Q.Nx, i => 
-        {
-            for (int j = 0; j < Q.Ny; j++)
-            {
-                for (int k = 0; k < Q.Nz; k++)
-                {
-                    if ((Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
-                    {
-                        Q.Q1_n[i, j, k] = Free_energy.Q1(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                        Q.Q2_n[i, j, k] = Free_energy.Q2(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                        Q.Q3_n[i, j, k] = Free_energy.Q3(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                        Q.Q4_n[i, j, k] = Free_energy.Q4(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                        Q.Q5_n[i, j, k] = Free_energy.Q5(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-
-                        continue;
-                    }
-                    switch (Q.Q_type[i, j, k])
-                    {
-                        case Q_tensor.B_FREE:
-                            Interface_interactions.Boundary_term_free(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, i, j, k, Q.Nx, Q.Ny, Q.Nz);
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            Q.Q1_n[i, j, k] = Free_energy.Q1(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                            Q.Q2_n[i, j, k] = Free_energy.Q2(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                            Q.Q3_n[i, j, k] = Free_energy.Q3(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                            Q.Q4_n[i, j, k] = Free_energy.Q4(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                            Q.Q5_n[i, j, k] = Free_energy.Q5(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-
-                            Interface_interactions.Surface_term_planar_degenerate_old(Q.Q2, Q.Q3, Q.Q2_n, Q.Q3_n, Q.Q2_i, Q.Q3_i, i, j, k, Q.P.t);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (Q.P.w < Parameters.w_c) 
-                            /*{
-                                Q1_n[i, j, k] = Q1[i, j, k];
-                                Q2_n[i, j, k] = Q2[i, j, k];
-                                Q3_n[i, j, k] = Q3[i, j, k];
-                                Q4_n[i, j, k] = Q4[i, j, k];
-                                Q5_n[i, j, k] = Q5[i, j, k];
-                            }
-                            else*/
-                            {
-                                Q.Q1_n[i, j, k] = Free_energy.Q1(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                                Q.Q2_n[i, j, k] = Free_energy.Q2(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                                Q.Q3_n[i, j, k] = Free_energy.Q3(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                                Q.Q4_n[i, j, k] = Free_energy.Q4(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-                                Q.Q5_n[i, j, k] = Free_energy.Q5(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
-
-                                Q.Q1_n[i, j, k] = (Q.Q1[i, j, k] + Q.P.w * Q.P.dz * Q.Q1_i[i, j, k]) / (1 + Q.P.w * Q.P.dz);
-                                Q.Q2_n[i, j, k] = (Q.Q2[i, j, k] + Q.P.w * Q.P.dz * Q.Q2_i[i, j, k]) / (1 + Q.P.w * Q.P.dz);
-                                Q.Q3_n[i, j, k] = (Q.Q3[i, j, k] + Q.P.w * Q.P.dz * Q.Q3_i[i, j, k]) / (1 + Q.P.w * Q.P.dz);
-                                Q.Q4_n[i, j, k] = (Q.Q4[i, j, k] + Q.P.w * Q.P.dz * Q.Q4_i[i, j, k]) / (1 + Q.P.w * Q.P.dz);
-                                Q.Q5_n[i, j, k] = (Q.Q5[i, j, k] + Q.P.w * Q.P.dz * Q.Q5_i[i, j, k]) / (1 + Q.P.w * Q.P.dz);
-                            }
-                            break;
-                    }
-                }
-            }
-        });
-    }
-
     public static int Minimization(Lipid_bilayer L)
     {
         int boom = 0;
@@ -214,58 +151,6 @@ public static class Q_iteration
                                 Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA, dt, gamma);
 
                                 Interface_interactions.Surface_term_weak(Q1, Q2, Q3, Q4, Q5, Q1_n, Q2_n, Q3_n, Q4_n, Q5_n, Q1_i, Q2_i, Q3_i, Q4_i, Q5_i, i, j, k, w, dz);
-                            }
-                            break;
-                    }
-                }
-            }
-        });
-    }
-
-    public static void Time_evolution(Q_tensor Q)
-    {
-        Parallel.For(0, Q.Nx, i => 
-        {
-            for (int j = 0; j < Q.Ny; j++)
-            {
-                for (int k = 0; k < Q.Nz; k++)
-                {
-                    if ((Q.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
-                    {
-                        Q.Q1_n[i, j, k] = Free_energy.Q1(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                        Q.Q2_n[i, j, k] = Free_energy.Q2(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                        Q.Q3_n[i, j, k] = Free_energy.Q3(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                        Q.Q4_n[i, j, k] = Free_energy.Q4(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                        Q.Q5_n[i, j, k] = Free_energy.Q5(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-
-                        continue;
-                    }
-                    switch (Q.Q_type[i, j, k])
-                    {
-                        case Q_tensor.B_FREE:
-                            Interface_interactions.Boundary_term_free(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, i, j, k, Q.Nx, Q.Ny, Q.Nz);
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            Q.Q1_n[i, j, k] = Free_energy.Q1(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                            Q.Q2_n[i, j, k] = Free_energy.Q2(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                            Q.Q3_n[i, j, k] = Free_energy.Q3(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                            Q.Q4_n[i, j, k] = Free_energy.Q4(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                            Q.Q5_n[i, j, k] = Free_energy.Q5(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-
-                            Interface_interactions.Surface_term_planar_degenerate_old(Q.Q2, Q.Q3, Q.Q2_n, Q.Q3_n, Q.Q2_i, Q.Q3_i, i, j, k, Q.P.t);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (Q.P.w > Parameters.w_c) { Interface_interactions.Surface_term_strong(Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, i, j, k); }
-                            else
-                            {
-                                Q.Q1_n[i, j, k] = Free_energy.Q1(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                                Q.Q2_n[i, j, k] = Free_energy.Q2(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                                Q.Q3_n[i, j, k] = Free_energy.Q3(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                                Q.Q4_n[i, j, k] = Free_energy.Q4(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-                                Q.Q5_n[i, j, k] = Free_energy.Q5(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.P.t, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-
-                                Interface_interactions.Surface_term_weak(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, i, j, k, Q.P.w, Q.P.dz);
                             }
                             break;
                     }
@@ -443,7 +328,7 @@ public static class Free_energy
         f_ec = Elastic_energy.Q1_chiral(Q4, Q5, Nx, Ny, C, i, j, k, dx, dy);
         f_ed = Coupling.Q(L1, L2, L3, L4, L5, L1, i, j, k, Nx, Ny, dx, dy, Q1[i, j, k], k_c, k_e, xi, xi_0);
         EL_en =  (f_c  + f_ed) * AA + (f_e + f_ec);
-        if (i == 2 && j == 2) { Console.WriteLine("Q {0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}", f_c, f_e, f_ec, f_ed); }
+        //if (i == 2 && j == 2) { Console.WriteLine("Q {0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}", f_c, f_e, f_ec, f_ed); }
         if (f_e > 10000.0) { boom++; }
         return Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, AA, kor);
     }
@@ -502,9 +387,9 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.Q(Q1, Q2, Q3, Q4, Q5, Q1, i, j, k, Nx, Ny, dx, dy, L1[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L1(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, dx, dy, dz, L1[i, j, k], k_c, k_e, xi, xi_0);
         EL_en =  f_c * AA + f_e + f_ed;
-        if (i == 2 && j == 2) { Console.WriteLine("L {0,8:F4}  {1,8:F4}  {2,8:F4} ", f_c, f_e, f_ed); }
+        //if (i == 2 && j == 2) { Console.WriteLine("L {0,8:F4}  {1,8:F4}  {2,8:F4} ", f_c, f_e, f_ed); }
 
         return Next_value.Q1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
     }
@@ -514,7 +399,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.Q(Q1, Q2, Q3, Q4, Q5, Q2, i, j, k, Nx, Ny, dx, dy, L2[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L2(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, dx, dy, L2[i, j, k], k_c, k_e, xi, xi_0);
         EL_en = f_c * AA + f_e + f_ed;
 
         return Next_value.Q2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
@@ -525,7 +410,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.Q(Q1, Q2, Q3, Q4, Q5, Q3, i, j, k, Nx, Ny, dx, dy, L3[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L3(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, dx, dy, L3[i, j, k], k_c, k_e, xi, xi_0);
         EL_en = f_c * AA + f_e + f_ed;
 
         return Next_value.Q3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
@@ -536,7 +421,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.Q(Q1, Q2, Q3, Q4, Q5, Q4, i, j, k, Nx, Ny, dx, dy, L4[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L4(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx, dz, L4[i, j, k], k_c, k_e, xi, xi_0);
         EL_en =  f_c * AA + f_e + f_ed;
 
         return Next_value.Q4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
@@ -547,7 +432,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.Q(Q1, Q2, Q3, Q4, Q5, Q5, i, j, k, Nx, Ny, dx, dy, L5[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L5(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dy, dz, L5[i, j, k], k_c, k_e, xi, xi_0);
         EL_en = f_c * AA + f_e + f_ed;
 
         return Next_value.Q5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);

@@ -13,11 +13,8 @@ public static class Iteration
     {
         string dir = IO_functions.Determine_minimization_method(file);
         Starting_output_setup(file, dir, Q);
-
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_start", ".txt", Q);
         Console.WriteLine("Running {0} method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
         Console.Write("Progress: [                    ]\rProgress: [");
-
         timer = new Stopwatch();
         timer.Start();
 
@@ -25,6 +22,9 @@ public static class Iteration
 
         for (int i = 0; i <= Q.P.itmax; i++)
         {
+            if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
+            if (Q.P.it_out > 0 && i % Q.P.it_out == 0) { System_state_output(dir, Q, i); }
+
             if (dir == "MINIMIZATION")
             {
                 Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
@@ -37,17 +37,13 @@ public static class Iteration
             }
             
             Tensor_field_arrays_clone(out Q.Q1, out Q.Q2, out Q.Q3, out Q.Q4, out Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n);
-
-            if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (Q.P.it_out > 0 && (i + 1) % Q.P.it_out == 0) { Snapshot_output(dir, Q, i); }
         }
 
         #endregion
 
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
-        Final_output(dir, Q);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "Tensors"), "Tensor_field_final", ".txt", Q);
+        System_state_output(dir, Q, Q.P.itmax);
     }
 
     public static void Lipids(Lipid_bilayer L, string file)
@@ -56,12 +52,10 @@ public static class Iteration
         string dir2 = IO_functions.Determine_minimization_method(file);
         dir = Path.Combine(dir, dir2);
         Starting_output_setup(file, dir, L);
-        System_functions.Delete_files(Path.Combine(dir, L.dir2.L), "*.txt");
+        Starting_output_setup_L(file,dir, L);
 
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), "Tensor_field_start", ".txt", L);
         Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
-
         timer = new Stopwatch();
         timer.Start();
 
@@ -70,23 +64,22 @@ public static class Iteration
 
         for (int i = 0; i <= L.P.itmax; i++)
         {
+            if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
+            if (L.P.it_out > 0 && i % L.P.it_out == 0) { System_state_output(dir, L, i); }
+
             if (dir.Contains("MINIMIZATION")) { boom = Q_iteration.Minimization(L); }
             if (dir.Contains("TIME_EVOLUTION")) { Q_iteration.Time_evolution(L); }
-            if (boom > 0) { Snapshot_output(dir, L, i); break; }
+            if (boom > 0) { System_state_output(dir, L, i); break; }
             
             Tensor_field_arrays_clone(out L.Q1, out L.Q2, out L.Q3, out L.Q4, out L.Q5, L.Q1_n, L.Q2_n, L.Q3_n, L.Q4_n, L.Q5_n);
             Tensor_field_arrays_clone(out L.L1, out L.L2, out L.L3, out L.L4, out L.L5, L.L1_n, L.L2_n, L.L3_n, L.L4_n, L.L5_n);
-
-            if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (L.P.it_out > 0 && (i + 1) % L.P.it_out == 0) { Snapshot_output(dir, L, i); }
         }
 
         #endregion
 
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
-        Final_output(dir, L);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, "QTensors"), Path.Combine(dir, "LTensors"), "Tensor_field_final", ".txt", L);
+        System_state_output(dir, L, L.P.itmax);
     }
 
     private static void Starting_output_setup(string file, string dir, Q_tensor Q)
@@ -116,27 +109,47 @@ public static class Iteration
         System_functions.Delete_files(Path.Combine(dir, Q.dir.S), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, Q.dir.beta), "*.txt");
     }
-    private static void Snapshot_output(string dir, Q_tensor Q, int i)
+    private static void Starting_output_setup_L(string file, string dir, Lipid_bilayer L)
     {
-        string filename = (i + 1).ToString();
+        System_functions.Check_directory_existence(Path.Combine(dir, L.dir2.L));
+        System_functions.Check_directory_existence(Path.Combine(dir, L.dir2.L_n));
+        System_functions.Check_directory_existence(Path.Combine(dir, L.dir2.L_S));
+        System_functions.Check_directory_existence(Path.Combine(dir, L.dir2.L_beta));
+
+        IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
+        if (!System_functions.Check_file_exists(Path.Combine(dir, L.dir2.L_S), "*.gp") || overwrite) 
+        {
+            IO_functions.GNUplot_points_2D(Path.Combine(dir, L.dir2.L_S), L.Nx, L.Ny); 
+        }
+        if (!System_functions.Check_file_exists(Path.Combine(dir, L.dir2.L_beta), "*.gp") || overwrite) 
+        {
+            IO_functions.GNUplot_points_2D(Path.Combine(dir, L.dir2.L_beta), L.Nx, L.Ny); 
+        }
+        if (!System_functions.Check_file_exists(Path.Combine(dir, L.dir2.L_n), "*.gp") || overwrite) 
+        {
+            IO_functions.GNUplot_director_field(Path.Combine(dir, L.dir2.L_n), plane, L.Nx, L.Ny, L.Nz, n_plane, skip_points); 
+        }
+
+        System_functions.Delete_files(Path.Combine(dir, L.dir2.L), "*.txt");
+        System_functions.Delete_files(Path.Combine(dir, L.dir2.L_n), "*.txt");
+        System_functions.Delete_files(Path.Combine(dir, L.dir2.L_S), "*.txt");
+        System_functions.Delete_files(Path.Combine(dir, L.dir2.L_beta), "*.txt");
+    }
+    private static void System_state_output(string dir, Q_tensor Q, int i)
+    {
+        string filename = i.ToString();
         IO_functions.Text_n_field(Path.Combine(dir, Q.dir.n), filename, ".txt", Q);
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, Q.dir.Q), filename, ".txt", Q);
         IO_functions.Text_critical_S(Path.Combine(dir, Q.dir.S), filename, ".txt", Q, Parameters.S_c);
         IO_functions.Text_critical_beta(Path.Combine(dir, Q.dir.beta), filename, ".txt", Q, Parameters.beta_c);
     }
-    private static void Snapshot_output(string dir, Lipid_bilayer L, int i)
+    private static void System_state_output(string dir, Lipid_bilayer L, int i)
     {
-        string filename = (i + 1).ToString();
-        IO_functions.Text_critical_S(Path.Combine(dir, L.dir.S), filename, ".txt", L, Parameters.S_c);
-        IO_functions.Text_critical_beta(Path.Combine(dir, L.dir.beta), filename, ".txt", L, Parameters.beta_c);
-        IO_functions.Text_Q_field_with_P(Path.Combine(dir, L.dir.Q), Path.Combine(dir, L.dir2.L), filename, ".txt", L);
+        string filename = i.ToString();
         IO_functions.Text_n_field(Path.Combine(dir, L.dir.n), Path.Combine(dir, L.dir2.L_n), filename, ".txt", L);
-    }
-    private static void Final_output(string dir, Q_tensor Q)
-    {
-        IO_functions.Text_critical_S(Path.Combine(dir, Q.dir.S), "S_final", ".txt", Q, Parameters.S_c);
-        IO_functions.Text_critical_beta(Path.Combine(dir, Q.dir.beta), "Beta_final", ".txt", Q, Parameters.beta_c);
-        IO_functions.Text_n_field(Path.Combine(dir, Q.dir.n), "Director_field_final", ".txt", Q);
+        IO_functions.Text_Q_field_with_P(Path.Combine(dir, L.dir.Q), Path.Combine(dir, L.dir2.L), filename, ".txt", L);
+        IO_functions.Text_critical_S(Path.Combine(dir, L.dir.S), Path.Combine(dir, L.dir2.L_S), filename, ".txt", L, Parameters.S_c);
+        IO_functions.Text_critical_beta(Path.Combine(dir, L.dir.beta), Path.Combine(dir, L.dir2.L_beta), filename, ".txt", L, Parameters.beta_c);
     }
 
     private static void Tensor_field_arrays_clone(out double[,,] Q1, out double[,,] Q2, out double[,,] Q3, out double[,,] Q4, out double[,,] Q5, 
