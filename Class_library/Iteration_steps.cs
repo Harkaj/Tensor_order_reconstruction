@@ -91,15 +91,15 @@ public static class Iteration
         System_functions.Check_directory_existence(Path.Combine(dir, Q.dir.beta));
 
         IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
-        if (!System_functions.Check_file_exists(Path.Combine(dir, Q.dir.S), "*.gp") || overwrite) 
+        if (!System_functions.Check_file_existence(Path.Combine(dir, Q.dir.S), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_points_2D(Path.Combine(dir, Q.dir.S), Q.Nx, Q.Ny); 
         }
-        if (!System_functions.Check_file_exists(Path.Combine(dir, Q.dir.beta), "*.gp") || overwrite) 
+        if (!System_functions.Check_file_existence(Path.Combine(dir, Q.dir.beta), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_points_2D(Path.Combine(dir, Q.dir.beta), Q.Nx, Q.Ny); 
         }
-        if (!System_functions.Check_file_exists(Path.Combine(dir, Q.dir.n), "*.gp") || overwrite) 
+        if (!System_functions.Check_file_existence(Path.Combine(dir, Q.dir.n), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_director_field(Path.Combine(dir, Q.dir.n), plane, Q.Nx, Q.Ny, Q.Nz, n_plane, skip_points); 
         }
@@ -117,15 +117,15 @@ public static class Iteration
         System_functions.Check_directory_existence(Path.Combine(dir, L.dir2.L_beta));
 
         IO_functions.Parse_output_settings(file, out bool overwrite, out string plane, out int n_plane, out int skip_points);
-        if (!System_functions.Check_file_exists(Path.Combine(dir, L.dir2.L_S), "*.gp") || overwrite) 
+        if (!System_functions.Check_file_existence(Path.Combine(dir, L.dir2.L_S), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_points_2D(Path.Combine(dir, L.dir2.L_S), L.Nx, L.Ny); 
         }
-        if (!System_functions.Check_file_exists(Path.Combine(dir, L.dir2.L_beta), "*.gp") || overwrite) 
+        if (!System_functions.Check_file_existence(Path.Combine(dir, L.dir2.L_beta), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_points_2D(Path.Combine(dir, L.dir2.L_beta), L.Nx, L.Ny); 
         }
-        if (!System_functions.Check_file_exists(Path.Combine(dir, L.dir2.L_n), "*.gp") || overwrite) 
+        if (!System_functions.Check_file_existence(Path.Combine(dir, L.dir2.L_n), "*.gp") || overwrite) 
         {
             IO_functions.GNUplot_director_field(Path.Combine(dir, L.dir2.L_n), plane, L.Nx, L.Ny, L.Nz, n_plane, skip_points); 
         }

@@ -38,7 +38,7 @@ public static class Condensation_energy
     public static double Q1_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
     {
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-        return -  t * q1 / 6.0 - (q1 * tr_Q2) / 2.0;
+        return - t * q1 / 6.0 - (q1 * tr_Q2) / 2.0;
     }
     public static double Q2_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
     {
@@ -937,7 +937,7 @@ public static class Coupling
 
         d_x = Calculus.D(L[im, j, k], L[ip, j, k], dx);
         d_y = Calculus.D(L[i, jm, k], L[i, jp, k], dy);
-        f_cb = k_e * (d_x + d_y);
+        f_cb = 0.0; //k_e * (d_x + d_y);
 
         tr_Q2 = Analysis.TrQ_square(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k]);
         f_cc = 2.0 * k_c * q * tr_Q2 * xi / xi_0;

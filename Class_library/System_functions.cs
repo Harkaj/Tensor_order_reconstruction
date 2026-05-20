@@ -61,7 +61,7 @@ public static class System_functions
     /// <param name="dir">Directory</param>
     /// <param name="pattern">Pattern (e.g. "*.txt" for all .txt files)</param>
     /// <returns></returns>
-    public static bool Check_file_exists(string dir, string pattern)
+    public static bool Check_file_existence(string dir, string pattern)
     {
         Check_directory_existence(dir);
         string[] files = Directory.GetFiles(dir, pattern);
