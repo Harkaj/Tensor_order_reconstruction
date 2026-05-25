@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 8, PATCH = 6;
+    const int MAJOR = 0, MINOR = 8, PATCH = 7;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);

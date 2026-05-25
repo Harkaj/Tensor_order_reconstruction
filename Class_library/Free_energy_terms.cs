@@ -35,34 +35,10 @@ public static class Condensation_energy
         return - t * q5 / 6.0 - q1 * q5 - q2 * q5 + q3 * q4 - q5 * tr_Q2 / 2.0;
     }
 
-    public static double Q1_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
+    public static double Quadratic(double q1, double q2, double q3, double q4, double q5, double q)
     {
         double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-        return -  t * q1 / 6.0 - (q1 * tr_Q2) / 2.0;
-    }
-    public static double Q2_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
-    {
-        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        return - t * q2 / 6.0 - (q2 * tr_Q2) / 2.0;
-    }
-    public static double Q3_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
-    {
-        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        return - t * q3 / 6.0 - (q3 * tr_Q2) / 2.0;
-    }
-    public static double Q4_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
-    {
-        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        return - t * q4 / 6.0 - (q4 * tr_Q2) / 2.0;
-    }
-    public static double Q5_quadratic(double q1, double q2, double q3, double q4, double q5, double t)
-    {
-        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
-
-        return - t * q5 / 6.0 - q5 * tr_Q2 / 2.0;
+        return q * (- 1.0 + 2.0 * q * tr_Q2);
     }
 
 }
@@ -536,7 +512,7 @@ public static class Elastic_energy
         return L1 * l1 + L2 * l2 / 6.0 + L3 * (l3_1 + l3_2);
     }
 
-    public static double Q1_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    public static double Q1_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, double AA, int i, int j, int k, double dx, double dy)
     {
         double q4_dy, q5_dx;
 
@@ -546,9 +522,9 @@ public static class Elastic_energy
         q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
         q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
 
-        return C * 6.0 * (q4_dy - q5_dx);
+        return C * Math.Sqrt(AA) * 6.0 * (q4_dy - q5_dx);
     }
-    public static double Q2_chiral(double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    public static double Q2_chiral(double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, double AA, int i, int j, int k, double dx, double dy, double dz)
     {
         double q3_dz, q4_dy, q5_dx;
 
@@ -560,9 +536,9 @@ public static class Elastic_energy
         q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
         q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
 
-        return C * 2.0 * (- 2.0 * q3_dz + q4_dy + q5_dx);
+        return C * Math.Sqrt(AA) * 2.0 * (- 2.0 * q3_dz + q4_dy + q5_dx);
     }
-    public static double Q3_chiral(double[,,] Q2, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    public static double Q3_chiral(double[,,] Q2, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, double C, double AA, int i, int j, int k, double dx, double dy, double dz)
     {
         double q2_dz, q4_dx, q5_dy;
 
@@ -574,9 +550,9 @@ public static class Elastic_energy
         q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
         q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
 
-        return C * 2.0 * (2.0 * q2_dz - q4_dx + q5_dy);
+        return C * Math.Sqrt(AA) * 2.0 * (2.0 * q2_dz - q4_dx + q5_dy);
     }
-    public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q5, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q5, int Nx, int Ny, int Nz, double C, double AA, int i, int j, int k, double dx, double dy, double dz)
     {
         double q1_dy, q2_dy, q3_dx, q5_dz;
 
@@ -589,9 +565,9 @@ public static class Elastic_energy
         q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
         q5_dz = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
 
-        return C * 2.0 * (- 3.0 * q1_dy - q2_dy + q3_dx - q5_dz);
+        return C * Math.Sqrt(AA) * 2.0 * (- 3.0 * q1_dy - q2_dy + q3_dx - q5_dz);
     }
-    public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, int Nx, int Ny, int Nz, double C, int i, int j, int k, double dx, double dy, double dz)
+    public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, int Nx, int Ny, int Nz, double C, double AA, int i, int j, int k, double dx, double dy, double dz)
     {
         double q1_dx, q2_dx, q3_dy, q4_dz;
 
@@ -604,10 +580,10 @@ public static class Elastic_energy
         q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
         q4_dz = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
 
-        return C * 2.0 * (3.0 * q1_dx - q2_dx - q3_dy + q4_dz);
+        return C * Math.Sqrt(AA) * 2.0 * (3.0 * q1_dx - q2_dx - q3_dy + q4_dz);
     }
 
-    public static double Q2_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    public static double Q2_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, double AA, int i, int j, int k, double dx, double dy)
     {
         double q4_dy, q5_dx;
 
@@ -617,9 +593,9 @@ public static class Elastic_energy
         q4_dy = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
         q5_dx = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
 
-        return C * 2.0 * (q4_dy + q5_dx);
+        return C * Math.Sqrt(AA) * 2.0 * (q4_dy + q5_dx);
     }
-    public static double Q3_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    public static double Q3_chiral(double[,,] Q4, double[,,] Q5, int Nx, int Ny, double C, double AA, int i, int j, int k, double dx, double dy)
     {
         double q4_dx, q5_dy;
 
@@ -629,9 +605,9 @@ public static class Elastic_energy
         q4_dx = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
         q5_dy = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
 
-        return C * 2.0 * (- q4_dx + q5_dy);
+        return C * Math.Sqrt(AA) * 2.0 * (- q4_dx + q5_dy);
     }
-    public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    public static double Q4_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, int Nx, int Ny, double C, double AA, int i, int j, int k, double dx, double dy)
     {
         double q1_dy, q2_dy, q3_dx;
 
@@ -642,9 +618,9 @@ public static class Elastic_energy
         q2_dy = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
         q3_dx = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
 
-        return C * 2.0 * (- 3.0 * q1_dy - q2_dy + q3_dx);
+        return C * Math.Sqrt(AA) * 2.0 * (- 3.0 * q1_dy - q2_dy + q3_dx);
     }
-    public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, int Nx, int Ny, double C, int i, int j, int k, double dx, double dy)
+    public static double Q5_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, int Nx, int Ny, double C, double AA, int i, int j, int k, double dx, double dy)
     {
         double q1_dx, q2_dx, q3_dy;
 
@@ -655,7 +631,7 @@ public static class Elastic_energy
         q2_dx = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
         q3_dy = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
 
-        return C * 2.0 * (2.0 * q1_dx - q2_dx + q3_dy);
+        return C * Math.Sqrt(AA) * 2.0 * (2.0 * q1_dx - q2_dx + q3_dy);
     }
 
 }
@@ -937,7 +913,7 @@ public static class Coupling
 
         d_x = Calculus.D(L[im, j, k], L[ip, j, k], dx);
         d_y = Calculus.D(L[i, jm, k], L[i, jp, k], dy);
-        f_cb = k_e * (d_x + d_y);
+        f_cb = 0.0; //k_e * (d_x + d_y);
 
         tr_Q2 = Analysis.TrQ_square(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k]);
         f_cc = 2.0 * k_c * q * tr_Q2 * xi / xi_0;
