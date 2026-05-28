@@ -389,12 +389,12 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_settings(string file, out bool new_Q, out string sides, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
+    public static void Parse_settings(string file, out bool insert, out bool new_Q, out string sides, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        new_Q = false; sides = ""; rho = 0.0;
+        new_Q = false; insert = false; sides = ""; rho = 0.0;
         k_c = 0.0; k_e = 0.0; xi = 0.0; xi_0 = 0.0;
 
         foreach (string line in File.ReadAllLines(file))
@@ -405,6 +405,9 @@ public static partial class IO_functions
             {
                 case "new_Q":
                     new_Q = bool.Parse(data[1]);
+                    break;
+                case "insert":
+                    insert = bool.Parse(data[1]);
                     break;
                 case "sides":
                     sides = data[1];
@@ -528,13 +531,13 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z)
+    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
         type = ""; size1 = 0; size2 = 0;
-        c_x = 0; c_y = 0; c_z = 0;
+        c_x = 0; c_y = 0; c_z = 0; N_points = 0;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -559,6 +562,9 @@ public static partial class IO_functions
                     break;
                 case "c_z":
                     c_z = int.Parse(data[1]);
+                    break;
+                case "N_points":
+                    N_points = int.Parse(data[1]);
                     break;
             }
             if (line == "...") { break; }
