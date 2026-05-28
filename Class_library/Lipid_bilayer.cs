@@ -117,11 +117,16 @@ public class Lipid_bilayer : Q_tensor
 
         #region Filling tensor array
         
-        IO_functions.Parse_settings(file_params, out bool new_Q, out string sides, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
+        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out string sides, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
         if (new_Q)
         {
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
             Q_type_setup(sides);
+            if (insert)
+            {
+                IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
+                Insert_setup(type, size1, size2, c_x, c_y, N_points, Nx, Ny);
+            }
             Q_type_cleanup();
             L_values_initialize();
         }
@@ -192,8 +197,42 @@ public class Lipid_bilayer : Q_tensor
         }
     }
 
+    private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int N_points, int Nx, int Ny)
+    {
+        int r_x, r_y;
+
+        switch (type)
+        {
+            case "POINT":
+                Q_type[c_x, c_y, 0] = FROZEN;
+                Q_type[c_x, c_y, 1] = FROZEN;
+                break;
+            case "POINTS_RANDOM":
+                for (int count = 0; count < N_points; count++)
+                {
+                    r_x = r.Next(Nx - size1);
+                    r_y = r.Next(Ny - size2);
+
+                    for (int i = 0; i < size1; i++)
+                    {
+                        for (int j = 0; j < size2; j++)
+                        {
+                            Q_type[r_x + i, r_y + j, 0] = FROZEN;
+                            Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                        }
+                    }
+                }
+                break;
+            default:
+                Q_type[c_x, c_y, 0] = FROZEN;
+                Q_type[c_x, c_y, 1] = FROZEN;
+                break;
+        }
+    }
+
     private void L_values_initialize()
     {
+        bool Q_is_zero;
         double theta = 0.0, phi = 0.0;
 
         for (int i = 0; i < this._Nx; i++)
@@ -204,18 +243,46 @@ public class Lipid_bilayer : Q_tensor
                 phi = Math.Atan2(j + 1, i + 1);
                 for (int k = 0; k < this._Nz; k++)
                 {
-                    Q1[i, j, k] = _rho_p * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                    Q2[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                    Q3[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                    Q4[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                    Q5[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    switch (this.Q_type[i, j, k] & (LC | B_FREE | B_PERIODIC | FROZEN))
+                    {
+                        case FROZEN:
+                            Q_is_zero = true;
+                            break;
+                        case LC:
+                        default:
+                            Q_is_zero = false;
+                            break;
+                    }
 
-                    L1[i, j, k] = 0.0; //_P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                    L2[i, j, k] = 0.0; //_P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                    L3[i, j, k] = 0.0; //_P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                    L4[i, j, k] = 0.0; //_P.tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                    L5[i, j, k] = 0.0; //_P.tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    if (Q_is_zero)
+                    {
+                        Q1[i, j, k] = 0.0;
+                        Q2[i, j, k] = 0.0;
+                        Q3[i, j, k] = 0.0;
+                        Q4[i, j, k] = 0.0;
+                        Q5[i, j, k] = 0.0;
 
+                        L1[i, j, k] = P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        L2[i, j, k] = P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        L3[i, j, k] = P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        L4[i, j, k] = P.tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        L5[i, j, k] = P.tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    }
+                    else
+                    {
+                        Q1[i, j, k] = _rho_p * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        Q2[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        Q3[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        Q4[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        Q5[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+
+                        L1[i, j, k] = 0.0; //_P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        L2[i, j, k] = 0.0; //_P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        L3[i, j, k] = 0.0; //_P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        L4[i, j, k] = 0.0; //_P.tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        L5[i, j, k] = 0.0; //_P.tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                    }
+                    
                     Q1_n[i, j, k] = Q1[i, j, k];
                     Q2_n[i, j, k] = Q2[i, j, k];
                     Q3_n[i, j, k] = Q3[i, j, k];
