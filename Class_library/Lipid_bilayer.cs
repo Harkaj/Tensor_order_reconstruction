@@ -276,11 +276,11 @@ public class Lipid_bilayer : Q_tensor
                         Q4[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
                         Q5[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
-                        L1[i, j, k] = 0.0; //_P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                        L2[i, j, k] = 0.0; //_P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                        L3[i, j, k] = 0.0; //_P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                        L4[i, j, k] = 0.0; //_P.tt * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                        L5[i, j, k] = 0.0; //_P.tt * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                        L1[i, j, k] = 0.0;
+                        L2[i, j, k] = 0.0;
+                        L3[i, j, k] = 0.0;
+                        L4[i, j, k] = 0.0;
+                        L5[i, j, k] = 0.0;
                     }
                     
                     Q1_n[i, j, k] = Q1[i, j, k];

@@ -146,9 +146,9 @@ public static partial class IO_functions
             writer.WriteLine("    filename=sprintf(\"GNUplot/%s.png\",substr(data,0,strlen(data)-4))");
             writer.WriteLine("    set output filename");
             writer.Write("    plot [0:{0}] [0:{1}] data using", N_1, N_2);
-            writer.Write(" (int(${0})=={3}?(int(${1})%{4}=={5}?(${1}-2*${2}):1/0):1/0):", axis_3, axis_1, n_proj_1, n_plane, skip_points, (int)(skip_points / 2));
-            writer.Write("(int(${0})%{2}=={3}?(${0}-2*${1}):1/0):", axis_2, n_proj_2, skip_points, (int)(skip_points / 2));
-            writer.WriteLine("(4*$4):(4*$5) with vectors nohead", n_proj_1, n_proj_2);
+            writer.Write(" (int(${0})=={3}?(int(${1})%{4}=={5}?(${1}-3*${2}):1/0):1/0):", axis_3, axis_1, n_proj_1, n_plane, skip_points, (int)(skip_points / 2));
+            writer.Write("(int(${0})%{2}=={3}?(${0}-3*${1}):1/0):", axis_2, n_proj_2, skip_points, (int)(skip_points / 2));
+            writer.WriteLine("(6*$4):(6*$5) with vectors nohead", n_proj_1, n_proj_2);
             writer.WriteLine("}");
         }
     }
