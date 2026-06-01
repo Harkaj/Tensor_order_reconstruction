@@ -139,7 +139,7 @@ public class Analysis
         return result;
     }
 
-    public static double Director_field(Q_tensor Q, int i, int j, int k, out double[] n)
+    public static double Director_field(Q_tensor Q, int i, int j, int k, out double[] n, int N_eigenvector)
     {
         double[,] matrix;
         double[] eigenvalues = new double[3];
@@ -153,9 +153,9 @@ public class Analysis
         S = TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
         S = Math.Sqrt(S) / Q.P.tt;
 
-        n[0] = eigenvectors[0, 2];
-        n[1] = eigenvectors[1, 2];
-        n[2] = eigenvectors[2, 2];
+        n[0] = eigenvectors[0, N_eigenvector];
+        n[1] = eigenvectors[1, N_eigenvector];
+        n[2] = eigenvectors[2, N_eigenvector];
 
         if (n[0] < 0.0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
 
@@ -163,7 +163,7 @@ public class Analysis
     }
 
 
-    public static double[] Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2)
+    public static double[] Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2, int N_eigenvector)
     {
         double[,] matrix;
         double[] eigenvalues = new double[3];
@@ -179,9 +179,9 @@ public class Analysis
         S[0] = TrQ_square(L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
         S[0] = Math.Sqrt(S[0]) / L.rho_p;
 
-        n1[0] = eigenvectors[0, 2];
-        n1[1] = eigenvectors[1, 2];
-        n1[2] = eigenvectors[2, 2];
+        n1[0] = eigenvectors[0, N_eigenvector];
+        n1[1] = eigenvectors[1, N_eigenvector];
+        n1[2] = eigenvectors[2, N_eigenvector];
 
         if (n1[0] < 0.0) { n1[0] = -n1[0]; n1[1] = -n1[1]; n1[2] = -n1[2]; }
 
@@ -196,9 +196,9 @@ public class Analysis
         S[1] = TrQ_square(L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k]);
         S[1] = Math.Sqrt(S[1]) / L.P.tt;
 
-        n2[0] = eigenvectors[0, 2];
-        n2[1] = eigenvectors[1, 2];
-        n2[2] = eigenvectors[2, 2];
+        n2[0] = eigenvectors[0, N_eigenvector];
+        n2[1] = eigenvectors[1, N_eigenvector];
+        n2[2] = eigenvectors[2, N_eigenvector];
 
         if (n2[0] < 0.0) { n2[0] = -n2[0]; n2[1] = -n2[1]; n2[2] = -n2[2]; }
 

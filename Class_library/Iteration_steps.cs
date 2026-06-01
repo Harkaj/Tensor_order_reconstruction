@@ -146,9 +146,9 @@ public static class Iteration
     private static void System_state_output(string dir, Lipid_bilayer L, int i)
     {
         string filename = i.ToString();
-        IO_functions.Text_n_field(Path.Combine(dir, L.dir.n), Path.Combine(dir, L.dir2.L_n), filename, ".txt", L);
+        IO_functions.Text_n_field(Path.Combine(dir, L.dir.n), Path.Combine(dir, L.dir2.L_n), filename, ".txt", L, 2);
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, L.dir.Q), Path.Combine(dir, L.dir2.L), filename, ".txt", L);
-        IO_functions.Text_critical_S(Path.Combine(dir, L.dir.S), Path.Combine(dir, L.dir2.L_S), filename, ".txt", L, Parameters.S_c);
+        IO_functions.Text_critical_S(Path.Combine(dir, L.dir.S), Path.Combine(dir, L.dir2.L_S), filename, ".txt", L, Parameters.S_c, 2);
         IO_functions.Text_critical_beta(Path.Combine(dir, L.dir.beta), Path.Combine(dir, L.dir2.L_beta), filename, ".txt", L, Parameters.beta_c);
     }
 
