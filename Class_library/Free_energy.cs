@@ -329,7 +329,7 @@ public static class Free_energy
         f_ed = Coupling.Q(L1, L2, L3, L4, L5, L1, i, j, k, Nx, Ny, dx, dy, Q1[i, j, k], k_c, k_e, xi, xi_0);
         f_ed = Coupling.Q1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], k_c, xi, xi_0);
         EL_en =  (f_c  + f_ed) + (f_e + f_ec) / AA;
-        if (i == 2 && j == 2) { Console.WriteLine("Q {0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}", f_c, f_e, f_ec, f_ed); }
+        //if (i == 2 && j == 2) { Console.WriteLine("Q {0,8:F4}  {1,8:F4}  {2,8:F4}  {3,8:F4}", f_c, f_e, f_ec, f_ed); }
         if (f_e > 100000.0) { boom++; }
         return Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], EL_en, t, dx, dy, AA, kor);
     }
@@ -392,7 +392,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.L1(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, dx, dy, dz, L1[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L1(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, Ny, dx, dy, dz, k_c, k_e, xi, xi_0);
         EL_en =  f_c * AA + f_e + f_ed;
         //if (i == 2 && j == 2) { Console.WriteLine("L {0,8:F4}  {1,8:F4}  {2,8:F4} ", f_c, f_e, f_ed); }
 
@@ -404,7 +404,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.L2(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, dx, dy, L2[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L2(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, Ny, dx, dy, k_c, k_e, xi, xi_0);
         EL_en = f_c * AA + f_e + f_ed;
 
         return Next_value.Q2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
@@ -415,7 +415,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.L3(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, dx, dy, L3[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L3(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, Ny, dx, dy, k_c, k_e, xi, xi_0);
         EL_en = f_c * AA + f_e + f_ed;
 
         return Next_value.Q3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
@@ -426,7 +426,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.L4(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx, dz, L4[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L4(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, dx, dz, k_c, k_e, xi, xi_0);
         EL_en =  f_c * AA + f_e + f_ed;
 
         return Next_value.Q4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
@@ -437,7 +437,7 @@ public static class Free_energy
         double f_c, f_e, f_ed, EL_en;
         f_c = Condensation_energy.Q5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
-        f_ed = Coupling.L5(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dy, dz, L5[i, j, k], k_c, k_e, xi, xi_0);
+        f_ed = Coupling.L5(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, dy, dz, k_c, k_e, xi, xi_0);
         EL_en = f_c * AA + f_e + f_ed;
 
         return Next_value.Q5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], EL_en, t, dx, dy, AA, kor);
