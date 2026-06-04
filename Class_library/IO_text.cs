@@ -129,7 +129,7 @@ public static partial class IO_functions
                 {
                     for (int k = 0; k < Q.Nz; k++)
                     {
-                        S = Analysis.Director_field(Q, i, j, k, out double[] n);
+                        S = Analysis.Director_field(Q, i, j, k, out double[] n, 2);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n[0], n[1], n[2], S);
                     }
                 }
@@ -137,7 +137,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Text_n_field(string dir1, string dir2, string filename, string extension, Lipid_bilayer L)
+    public static void Text_n_field(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, int N_eigenvector)
     {
         System_functions.Check_directory_existence(dir1);
         System_functions.Check_directory_existence(dir2);
@@ -155,7 +155,7 @@ public static partial class IO_functions
                     {
                         for (int k = 0; k < L.Nz; k++)
                         {
-                            S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2);
+                            S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2, N_eigenvector);
                             writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S[0]);
                             writer2.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}  {5,8:F4}  {6,8:F4}", i, j, k, n1[0], n1[1], n1[2], S[1]);
                         }
@@ -323,7 +323,7 @@ public static partial class IO_functions
                 {
                     for (int k = 0; k < Q.Nz; k++)
                     {
-                        S = Analysis.Director_field(Q, i, j, k, out double[] n);
+                        S = Analysis.Director_field(Q, i, j, k, out double[] n, 2);
                         if (S < val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                         //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
                     }
@@ -332,7 +332,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Text_critical_S(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, double val_critical)
+    public static void Text_critical_S(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, double val_critical, int N_eigenvector)
     {
         System_functions.Check_directory_existence(dir1);
         System_functions.Check_directory_existence(dir2);
@@ -349,7 +349,7 @@ public static partial class IO_functions
                     {
                         for (int k = 0; k < L.Nz; k++)
                         {
-                            S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2);
+                            S = Analysis.Director_field(L, i, j, k, out double[] n1, out double[] n2, N_eigenvector);
                             if (S[0] < val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                             if (S[1] < val_critical) { writer2.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                             //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);

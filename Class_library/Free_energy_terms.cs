@@ -73,34 +73,6 @@ public static class Elastic_energy
         return d_x + d_y;
     }
 
-    public static double Equal_constants_x(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, double dx)
-    {
-        double dq1, dq2, dq3, dq4, dq5;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-
-        dq1 = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
-        dq2 = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
-        dq3 = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
-        dq4 = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        dq5 = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-
-        return 3.0 * dq1 * dq1 + dq2 * dq2 + dq3 * dq3 + dq4 * dq4 + dq5 * dq5;
-    }
-    public static double Equal_constants_y(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Ny, double dy)
-    {
-        double dq1, dq2, dq3, dq4, dq5;
-
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        dq1 = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-        dq2 = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
-        dq3 = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
-        dq4 = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-        dq5 = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-
-        return 3.0 * dq1 * dq1 + dq2 * dq2 + dq3 * dq3 + dq4 * dq4 + dq5 * dq5;
-    }
     public static double Equal_constants_z(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nz, double dz)
     {
         double dq1, dq2, dq3, dq4, dq5;
@@ -752,19 +724,53 @@ public static class Interface_interactions
     {
         int i_n = i, j_n = j, k_n = k;
         if (i == 0) { i_n = 1; }
-        if (i == Nx) { i_n = Nx - 2; }
+        if (i == Nx - 1) { i_n = Nx - 2; }
 
         if (j == 0) { j_n = 1; }
-        if (j == Ny) { j_n = Ny - 2; }
+        if (j == Ny - 1) { j_n = Ny - 2; }
 
         if (k == 0) { k_n = 1; }
-        if (k == Nz) { k_n = Nz - 2; }
+        if (k == Nz - 1) { k_n = Nz - 2; }
 
         Q1_n[i, j, k] = Q1[i_n, j_n, k_n];
         Q2_n[i, j, k] = Q2[i_n, j_n, k_n];
         Q3_n[i, j, k] = Q3[i_n, j_n, k_n];
         Q4_n[i, j, k] = Q4[i_n, j_n, k_n];
         Q5_n[i, j, k] = Q5[i_n, j_n, k_n];
+    }
+
+    public static void Boundary_term_free(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz)
+    {
+        int i_n = i, j_n = j, k_n = k;
+        if (i == 0) { i_n = 1; }
+        if (i == Nx - 1) { i_n = Nx - 2; }
+
+        if (j == 0) { j_n = 1; }
+        if (j == Ny - 1) { j_n = Ny - 2; }
+
+        if (k == 0) { k_n = 1; }
+        if (k == Nz - 1) { k_n = Nz - 2; }
+
+        Q1[i, j, k] = Q1[i_n, j_n, k_n];
+        Q2[i, j, k] = Q2[i_n, j_n, k_n];
+        Q3[i, j, k] = Q3[i_n, j_n, k_n];
+        Q4[i, j, k] = Q4[i_n, j_n, k_n];
+        Q5[i, j, k] = Q5[i_n, j_n, k_n];
+    }
+    public static void Boundary_term_free(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny)
+    {
+        int i_n = i, j_n = j, k_n = k;
+        if (i == 0) { i_n = 1; }
+        if (i == Nx - 1) { i_n = Nx - 2; }
+
+        if (j == 0) { j_n = 1; }
+        if (j == Ny - 1) { j_n = Ny - 2; }
+
+        Q1[i, j, k] = Q1[i_n, j_n, k];
+        Q2[i, j, k] = Q2[i_n, j_n, k];
+        Q3[i, j, k] = Q3[i_n, j_n, k];
+        Q4[i, j, k] = Q4[i_n, j_n, k];
+        Q5[i, j, k] = Q5[i_n, j_n, k];
     }
 
     public static void Surface_term_strong(double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i, 
@@ -799,6 +805,214 @@ public static class Interface_interactions
 
         Q2_i[i, j, k] = Q2_n[i, j, k];
         Q3_i[i, j, k] = Q3_n[i, j, k];
+    }
+
+}
+
+public static class Coupling
+{
+    public static double Q(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] L, int i, int j, int k, 
+                                int Nx, int Ny, double dx, double dy, double q, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, d_x, d_y, tr_Q2;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        d_x = Calculus.D(L[im, j, k], L[ip, j, k], dx);
+        d_y = Calculus.D(L[i, jm, k], L[i, jp, k], dy);
+        f_cb = 0.0; //k_e * (d_x + d_y);
+
+        tr_Q2 = Analysis.TrQ_square(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k]);
+        f_cc = 2.0 * k_c * q * tr_Q2 * xi / xi_0;
+
+        return f_cb + f_cc;
+    }
+
+    public static double Q1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    {
+        double f_cb;
+        //double[] dL_x, dL_y, dL_z;
+        
+        f_cb = - 6.0 * L1[i, j, k] * L1[i, j, k] + 2.0 * L2[i, j, k] * L2[i, j, k] + 2.0 * L3[i, j, k] * L3 [i, j, k]- L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k];
+        /*
+        dL_x = DQ_x(L1, L2, L3, L4, L5, i, j, k, Nx, dx);
+        dL_y = DQ_y(L1, L2, L3, L4, L5, i, j, k, Ny, dy);
+        dL_z = DQ_z(L1, L2, L3, L4, L5, i, j, k, 2, dz);
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+        Analysis.Periodic_conditions(2, k, out int km, out int kp);
+
+        dq1_x = Calculus.D2(Q1[im, j, k], Q1[i, j, k], Q1[ip, j, k], dx);
+        dq1_y = Calculus.D2(Q1[i, jm, k], Q1[i, j, k], Q1[i, jp, k], dy);
+        dq1_z = Calculus.D2(Q1[i, j, k], Q1[i, j, k], Q1[i, j, kp], dz / 2.0);
+
+        f_cc = dq1_x * (2.0 * L1[i, j, k] + 2.0 * L2[i, j, k] + L3[i, j, k] + L4[i, j, k]) + dq1_y * (2.0 * L1[i, j, k] - 2.0 * L2[i, j, k] + L3[i, j, k] + L5[i, j, k]) + dq1_z * (- 4.0 * L1[i, j, k] + L4[i, j, k] + L5[i, j, k]);
+        f_cc += Q1[i, j, k] * (2.0 * dL_x[0] + 2.0 * dL_x[1] + dL_x[2] + dL_x[3]) + dq1_y * (2.0 * dL_y[0] - 2.0 * dL_y[1] + dL_y[2] + dL_y[4]) + dq1_z * (- 4.0 * dL_z[0] + dL_z[3] + dL_z[4]);
+        */
+        return k_c * f_cb * xi / xi_0;
+    }
+    public static double Q2(double[,,] L1, double[,,] L2, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    {
+        double f_cb;
+        
+        f_cb = 4.0 * L1[i, j, k] * L2[i, j, k] + L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k];
+        return k_c * f_cb * xi / xi_0;
+    }
+    public static double Q3(double[,,] L1, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    {
+        double f_cb;
+        
+        f_cb = 2.0 * (2.0 * L1[i, j, k] * L3[i, j, k] + L4[i, j, k] * L5[i, j, k]);
+        return k_c * f_cb * xi / xi_0;
+    }
+    public static double Q4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    {
+        double f_cb;
+
+        f_cb = 2.0 * (- L1[i, j, k] * L4[i, j, k] + L2[i, j, k] * L4[i, j, k] + L3[i, j, k] * L5[i, j, k]);
+        return k_c * f_cb * xi / xi_0;
+    }
+    public static double Q5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    {
+        double f_cb;
+
+        f_cb = 2.0 * (- L1[i, j, k] * L5[i, j, k] - L2[i, j, k] * L5[i, j, k] + L3[i, j, k] * L4[i, j, k]);
+        return k_c * f_cb * xi / xi_0;
+    }
+
+
+    public static double L1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l3, double l4, double l5,
+                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double dz, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, dQ_sq1, dQ_sq2, dQ_sq3;
+        double[] dQ_x, dQ_y, dQ_z;
+        
+        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+        dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
+
+        dQ_sq1 = DQ_product(dQ_x, dQ_x);
+        dQ_sq2 = DQ_product(dQ_y, dQ_y);
+        dQ_sq3 = DQ_product(dQ_z, dQ_z);
+        f_cb = dQ_sq1 + dQ_sq2 - 2.0 * dQ_sq3;
+
+        f_cc = 12.0 * Q1[i, j, k] * l1 + 4.0 * Q2[i, j, k] * l2 + 4.0 * Q3[i, j, k] * l3 - 2.0 * Q4[i, j, k] * l4 - 2.0 * Q5[i, j, k] * l5; 
+
+        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+    }
+    public static double L2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l4, double l5,
+                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, dQ_sq1, dQ_sq2;
+        double[] dQ_x, dQ_y;
+        
+        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+
+        dQ_sq1 = DQ_product(dQ_x, dQ_x);
+        dQ_sq2 = DQ_product(dQ_y, dQ_y);
+        f_cb = dQ_sq1 - dQ_sq2;
+
+        f_cc = 4.0 * Q1[i, j, k] * l2 + 4.0 * Q2[i, j, k] * l1 + 2.0 * Q4[i, j, k] * l4 - 2.0 * Q5[i, j, k] * l5;
+
+        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+    }
+    public static double L3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l3, double l4, double l5,
+                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, dQ_sq;
+        double[] dQ_x, dQ_y;
+        
+        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+
+        dQ_sq = DQ_product(dQ_x, dQ_y);
+        f_cb = 2.0 * dQ_sq;
+
+        f_cc = 4.0 * Q1[i, j, k] * l3 + 4.0 * Q3[i, j, k] * l1 + 2.0 * Q4[i, j, k] * l5 - 2.0 * Q5[i, j, k] * l4;
+
+        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+    }
+    public static double L4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l3, double l4, double l5,
+                            int i, int j, int k, int Nx, double dx, double dz, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, dQ_sq;
+        double[] dQ_x, dQ_z;
+        
+        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
+        dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
+
+        dQ_sq = DQ_product(dQ_x, dQ_z);
+        f_cb = 2.0 * dQ_sq;
+       
+        f_cc = - 2.0 * Q1[i, j, k] * l4 + 2.0 * Q2[i, j, k] * l4 + 2.0 * Q3[i, j, k] * l5 + 2.0 * Q4[i, j, k] * (l2 - l1) - 2.0 * Q5[i, j, k] * l3;
+
+        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+    }
+    public static double L5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l3, double l4, double l5,
+                            int i, int j, int k, int Ny, double dy, double dz, double k_c, double k_e, double xi, double xi_0)
+    {
+        double f_cc, f_cb, dQ_sq;
+        double[] dQ_y, dQ_z;
+        
+        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
+        dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
+
+        dQ_sq = DQ_product(dQ_y, dQ_z);
+        f_cb = 2.0 * dQ_sq;
+       
+        f_cc = - 2.0 * Q1[i, j, k] * l5 - 2.0 * Q2[i, j, k] * l5 + 2.0 * Q3[i, j, k] * l4 + 2.0 * Q4[i, j, k] * l3 - 2.0 * Q5[i, j, k] * (l2 + l1) ;
+
+        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+    }
+    
+    public static double[] DQ_x(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, double dx)
+    {
+        double[] dq = new double[5];
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+
+        dq[0] = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        dq[1] = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        dq[2] = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        dq[3] = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        dq[4] = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
+
+        return dq; 
+    }
+    public static double[] DQ_y(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Ny, double dy)
+    {
+        double[] dq = new double[5];
+
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+
+        dq[0] = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        dq[1] = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+        dq[2] = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+        dq[3] = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
+        dq[4] = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
+
+        return dq;
+    }
+    public static double[] DQ_z(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nz, double dz)
+    {
+        double[] dq = new double[5];
+
+        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
+
+        dq[0] = Calculus.D(Q1[i, j, k], Q1[i, j, kp], dz / 2.0);
+        dq[1] = Calculus.D(Q2[i, j, k], Q2[i, j, kp], dz / 2.0);
+        dq[2] = Calculus.D(Q3[i, j, k], Q3[i, j, kp], dz / 2.0);
+        dq[3] = Calculus.D(Q4[i, j, k], Q4[i, j, kp], dz / 2.0);
+        dq[4] = Calculus.D(Q5[i, j, k], Q5[i, j, kp], dz / 2.0);
+
+        return dq;
+    }
+    public static double DQ_product(double[] dq_1, double[] dq_2)
+    {
+        return 3.0 * dq_1[0] * dq_2[0] + dq_1[1] * dq_2[1] + dq_1[2] * dq_2[2] + dq_1[3] * dq_2[3] + dq_1[4] * dq_2[4];
     }
 
 }
@@ -899,206 +1113,4 @@ public static class Next_value
     }
     #endregion
 
-}
-
-public static class Coupling
-{
-    public static double Q(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] L, int i, int j, int k, 
-                                int Nx, int Ny, double dx, double dy, double q, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, d_x, d_y, tr_Q2;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        d_x = Calculus.D(L[im, j, k], L[ip, j, k], dx);
-        d_y = Calculus.D(L[i, jm, k], L[i, jp, k], dy);
-        f_cb = 0.0; //k_e * (d_x + d_y);
-
-        tr_Q2 = Analysis.TrQ_square(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k]);
-        f_cc = 2.0 * k_c * q * tr_Q2 * xi / xi_0;
-
-        return f_cb + f_cc;
-    }
-
-    public static double Q1(double l1, double l2, double l3, double l4, double l5, double k_c, double xi, double xi_0)
-    {
-        double f_cb;
-
-        f_cb = - 6.0 * l1 * l1 + 2.0 * l2 * l2 + 2.0 * l3 * l3 - l4 * l4 - l5 * l5;
-        return k_c * f_cb * xi / xi_0;
-    }
-    public static double Q2(double l1, double l2, double l4, double l5, double k_c, double xi, double xi_0)
-    {
-        double f_cb;
-
-        f_cb = 4.0 * l1 * l2 + l4 * l4 - l5 * l5;
-        return k_c * f_cb * xi / xi_0;
-    }
-    public static double Q3(double l1, double l3, double l4, double l5, double k_c, double xi, double xi_0)
-    {
-        double f_cb;
-
-        f_cb = 2.0 * (2.0 * l1 * l3 + l4 * l5);
-        return k_c * f_cb * xi / xi_0;
-    }
-    public static double Q4(double l1, double l2, double l3, double l4, double l5, double k_c, double xi, double xi_0)
-    {
-        double f_cb;
-
-        f_cb = 2.0 * (- l1 * l4 + l2 * l4 + l3 * l5);
-        return k_c * f_cb * xi / xi_0;
-    }
-    public static double Q5(double l1, double l2, double l3, double l4, double l5,  double k_c, double xi, double xi_0)
-    {
-        double f_cb;
-
-        f_cb = 2.0 * (- l1 * l5 - l2 * l5 + l3 * l4);
-        return k_c * f_cb * xi / xi_0;
-    }
-
-
-    public static double L1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
-                                int Nx, int Ny, double dx, double dy, double dz, double l, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, tr_Q2, dQ_sq1, dQ_sq2, dQ_sq3;
-        double[] dQ_x, dQ_y, dQ_z;
-        
-        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
-        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
-        dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
-
-        dQ_sq1 = DQ_product(dQ_x, dQ_x);
-        dQ_sq2 = DQ_product(dQ_y, dQ_y);
-        dQ_sq3 = DQ_product(dQ_z, dQ_z);
-        f_cb = dQ_sq1 + dQ_sq2 - 2.0 * dQ_sq3;
-
-        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
-        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
-
-        return k_e * f_cb;
-    }
-    public static double L2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
-                                int Nx, int Ny, double dx, double dy, double l, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, tr_Q2, dQ_sq1, dQ_sq2;
-        double[] dQ_x, dQ_y;
-        
-        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
-        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
-
-        dQ_sq1 = DQ_product(dQ_x, dQ_x);
-        dQ_sq2 = DQ_product(dQ_y, dQ_y);
-        f_cb = dQ_sq1 - dQ_sq2;
-
-        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
-        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
-
-        return k_e * f_cb;
-    }
-    public static double L3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
-                                int Nx, int Ny, double dx, double dy, double l, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, tr_Q2, dQ_sq;
-        double[] dQ_x, dQ_y;
-        
-        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
-        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
-
-        dQ_sq = DQ_product(dQ_x, dQ_y);
-        f_cb = 2.0 * dQ_sq;
-
-        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
-        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
-
-        return k_e * f_cb;
-    }
-    public static double L4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
-                                int Nx, double dx, double dz, double l, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, tr_Q2, dQ_sq;
-        double[] dQ_x, dQ_z;
-        
-        dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
-        dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
-
-        dQ_sq = DQ_product(dQ_x, dQ_z);
-        f_cb = 2.0 * dQ_sq;
-        
-        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
-        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
-
-        return k_e * f_cb;
-    }
-    public static double L5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, 
-                                int Ny, double dy, double dz, double l, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, tr_Q2, dQ_sq;
-        double[] dQ_y, dQ_z;
-        
-        dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
-        dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
-
-        dQ_sq = DQ_product(dQ_y, dQ_z);
-        f_cb = 2.0 * dQ_sq;
-        
-        tr_Q2 = Analysis.TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
-        f_cc = 2.0 * k_c * l * tr_Q2 * xi / xi_0;
-
-        return k_e * f_cb;
-    }
-    public static double[] DQ_x(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, double dx)
-    {
-        double[] dq = new double[5];
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-
-        dq[0] = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
-        dq[1] = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
-        dq[2] = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
-        dq[3] = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
-        dq[4] = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
-
-        return dq; 
-    }
-    public static double[] DQ_y(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Ny, double dy)
-    {
-        double[] dq = new double[5];
-
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        dq[0] = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
-        dq[1] = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
-        dq[2] = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
-        dq[3] = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
-        dq[4] = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
-
-        return dq;
-    }
-    public static double[] DQ_z(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nz, double dz)
-    {
-        double[] dq = new double[5];
-
-        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
-
-        dq[0] = Calculus.D(Q1[i, j, k], Q1[i, j, kp], dz / 2.0);
-        dq[1] = Calculus.D(Q2[i, j, k], Q2[i, j, kp], dz / 2.0);
-        dq[2] = Calculus.D(Q3[i, j, k], Q3[i, j, kp], dz / 2.0);
-        dq[3] = Calculus.D(Q4[i, j, k], Q4[i, j, kp], dz / 2.0);
-        dq[4] = Calculus.D(Q5[i, j, k], Q5[i, j, kp], dz / 2.0);
-
-        return dq;
-    }
-    public static double DQ_product(double[] dq_1, double[] dq_2)
-    {
-        
-        return 3.0 * dq_1[0] * dq_2[0] + dq_1[1] * dq_2[1] + dq_1[2] * dq_2[2] + dq_1[3] * dq_2[3] + dq_1[4] * dq_2[4];
-    }
-
-    public static double Compression(double l1, double l2, double l3, double l4, double l5, double q, double k_c, double xi, double xi_0)
-    {
-        double tr_Q2 = Analysis.TrQ_square(l1, l2, l3, l4, l5);
-        return 2.0 * k_c * q * tr_Q2 * xi / xi_0;
-    }
-    
 }
