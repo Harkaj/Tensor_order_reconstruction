@@ -60,42 +60,6 @@ public static class Iteration
         timer.Start();
 
         #region Iteration
-        int boom = 0;
-
-        for (int i = 0; i <= L.P.itmax; i++)
-        {
-            if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (L.P.it_out > 0 && i % L.P.it_out == 0) { System_state_output(dir, L, i); }
-
-            if (dir.Contains("MINIMIZATION")) { boom = Q_iteration.Minimization(L); }
-            if (dir.Contains("TIME_EVOLUTION")) { Q_iteration.Time_evolution(L); }
-            if (boom > 0) { System_state_output(dir, L, i); break; }
-            
-            Tensor_field_arrays_clone(out L.Q1, out L.Q2, out L.Q3, out L.Q4, out L.Q5, L.Q1_n, L.Q2_n, L.Q3_n, L.Q4_n, L.Q5_n);
-            Tensor_field_arrays_clone(out L.L1, out L.L2, out L.L3, out L.L4, out L.L5, L.L1_n, L.L2_n, L.L3_n, L.L4_n, L.L5_n);
-        }
-
-        #endregion
-
-        timer.Stop();
-        Console.WriteLine("] Time needed: " + timer.Elapsed);
-        System_state_output(dir, L, L.P.itmax);
-    }
-
-    public static void Lipids2(Lipid_bilayer L, string file)
-    {
-        string dir = "LIPIDS";
-        string dir2 = IO_functions.Determine_minimization_method(file);
-        dir = Path.Combine(dir, dir2);
-        Starting_output_setup(file, dir, L);
-        Starting_output_setup_L(file,dir, L);
-
-        Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
-        Console.Write("Progress: [                     ]\rProgress: [");
-        timer = new Stopwatch();
-        timer.Start();
-
-        #region Iteration
 
         for (int i = 0; i <= L.P.itmax; i++)
         {
