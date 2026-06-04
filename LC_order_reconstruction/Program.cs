@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 8, PATCH = 9;
+    const int MAJOR = 0, MINOR = 8, PATCH = 10;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -33,7 +33,7 @@ public class Program
                 break;
             case "2":
                 Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
-                Iteration.Lipids(L, "Parameters_lipids.yml");
+                Iteration.Lipids2(L, "Parameters_lipids.yml");
                 break;
             case "0":
                 Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
