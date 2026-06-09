@@ -3,7 +3,7 @@
 - elastic
     - ~~equal L~~
     - inequal L
-    - chiral
+    - ~~chiral~~
 - ~~field~~
 - boundary
     - ~~free~~
