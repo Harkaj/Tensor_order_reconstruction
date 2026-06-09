@@ -115,8 +115,115 @@ public static class Q_iteration
         });
     }
 
+    public static void Liquid_crystal(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
+                        double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n, double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i,
+                        int Nx, int Ny, int Nz, double t, double dx, double dy, double dz, double w, double[,,,] F, double EM_const, double AA, double kor, double dt, double gamma, string method)
+    {
+        #region Free energy calculation
+        Parallel.For(0, Nx, i => 
+        {
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    if ((Q_type[i, j, k] & (Q_tensor.FROZEN | Q_tensor.B_FREE)) != 0) { continue; }
+                    Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                    Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                    Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                    Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                    Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                }
+            }
+        });
+        #endregion
+
+        #region Next_step-Minimization
+        if (method == "MINIMIZATION")
+        {
+            Parallel.For(0, Nx, i => 
+            {
+                for (int j = 0; j < Ny; j++)
+                {
+                    for (int k = 0; k < Nz; k++)
+                    {
+                        if ((Q_type[i, j, k] & (Q_tensor.FROZEN | Q_tensor.B_FREE)) != 0) { continue; }
+                        Q1[i, j, k] = Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q1_n[i, j, k], t, dx, dy, dz, AA, kor);
+                        Q2[i, j, k] = Next_value.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q2_n[i, j, k], t, dx, dy, dz, AA, kor);
+                        Q3[i, j, k] = Next_value.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q3_n[i, j, k], t, dx, dy, dz, AA, kor);
+                        Q4[i, j, k] = Next_value.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q4_n[i, j, k], t, dx, dy, dz, AA, kor);
+                        Q5[i, j, k] = Next_value.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q5_n[i, j, k], t, dx, dy, dz, AA, kor);
+                    }
+                }
+            });
+        }
+        #endregion
+
+        #region Next_step-Time_evolution        
+        if (method == "TIME_EVOLUTION")
+        {
+            Parallel.For(0, Nx, i => 
+            {
+                for (int j = 0; j < Ny; j++)
+                {
+                    for (int k = 0; k < Nz; k++)
+                    {
+                        if ((Q_type[i, j, k] & (Q_tensor.FROZEN | Q_tensor.B_FREE)) != 0) { continue; }
+                        Q1[i, j, k] = Next_value.Time_evolution(Q1[i, j, k], Q1_n[i, j, k], dt, gamma);
+                        Q2[i, j, k] = Next_value.Time_evolution(Q2[i, j, k], Q2_n[i, j, k], dt, gamma);
+                        Q3[i, j, k] = Next_value.Time_evolution(Q3[i, j, k], Q3_n[i, j, k], dt, gamma);
+                        Q4[i, j, k] = Next_value.Time_evolution(Q4[i, j, k], Q4_n[i, j, k], dt, gamma);
+                        Q5[i, j, k] = Next_value.Time_evolution(Q5[i, j, k], Q5_n[i, j, k], dt, gamma);
+                    }
+                }
+            });
+        }
+        #endregion
+
+        #region Boundaries and interfaces
+        Parallel.For(0, Nx, i => 
+        {
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    switch (Q_type[i, j, k])
+                    {
+                        case Q_tensor.B_FREE:
+                            Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz);
+                            break;
+                        case Q_tensor.I_DEGENERATE:
+                            Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_i, Q3_i, i, j, k, t);
+                            break;
+                        case Q_tensor.I_PLANAR:
+                        case Q_tensor.I_HOMEOTROPIC:
+                            if (w < Parameters.w_c)
+                            {
+                                Q1[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
+                                Q2[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
+                                Q3[i, j, k] = (Q3[i, j, k] + w * dz * Q3_i[i, j, k]) / (1 + w * dz);
+                                Q4[i, j, k] = (Q4[i, j, k] + w * dz * Q4_i[i, j, k]) / (1 + w * dz);
+                                Q5[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
+                            }
+                            else
+                            {
+                                Q1[i, j, k] = Q1_i[i, j, k];
+                                Q2[i, j, k] = Q2_i[i, j, k];
+                                Q3[i, j, k] = Q3_i[i, j, k];
+                                Q4[i, j, k] = Q4_i[i, j, k];
+                                Q5[i, j, k] = Q5_i[i, j, k];
+                            }
+                            break;
+                    }
+                }
+            }
+        });
+        #endregion
+    }
+
     public static void Lipid_bilayer(Lipid_bilayer L, string method)
     {
+        #region Free energy calculation
+
         Parallel.For(0, L.Nx, i => 
         {
             for (int j = 0; j < L.Ny; j++)
@@ -143,7 +250,9 @@ public static class Q_iteration
             }
         });
 
-        #region Minimization
+        #endregion
+
+        #region Next_step-Minimization
         if (method == "MINIMIZATION")
         {
             Parallel.For(0, L.Nx, i => 
@@ -179,7 +288,7 @@ public static class Q_iteration
         }
         #endregion
 
-        #region Time_evolution
+        #region Next_step-Time_evolution
         else if (method == "TIME_EVOLUTION")
         {
             Parallel.For(0, L.Nx, i => 
@@ -337,6 +446,56 @@ public static class Free_energy
         return Next_value.Time_evolution(Q5[i, j, k], EL_en, dt, gamma);
     }
     
+    #endregion
+
+    #region Liquid crystal
+
+    public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
+                        int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA)
+    {
+        double f_c, f_e, f_f;
+        f_c = Condensation_energy.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        return f_c * AA + f_e + f_f * AA;
+    }
+    public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
+                        int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA)
+    {
+        double f_c, f_e, f_f;
+        f_c = Condensation_energy.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        return f_c * AA + f_e + f_f * AA;
+    }
+    public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
+                        int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA)
+    {
+        double f_c, f_e, f_f;
+        f_c = Condensation_energy.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
+        return f_c * AA + f_e + f_f * AA;
+    }
+    public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
+                        int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA)
+    {
+        double f_c, f_e, f_f;
+        f_c = Condensation_energy.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
+        return f_c * AA + f_e + f_f * AA;
+    }
+    public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
+                        int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA)
+    {
+        double f_c, f_e, f_f;
+        f_c = Condensation_energy.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], t);
+        f_e = Elastic_energy.Equal_constants(Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
+        return f_c * AA + f_e + f_f * AA;
+    }
+
     #endregion
 
     #region Lipids

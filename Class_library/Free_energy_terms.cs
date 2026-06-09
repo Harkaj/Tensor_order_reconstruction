@@ -792,6 +792,18 @@ public static class Interface_interactions
         Q3_i[i, j, k] = Q3_n[i, j, k];
     }
 
+    public static void Surface_term_planar_degenerate_old(double[,,] Q2, double[,,] Q3, double[,,] Q2_i, double[,,] Q3_i, int i, int j, int k, double t)
+    {
+        double dvafi = Math.Atan2(Q3[i, j, k], Q2[i, j, k]);
+        double tt = 1.0 + Math.Sqrt(1.0 - t);
+
+        Q2[i, j, k] = tt * Math.Cos(dvafi) / 2.0;
+        Q3[i, j, k] = tt * Math.Sin(dvafi) / 2.0;
+
+        Q2_i[i, j, k] = Q2[i, j, k];
+        Q3_i[i, j, k] = Q3[i, j, k];
+    }
+
 }
 
 public static class Coupling
