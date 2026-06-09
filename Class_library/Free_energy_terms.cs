@@ -37,7 +37,7 @@ public static class Condensation_energy
 
     public static double Quadratic(double q1, double q2, double q3, double q4, double q5, double q)
     {
-        double tr_Q2 = Analysis.Half_trQ_square(q1, q2, q3, q4, q5);
+        double tr_Q2 = Analysis.TrQ_square(q1, q2, q3, q4, q5);
         return q * (- 1.0 + 2.0 * tr_Q2);
     }
 
@@ -71,21 +71,6 @@ public static class Elastic_energy
         d_y = Calculus.D2(Q[i, jm, k], Q[i, j, k], Q[i, jp, k], dy);
 
         return d_x + d_y;
-    }
-
-    public static double Equal_constants_z(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nz, double dz)
-    {
-        double dq1, dq2, dq3, dq4, dq5;
-
-        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
-
-        dq1 = Calculus.D(Q1[i, j, k], Q1[i, j, kp], dz / 2.0);
-        dq2 = Calculus.D(Q2[i, j, k], Q2[i, j, kp], dz / 2.0);
-        dq3 = Calculus.D(Q3[i, j, k], Q3[i, j, kp], dz / 2.0);
-        dq4 = Calculus.D(Q4[i, j, k], Q4[i, j, kp], dz / 2.0);
-        dq5 = Calculus.D(Q5[i, j, k], Q5[i, j, kp], dz / 2.0);
-
-        return 3.0 * dq1 * dq1 + dq2 * dq2 + dq3 * dq3 + dq4 * dq4 + dq5 * dq5;
     }
     
     public static double Q1_not_setup_yet(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k,
@@ -832,10 +817,7 @@ public static class Coupling
     public static double Q1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
     {
         double f_cb;
-        //double[] dL_x, dL_y, dL_z;
-        
-        f_cb = - 6.0 * L1[i, j, k] * L1[i, j, k] + 2.0 * L2[i, j, k] * L2[i, j, k] + 2.0 * L3[i, j, k] * L3 [i, j, k]- L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k];
-        /*
+        /*double[] dL_x, dL_y, dL_z;
         dL_x = DQ_x(L1, L2, L3, L4, L5, i, j, k, Nx, dx);
         dL_y = DQ_y(L1, L2, L3, L4, L5, i, j, k, Ny, dy);
         dL_z = DQ_z(L1, L2, L3, L4, L5, i, j, k, 2, dz);
@@ -849,36 +831,37 @@ public static class Coupling
         dq1_z = Calculus.D2(Q1[i, j, k], Q1[i, j, k], Q1[i, j, kp], dz / 2.0);
 
         f_cc = dq1_x * (2.0 * L1[i, j, k] + 2.0 * L2[i, j, k] + L3[i, j, k] + L4[i, j, k]) + dq1_y * (2.0 * L1[i, j, k] - 2.0 * L2[i, j, k] + L3[i, j, k] + L5[i, j, k]) + dq1_z * (- 4.0 * L1[i, j, k] + L4[i, j, k] + L5[i, j, k]);
-        f_cc += Q1[i, j, k] * (2.0 * dL_x[0] + 2.0 * dL_x[1] + dL_x[2] + dL_x[3]) + dq1_y * (2.0 * dL_y[0] - 2.0 * dL_y[1] + dL_y[2] + dL_y[4]) + dq1_z * (- 4.0 * dL_z[0] + dL_z[3] + dL_z[4]);
-        */
+        f_cc += Q1[i, j, k] * (2.0 * dL_x[0] + 2.0 * dL_x[1] + dL_x[2] + dL_x[3]) + dq1_y * (2.0 * dL_y[0] - 2.0 * dL_y[1] + dL_y[2] + dL_y[4]) + dq1_z * (- 4.0 * dL_z[0] + dL_z[3] + dL_z[4]);*/
+
+        f_cb = (- 6.0 * L1[i, j, k] * L1[i, j, k] + 2.0 * L2[i, j, k] * L2[i, j, k] + 2.0 * L3[i, j, k] * L3 [i, j, k] - L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 12.0;
         return k_c * f_cb * xi / xi_0;
     }
     public static double Q2(double[,,] L1, double[,,] L2, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
     {
         double f_cb;
         
-        f_cb = 4.0 * L1[i, j, k] * L2[i, j, k] + L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k];
+        f_cb = L1[i, j, k] * L2[i, j, k] + (L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 4.0;
         return k_c * f_cb * xi / xi_0;
     }
     public static double Q3(double[,,] L1, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
     {
         double f_cb;
         
-        f_cb = 2.0 * (2.0 * L1[i, j, k] * L3[i, j, k] + L4[i, j, k] * L5[i, j, k]);
+        f_cb = L1[i, j, k] * L3[i, j, k] + L4[i, j, k] * L5[i, j, k] / 2.0;
         return k_c * f_cb * xi / xi_0;
     }
     public static double Q4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
     {
         double f_cb;
 
-        f_cb = 2.0 * (- L1[i, j, k] * L4[i, j, k] + L2[i, j, k] * L4[i, j, k] + L3[i, j, k] * L5[i, j, k]);
+        f_cb = (- L1[i, j, k] * L4[i, j, k] + L2[i, j, k] * L4[i, j, k] + L3[i, j, k] * L5[i, j, k]) / 2.0;
         return k_c * f_cb * xi / xi_0;
     }
     public static double Q5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
     {
         double f_cb;
 
-        f_cb = 2.0 * (- L1[i, j, k] * L5[i, j, k] - L2[i, j, k] * L5[i, j, k] + L3[i, j, k] * L4[i, j, k]);
+        f_cb = (- L1[i, j, k] * L5[i, j, k] - L2[i, j, k] * L5[i, j, k] + L3[i, j, k] * L4[i, j, k]) / 2.0;
         return k_c * f_cb * xi / xi_0;
     }
 
@@ -896,9 +879,9 @@ public static class Coupling
         dQ_sq1 = DQ_product(dQ_x, dQ_x);
         dQ_sq2 = DQ_product(dQ_y, dQ_y);
         dQ_sq3 = DQ_product(dQ_z, dQ_z);
-        f_cb = dQ_sq1 + dQ_sq2 - 2.0 * dQ_sq3;
+        f_cb = (dQ_sq1 + dQ_sq2 - 2.0 * dQ_sq3) / 6.0;
 
-        f_cc = 12.0 * Q1[i, j, k] * l1 + 4.0 * Q2[i, j, k] * l2 + 4.0 * Q3[i, j, k] * l3 - 2.0 * Q4[i, j, k] * l4 - 2.0 * Q5[i, j, k] * l5; 
+        f_cc = Q1[i, j, k] * l1 + (Q2[i, j, k] * l2 + Q3[i, j, k] * l3) / 3.0 - (Q4[i, j, k] * l4 - Q5[i, j, k] * l5) / 6.0; 
 
         return k_e * f_cb + k_c * f_cc * xi / xi_0;
     }
@@ -913,9 +896,9 @@ public static class Coupling
 
         dQ_sq1 = DQ_product(dQ_x, dQ_x);
         dQ_sq2 = DQ_product(dQ_y, dQ_y);
-        f_cb = dQ_sq1 - dQ_sq2;
+        f_cb = (dQ_sq1 - dQ_sq2) / 2.0;
 
-        f_cc = 4.0 * Q1[i, j, k] * l2 + 4.0 * Q2[i, j, k] * l1 + 2.0 * Q4[i, j, k] * l4 - 2.0 * Q5[i, j, k] * l5;
+        f_cc = Q1[i, j, k] * l2 + Q2[i, j, k] * l1 + (Q4[i, j, k] * l4 - Q5[i, j, k] * l5) / 2.0;
 
         return k_e * f_cb + k_c * f_cc * xi / xi_0;
     }
@@ -929,9 +912,9 @@ public static class Coupling
         dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
 
         dQ_sq = DQ_product(dQ_x, dQ_y);
-        f_cb = 2.0 * dQ_sq;
+        f_cb = dQ_sq;
 
-        f_cc = 4.0 * Q1[i, j, k] * l3 + 4.0 * Q3[i, j, k] * l1 + 2.0 * Q4[i, j, k] * l5 - 2.0 * Q5[i, j, k] * l4;
+        f_cc = Q1[i, j, k] * l3 + Q3[i, j, k] * l1 + (Q4[i, j, k] * l5 - Q5[i, j, k] * l4) / 2.0;
 
         return k_e * f_cb + k_c * f_cc * xi / xi_0;
     }
@@ -945,9 +928,9 @@ public static class Coupling
         dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
 
         dQ_sq = DQ_product(dQ_x, dQ_z);
-        f_cb = 2.0 * dQ_sq;
+        f_cb = dQ_sq;
        
-        f_cc = - 2.0 * Q1[i, j, k] * l4 + 2.0 * Q2[i, j, k] * l4 + 2.0 * Q3[i, j, k] * l5 + 2.0 * Q4[i, j, k] * (l2 - l1) - 2.0 * Q5[i, j, k] * l3;
+        f_cc = (- Q1[i, j, k] * l4 + Q2[i, j, k] * l4 + Q3[i, j, k] * l5 + Q4[i, j, k] * (l2 - l1) - Q5[i, j, k] * l3) / 2.0;
 
         return k_e * f_cb + k_c * f_cc * xi / xi_0;
     }
@@ -961,9 +944,9 @@ public static class Coupling
         dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
 
         dQ_sq = DQ_product(dQ_y, dQ_z);
-        f_cb = 2.0 * dQ_sq;
+        f_cb = dQ_sq;
        
-        f_cc = - 2.0 * Q1[i, j, k] * l5 - 2.0 * Q2[i, j, k] * l5 + 2.0 * Q3[i, j, k] * l4 + 2.0 * Q4[i, j, k] * l3 - 2.0 * Q5[i, j, k] * (l2 + l1) ;
+        f_cc = (- Q1[i, j, k] * l5 - Q2[i, j, k] * l5 + Q3[i, j, k] * l4 + Q4[i, j, k] * l3 - Q5[i, j, k] * (l2 + l1)) / 2.0;
 
         return k_e * f_cb + k_c * f_cc * xi / xi_0;
     }
