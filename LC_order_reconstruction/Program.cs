@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 8, PATCH = 11;
+    const int MAJOR = 0, MINOR = 9, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -18,12 +18,31 @@ public class Program
             
         if (args.Length < 1)
         {
-            Console.WriteLine("Please enter the file containing the system parameters");
-            Console.WriteLine("Please use form: LC_order_reconstruction.exe [Parameters_file] [Tensor_file (if used)]");
+            //Console.WriteLine("Please enter the file containing the system parameters");
+            //Console.WriteLine("Please use form: LC_order_reconstruction.exe [Parameters_file] [Tensor_file (if used)]");
             //return 1;
         }
+
+        string system = IO_functions.Determine_physical_system("Parameters_lipids.yml");
+        switch (system)
+        {
+            case "LIQUID_CRYSTAL":
+                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
+                Iteration.Liquid_crystal(Q, "Parameters.yml");
+                break;
+            case "LIPID_BILAYER":
+                Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
+                Iteration.Lipids(L, "Parameters_lipids.yml");
+                break;
+            case "TEST":
+                Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
+                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 50.0);
+                break;
+            default:
+                break;
+        }
         
-        Console.Write("Please choose which simulation to run (1 for Liquid crystals, 2 for Lipid bilayers, 0 is reserved for testing): ");
+        /*Console.Write("Please choose which simulation to run (1 for Liquid crystals, 2 for Lipid bilayers, 0 is reserved for testing): ");
         string selection = Console.ReadLine();
         switch (selection)
         {
@@ -41,7 +60,7 @@ public class Program
                 break;
             default:
                 break;
-        }
+        }*/
         
         return 0;
     }

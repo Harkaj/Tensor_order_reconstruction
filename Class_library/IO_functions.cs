@@ -571,6 +571,19 @@ public static partial class IO_functions
         }
     }
 
+    public static string Determine_physical_system(string file)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        foreach (string line in File.ReadLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data[0] == "system") { return data[1]; }
+            if (line == "...") { return ""; }
+        }
+        return "";
+    }
     public static string Determine_minimization_method(string file)
     {
         string[] data;
