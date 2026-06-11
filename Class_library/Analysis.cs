@@ -2,7 +2,7 @@
 
 namespace Class_library;
 
-public class Analysis
+public static class Analysis
 {
     public static void Periodic_conditions(int N, int i, out int im, out int ip)
     {
@@ -114,7 +114,7 @@ public class Analysis
     /// <returns></returns>
     public static double TrQ_cubed(double q1, double q2, double q3, double q4, double q5)
     {
-        return -3.0 * (2.0 * q1 * q1 * q1 - 2.0 * q3 * q4 * q5 + q2 * (q5 * q5 - q4 * q4) + q1 * (-2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5));
+        return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) + 2.0 * q3 * q4 * q5);
     }
 
     /// <summary>
@@ -128,15 +128,13 @@ public class Analysis
     /// <returns></returns>
     public static double Beta(double q1, double q2, double q3, double q4, double q5)
     {
-        double trQ2, trQ3, result;
+        double trQ2, trQ3;
 
         trQ2 = TrQ_square(q1, q2, q3, q4, q5);
         trQ3 = TrQ_cubed(q1, q2, q3, q4, q5);
 
-        if (trQ2 > 0.0) { result = 1.0 - (6.0 * trQ3 * trQ3) / (trQ2 * trQ2 * trQ2); }
-        else { result = 0.0; }
-
-        return result;
+        if (trQ2 > 0.0) { return 1.0 - (6.0 * trQ3 * trQ3) / (trQ2 * trQ2 * trQ2); }
+        else { return 0.0; }
     }
 
     public static double Director_field(Q_tensor Q, int i, int j, int k, out double[] n, int N_eigenvector)
@@ -224,6 +222,52 @@ public class Analysis
         matrix[2, 1] = q5;
         */
         return matrix;
+    }
+
+    public static double Energy_condensation(double q1, double q2, double q3, double q4, double q5, double t)
+    {
+        double trQ2, trQ3;
+
+        trQ2 = Half_trQ_square(q1, q2, q3, q4, q5);
+        trQ3 = TrQ_cubed(q1, q2, q3, q4, q5);
+
+        return t * trQ2 / 3.0 + 2.0 * trQ3 / 3.0 + trQ2 * trQ2 / 2.0;
+    }
+
+    public static double Energy_elastic_single_L(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz)
+    {
+        double dq1_x, dq1_y, dq1_z, dq2_x, dq2_y, dq2_z, dq3_x, dq3_y, dq3_z, dq4_x, dq4_y, dq4_z, dq5_x, dq5_y, dq5_z, dq1, dq2, dq3, dq4, dq5;
+
+        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
+        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
+        Analysis.Periodic_conditions(Nz, k, out int km, out int kp);
+
+        dq1_x = Calculus.D(Q1[im, j, k], Q1[ip, j, k], dx);
+        dq1_y = Calculus.D(Q1[i, jm, k], Q1[i, jp, k], dy);
+        dq1_z = Calculus.D(Q1[i, j, km], Q1[i, j, kp], dz);
+        dq1 = dq1_x * dq1_x + dq1_y * dq1_y + dq1_z * dq1_z;
+
+        dq2_x = Calculus.D(Q2[im, j, k], Q2[ip, j, k], dx);
+        dq2_y = Calculus.D(Q2[i, jm, k], Q2[i, jp, k], dy);
+        dq2_z = Calculus.D(Q2[i, j, km], Q2[i, j, kp], dz);
+        dq2 = dq2_x * dq2_x + dq2_y * dq2_y + dq2_z * dq2_z;
+
+        dq3_x = Calculus.D(Q3[im, j, k], Q3[ip, j, k], dx);
+        dq3_y = Calculus.D(Q3[i, jm, k], Q3[i, jp, k], dy);
+        dq3_z = Calculus.D(Q3[i, j, km], Q3[i, j, kp], dz);
+        dq3 = dq3_x * dq3_x + dq3_y * dq3_y + dq3_z * dq3_z;
+
+        dq4_x = Calculus.D(Q4[im, j, k], Q4[ip, j, k], dx);
+        dq4_y = Calculus.D(Q4[i, jm, k], Q4[i, jp, k], dy);
+        dq4_z = Calculus.D(Q4[i, j, km], Q4[i, j, kp], dz);
+        dq4 = dq4_x * dq4_x + dq4_y * dq4_y + dq4_z * dq4_z;
+
+        dq5_x = Calculus.D(Q5[im, j, k], Q5[ip, j, k], dx);
+        dq5_y = Calculus.D(Q5[i, jm, k], Q5[i, jp, k], dy);
+        dq5_z = Calculus.D(Q5[i, j, km], Q5[i, j, kp], dz);
+        dq5 = dq5_x * dq5_x + dq5_y * dq5_y + dq5_z * dq5_z;
+
+        return dq1 + dq2 + dq3 + dq4 + dq5;
     }
 
     public static double Splay_bend_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
