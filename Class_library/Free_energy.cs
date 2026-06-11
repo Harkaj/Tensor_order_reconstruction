@@ -126,17 +126,19 @@ public static class Q_iteration
             {
                 for (int k = 0; k < Nz; k++)
                 {
-                    if ((Q_type[i, j, k] & (Q_tensor.FROZEN | Q_tensor.B_FREE)) != 0) { continue; }
-                    Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
-                    Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
-                    Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
-                    Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
-                    Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                    if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                    {
+                        Q1_n[i, j, k] = Free_energy.Q1(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                        Q2_n[i, j, k] = Free_energy.Q2(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                        Q3_n[i, j, k] = Free_energy.Q3(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                        Q4_n[i, j, k] = Free_energy.Q4(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                        Q5_n[i, j, k] = Free_energy.Q5(Q1, Q2, Q3, Q4, Q5, i, j, k, t, Nx, Ny, Nz, dx, dy, dz, F, EM_const, AA);
+                    }
                 }
             }
         });
         #endregion
-
+        
         #region Next_step-Minimization
         if (method == "MINIMIZATION")
         {
@@ -146,19 +148,43 @@ public static class Q_iteration
                 {
                     for (int k = 0; k < Nz; k++)
                     {
-                        if ((Q_type[i, j, k] & (Q_tensor.FROZEN | Q_tensor.B_FREE)) != 0) { continue; }
-                        Q1[i, j, k] = Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q1_n[i, j, k], t, dx, dy, dz, AA, kor);
-                        Q2[i, j, k] = Next_value.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q2_n[i, j, k], t, dx, dy, dz, AA, kor);
-                        Q3[i, j, k] = Next_value.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q3_n[i, j, k], t, dx, dy, dz, AA, kor);
-                        Q4[i, j, k] = Next_value.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q4_n[i, j, k], t, dx, dy, dz, AA, kor);
-                        Q5[i, j, k] = Next_value.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q5_n[i, j, k], t, dx, dy, dz, AA, kor);
+                        if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                        {
+                            Q1[i, j, k] = Next_value.Q1(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q1_n[i, j, k], t, dx, dy, dz, AA, kor);
+                            Q2[i, j, k] = Next_value.Q2(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q2_n[i, j, k], t, dx, dy, dz, AA, kor);
+                            Q3[i, j, k] = Next_value.Q3(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q3_n[i, j, k], t, dx, dy, dz, AA, kor);
+                            Q4[i, j, k] = Next_value.Q4(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q4_n[i, j, k], t, dx, dy, dz, AA, kor);
+                            Q5[i, j, k] = Next_value.Q5(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k], Q5_n[i, j, k], t, dx, dy, dz, AA, kor);
+                            continue;
+                        }
+                        
+                        switch (Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz);
+                                break;
+                            case Q_tensor.I_DEGENERATE:
+                                Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_i, Q3_i, i, j, k, t);
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (w < Parameters.w_c)
+                                {
+                                    Q1[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
+                                    Q2[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
+                                    Q3[i, j, k] = (Q3[i, j, k] + w * dz * Q3_i[i, j, k]) / (1 + w * dz);
+                                    Q4[i, j, k] = (Q4[i, j, k] + w * dz * Q4_i[i, j, k]) / (1 + w * dz);
+                                    Q5[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
+                                }
+                                break;
+                        }
                     }
                 }
             });
         }
         #endregion
 
-        #region Next_step-Time_evolution        
+        #region Next_step-Time_evolution
         if (method == "TIME_EVOLUTION")
         {
             Parallel.For(0, Nx, i => 
@@ -167,59 +193,42 @@ public static class Q_iteration
                 {
                     for (int k = 0; k < Nz; k++)
                     {
-                        if ((Q_type[i, j, k] & (Q_tensor.FROZEN | Q_tensor.B_FREE)) != 0) { continue; }
-                        Q1[i, j, k] = Next_value.Time_evolution(Q1[i, j, k], Q1_n[i, j, k], dt, gamma);
-                        Q2[i, j, k] = Next_value.Time_evolution(Q2[i, j, k], Q2_n[i, j, k], dt, gamma);
-                        Q3[i, j, k] = Next_value.Time_evolution(Q3[i, j, k], Q3_n[i, j, k], dt, gamma);
-                        Q4[i, j, k] = Next_value.Time_evolution(Q4[i, j, k], Q4_n[i, j, k], dt, gamma);
-                        Q5[i, j, k] = Next_value.Time_evolution(Q5[i, j, k], Q5_n[i, j, k], dt, gamma);
+                        if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
+                        {
+                            Q1[i, j, k] = Next_value.Time_evolution(Q1[i, j, k], Q1_n[i, j, k], dt, gamma);
+                            Q2[i, j, k] = Next_value.Time_evolution(Q2[i, j, k], Q2_n[i, j, k], dt, gamma);
+                            Q3[i, j, k] = Next_value.Time_evolution(Q3[i, j, k], Q3_n[i, j, k], dt, gamma);
+                            Q4[i, j, k] = Next_value.Time_evolution(Q4[i, j, k], Q4_n[i, j, k], dt, gamma);
+                            Q5[i, j, k] = Next_value.Time_evolution(Q5[i, j, k], Q5_n[i, j, k], dt, gamma);
+                            continue;
+                        }
+                        switch (Q_type[i, j, k])
+                        {
+                            case Q_tensor.B_FREE:
+                                Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz);
+                                break;
+                            case Q_tensor.I_DEGENERATE:
+                                Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_i, Q3_i, i, j, k, t);
+                                break;
+                            case Q_tensor.I_PLANAR:
+                            case Q_tensor.I_HOMEOTROPIC:
+                                if (w < Parameters.w_c)
+                                {
+                                    Q1[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
+                                    Q2[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
+                                    Q3[i, j, k] = (Q3[i, j, k] + w * dz * Q3_i[i, j, k]) / (1 + w * dz);
+                                    Q4[i, j, k] = (Q4[i, j, k] + w * dz * Q4_i[i, j, k]) / (1 + w * dz);
+                                    Q5[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
+                                }
+                                break;
+                        }
                     }
                 }
             });
         }
         #endregion
-
-        #region Boundaries and interfaces
-        Parallel.For(0, Nx, i => 
-        {
-            for (int j = 0; j < Ny; j++)
-            {
-                for (int k = 0; k < Nz; k++)
-                {
-                    switch (Q_type[i, j, k])
-                    {
-                        case Q_tensor.B_FREE:
-                            Interface_interactions.Boundary_term_free(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz);
-                            break;
-                        case Q_tensor.I_DEGENERATE:
-                            Interface_interactions.Surface_term_planar_degenerate_old(Q2, Q3, Q2_i, Q3_i, i, j, k, t);
-                            break;
-                        case Q_tensor.I_PLANAR:
-                        case Q_tensor.I_HOMEOTROPIC:
-                            if (w < Parameters.w_c)
-                            {
-                                Q1[i, j, k] = (Q1[i, j, k] + w * dz * Q1_i[i, j, k]) / (1 + w * dz);
-                                Q2[i, j, k] = (Q2[i, j, k] + w * dz * Q2_i[i, j, k]) / (1 + w * dz);
-                                Q3[i, j, k] = (Q3[i, j, k] + w * dz * Q3_i[i, j, k]) / (1 + w * dz);
-                                Q4[i, j, k] = (Q4[i, j, k] + w * dz * Q4_i[i, j, k]) / (1 + w * dz);
-                                Q5[i, j, k] = (Q5[i, j, k] + w * dz * Q5_i[i, j, k]) / (1 + w * dz);
-                            }
-                            else
-                            {
-                                Q1[i, j, k] = Q1_i[i, j, k];
-                                Q2[i, j, k] = Q2_i[i, j, k];
-                                Q3[i, j, k] = Q3_i[i, j, k];
-                                Q4[i, j, k] = Q4_i[i, j, k];
-                                Q5[i, j, k] = Q5_i[i, j, k];
-                            }
-                            break;
-                    }
-                }
-            }
-        });
-        #endregion
     }
-
+    
     public static void Lipid_bilayer(Lipid_bilayer L, string method)
     {
         #region Free energy calculation
