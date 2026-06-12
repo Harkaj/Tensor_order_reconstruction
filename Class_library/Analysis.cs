@@ -234,7 +234,7 @@ public static class Analysis
         return t * trQ2 / 3.0 + 2.0 * trQ3 / 3.0 + trQ2 * trQ2 / 2.0;
     }
 
-    public static double Energy_elastic_single_L(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz)
+    public static double Energy_elastic_equal_L(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz)
     {
         double dq1_x, dq1_y, dq1_z, dq2_x, dq2_y, dq2_z, dq3_x, dq3_y, dq3_z, dq4_x, dq4_y, dq4_z, dq5_x, dq5_y, dq5_z, dq1, dq2, dq3, dq4, dq5;
 

@@ -808,25 +808,7 @@ public static class Interface_interactions
 
 public static class Coupling
 {
-    public static double Q(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] L, int i, int j, int k, 
-                                int Nx, int Ny, double dx, double dy, double q, double k_c, double k_e, double xi, double xi_0)
-    {
-        double f_cc, f_cb, d_x, d_y, tr_Q2;
-
-        Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
-        Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
-
-        d_x = Calculus.D(L[im, j, k], L[ip, j, k], dx);
-        d_y = Calculus.D(L[i, jm, k], L[i, jp, k], dy);
-        f_cb = 0.0; //k_e * (d_x + d_y);
-
-        tr_Q2 = Analysis.TrQ_square(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k]);
-        f_cc = 2.0 * k_c * q * tr_Q2 * xi / xi_0;
-
-        return f_cb + f_cc;
-    }
-
-    public static double Q1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    public static double Q1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
     {
         double f_cb;
         /*double[] dL_x, dL_y, dL_z;
@@ -846,35 +828,35 @@ public static class Coupling
         f_cc += Q1[i, j, k] * (2.0 * dL_x[0] + 2.0 * dL_x[1] + dL_x[2] + dL_x[3]) + dq1_y * (2.0 * dL_y[0] - 2.0 * dL_y[1] + dL_y[2] + dL_y[4]) + dq1_z * (- 4.0 * dL_z[0] + dL_z[3] + dL_z[4]);*/
 
         f_cb = (- 6.0 * L1[i, j, k] * L1[i, j, k] + 2.0 * L2[i, j, k] * L2[i, j, k] + 2.0 * L3[i, j, k] * L3 [i, j, k] - L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 12.0;
-        return k_c * f_cb * xi / xi_0;
+        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
     }
-    public static double Q2(double[,,] L1, double[,,] L2, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    public static double Q2(double[,,] L1, double[,,] L2, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
     {
         double f_cb;
         
         f_cb = L1[i, j, k] * L2[i, j, k] + (L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 4.0;
-        return k_c * f_cb * xi / xi_0;
+        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
     }
-    public static double Q3(double[,,] L1, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    public static double Q3(double[,,] L1, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
     {
         double f_cb;
         
         f_cb = L1[i, j, k] * L3[i, j, k] + L4[i, j, k] * L5[i, j, k] / 2.0;
-        return k_c * f_cb * xi / xi_0;
+        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
     }
-    public static double Q4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    public static double Q4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
     {
         double f_cb;
 
         f_cb = (- L1[i, j, k] * L4[i, j, k] + L2[i, j, k] * L4[i, j, k] + L3[i, j, k] * L5[i, j, k]) / 2.0;
-        return k_c * f_cb * xi / xi_0;
+        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
     }
-    public static double Q5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c, double xi, double xi_0)
+    public static double Q5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
     {
         double f_cb;
 
         f_cb = (- L1[i, j, k] * L5[i, j, k] - L2[i, j, k] * L5[i, j, k] + L3[i, j, k] * L4[i, j, k]) / 2.0;
-        return k_c * f_cb * xi / xi_0;
+        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
     }
 
 
@@ -1062,7 +1044,6 @@ public static class Next_value
     {
         return q + dt * 2.0 * EL_en / gamma;
     }
-
     #endregion
 
     #region Minimization lipids

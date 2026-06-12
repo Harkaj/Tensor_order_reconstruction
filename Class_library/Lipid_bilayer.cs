@@ -5,7 +5,7 @@ namespace Class_library;
 public class Lipid_bilayer : Q_tensor
 {
     #region Class parameters
-    private readonly double _rho, _rho_p, _xi, _xi_0, _k_c, _k_e;
+    private readonly double _L_over_Q, _L_0, _rho, _rho_p, _xi, _xi_0, _k_c, _k_e;
     public double[,,] L1, L2, L3, L4, L5, L1_n, L2_n, L3_n, L4_n, L5_n;
     public double[,,] C1, C2, C1_n, C2_n, S, S_n;
     public struct Dir2
@@ -16,6 +16,8 @@ public class Lipid_bilayer : Q_tensor
     #endregion
 
     #region Class gets
+    public double L_over_Q { get { return this._L_over_Q; } }
+    public double L_0 { get { return this._L_0; } }
     public double rho { get { return this._rho; } }
     public double rho_p { get { return this._rho_p; } }
     public double xi { get { return this._xi; } }
@@ -117,7 +119,7 @@ public class Lipid_bilayer : Q_tensor
 
         #region Filling tensor array
         
-        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out string sides, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
+        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out string sides, out _L_over_Q, out _L_0, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
         if (new_Q)
         {
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
@@ -240,7 +242,7 @@ public class Lipid_bilayer : Q_tensor
         {
             for (int j = 0; j < this._Ny; j++)
             {
-                theta = Math.Sqrt(i * i + j * j) * 0.5 * Math.PI / (_Nx + _Ny);
+                theta = Math.Sqrt(i * i + j * j) * 0.0 * Math.PI / (_Nx + _Ny);
                 phi = Math.Atan2(j + 1, i + 1);
                 for (int k = 0; k < this._Nz; k++)
                 {
