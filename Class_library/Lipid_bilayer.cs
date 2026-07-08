@@ -265,7 +265,7 @@ public class Lipid_bilayer : Q_tensor
                         Q4[i, j, k] = 0.0;
                         Q5[i, j, k] = 0.0;
 
-                        d_protein = 1.0;//r.NextDouble();
+                        d_protein = 0.8;//r.NextDouble();
 
                         L1[i, j, k] = d_protein * P.tt * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
                         L2[i, j, k] = d_protein * P.tt * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
