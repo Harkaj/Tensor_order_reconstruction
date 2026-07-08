@@ -247,11 +247,11 @@ public static class Q_iteration
                         L.Q4_n[i, j, k] = Free_energy.Q4(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.L_chiral, L.L_0, L.k_c, L.xi, L.xi_0);
                         L.Q5_n[i, j, k] = Free_energy.Q5(L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, L.L1, L.L2, L.L3, L.L4, L.L5, i, j, k, L.Nx, L.Ny, L.P.dx, L.P.dy, L.P.AA, L.P.L_chiral, L.L_0, L.k_c, L.xi, L.xi_0);
 
-                        L.L1_n[i, j, k] = Free_energy.L1(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
-                        L.L2_n[i, j, k] = Free_energy.L2(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
-                        L.L3_n[i, j, k] = Free_energy.L3(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
-                        L.L4_n[i, j, k] = Free_energy.L4(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
-                        L.L5_n[i, j, k] = Free_energy.L5(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
+                        L.L1_n[i, j, k] = Free_energy.L1(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_over_Q, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
+                        L.L2_n[i, j, k] = Free_energy.L2(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_over_Q, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
+                        L.L3_n[i, j, k] = Free_energy.L3(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_over_Q, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
+                        L.L4_n[i, j, k] = Free_energy.L4(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_over_Q, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
+                        L.L5_n[i, j, k] = Free_energy.L5(L.L1, L.L2, L.L3, L.L4, L.L5, L.Q1, L.Q2, L.Q3, L.Q4, L.Q5, i, j, k, L.Nx, L.Ny, L.Nz, L.P.dx, L.P.dy, L.P.dz, L.L_over_Q, L.L_0, L.P.t, L.P.AA, L.k_c, L.k_e, L.xi, L.xi_0);
                         
                         continue;
                     }
@@ -561,49 +561,49 @@ public static class Free_energy
     }
 
     public static double L1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
-                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
+                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_over_Q, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
     {
         double f_c, f_e, f_ed;
         f_c = Condensation_energy.Q1(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L1, i, j, k, Nx, Ny, Nz, dx, dy, dz);
         f_ed = Coupling.L1(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, Ny, dx, dy, dz, k_c, k_e, xi, xi_0);
-        return f_c * AA + f_e + f_ed;
+        return L_over_Q * (f_c * AA + f_e + f_ed);
     }
     public static double L2(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
-                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
+                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_over_Q, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
     {
         double f_c, f_e, f_ed;
         f_c = Condensation_energy.Q2(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L2, i, j, k, Nx, Ny, Nz, dx, dy, dz);
         f_ed = Coupling.L2(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, Ny, dx, dy, k_c, k_e, xi, xi_0);
-        return f_c * AA + f_e + f_ed;
+        return L_over_Q * (f_c * AA + f_e + f_ed);
     }
     public static double L3(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
-                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
+                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_over_Q, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
     {
         double f_c, f_e, f_ed;
         f_c = Condensation_energy.Q3(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L3, i, j, k, Nx, Ny, Nz, dx, dy, dz);
         f_ed = Coupling.L3(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, Ny, dx, dy, k_c, k_e, xi, xi_0);
-        return f_c * AA + f_e + f_ed;
+        return L_over_Q * (f_c * AA + f_e + f_ed);
     }
     public static double L4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
-                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
+                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_over_Q, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
     {
         double f_c, f_e, f_ed;
         f_c = Condensation_energy.Q4(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L4, i, j, k, Nx, Ny, Nz, dx, dy, dz);
         f_ed = Coupling.L4(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, dx, dz, k_c, k_e, xi, xi_0);
-        return f_c * AA + f_e + f_ed;
+        return L_over_Q * (f_c * AA + f_e + f_ed);
     }
     public static double L5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5,
-                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
+                        int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double L_over_Q, double L_0, double t, double AA, double k_c, double k_e, double xi, double xi_0)
     {
         double f_c, f_e, f_ed;
         f_c = Condensation_energy.Q5(L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], t);
         f_e = Elastic_energy.Equal_constants(L5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
         f_ed = Coupling.L5(Q1, Q2, Q3, Q4, Q5, L1[i, j, k], L2[i, j, k], L3[i, j, k], L4[i, j, k], L5[i, j, k], i, j, k, Nx, dy, dz, k_c, k_e, xi, xi_0);
-        return f_c * AA + f_e + f_ed;
+        return L_over_Q * (f_c * AA + f_e + f_ed);
     }
 
     #endregion

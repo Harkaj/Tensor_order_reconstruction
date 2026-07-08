@@ -591,6 +591,7 @@ public static partial class IO_functions
         }
         return "";
     }
+    
     public static string Determine_minimization_method(string file)
     {
         string[] data;
