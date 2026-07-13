@@ -255,7 +255,7 @@ public static partial class IO_functions
     /// <param name="delta_eps">Dielectric constant anisotropy</param>
     /// <param name="delta_mu">Diamagnetic constant anisotropy</param>
     public static void Parse_parameters(string file, out int itmax, out int it_out, out double eps, out double kor, out double R_min, out double R_max, out double a, out double t, 
-                                                out double w, out double dt, out double gamma, out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
+                                        out double w, out double dt, out double gamma, out double K1, out double K2, out double K3, out double L_chiral, out double delta_eps, out double delta_mu)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
@@ -389,12 +389,13 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_settings(string file, out bool insert, out bool new_Q, out string sides, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
+    public static void Parse_settings(string file, out bool insert, out bool new_Q, out string sides, out double L_over_Q, out double L_0, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        new_Q = false; insert = false; sides = ""; rho = 0.0;
+        new_Q = false; insert = false; sides = ""; 
+        L_over_Q = 0.0; L_0 = 0.0; rho = 0.0;
         k_c = 0.0; k_e = 0.0; xi = 0.0; xi_0 = 0.0;
 
         foreach (string line in File.ReadAllLines(file))
@@ -411,6 +412,12 @@ public static partial class IO_functions
                     break;
                 case "sides":
                     sides = data[1];
+                    break;
+                case "L_over_Q":
+                    L_over_Q = double.Parse(data[1]);
+                    break;
+                case "L_0":
+                    L_0 = double.Parse(data[1]);
                     break;
                 case "rho":
                     rho = double.Parse(data[1]);
@@ -584,6 +591,7 @@ public static partial class IO_functions
         }
         return "";
     }
+    
     public static string Determine_minimization_method(string file)
     {
         string[] data;

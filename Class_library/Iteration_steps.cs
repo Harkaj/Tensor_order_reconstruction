@@ -46,6 +46,35 @@ public static class Iteration
         System_state_output(dir, Q, Q.P.itmax);
     }
 
+    public static void Liquid_crystal2(Q_tensor Q, string file)
+    {
+        string dir = "TEST";
+        string dir2 = IO_functions.Determine_minimization_method(file);
+        dir = Path.Combine(dir, dir2);
+        Starting_output_setup(file, dir, Q);
+        Console.WriteLine("Running {0} (test) method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
+        Console.Write("Progress: [                    ]\rProgress: [");
+        timer = new Stopwatch();
+        timer.Start();
+
+        #region Iteration
+
+        for (int i = 0; i <= Q.P.itmax; i++)
+        {
+            if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
+            if (Q.P.it_out > 0 && i % Q.P.it_out == 0) { System_state_output(dir, Q, i); }
+
+            Q_iteration.Liquid_crystal(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
+                                    Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor, Q.P.dt, Q.P.gamma, dir2);
+        }
+
+        #endregion
+
+        timer.Stop();
+        Console.WriteLine("] Time needed: " + timer.Elapsed);
+        System_state_output(dir, Q, Q.P.itmax);
+    }
+
     public static void Lipids(Lipid_bilayer L, string file)
     {
         string dir = "LIPIDS";
