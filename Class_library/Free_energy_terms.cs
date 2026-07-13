@@ -808,9 +808,8 @@ public static class Interface_interactions
 
 public static class Coupling
 {
-    public static double Q1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
+    public static double Q1(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c)
     {
-        double f_cb;
         /*double[] dL_x, dL_y, dL_z;
         dL_x = DQ_x(L1, L2, L3, L4, L5, i, j, k, Nx, dx);
         dL_y = DQ_y(L1, L2, L3, L4, L5, i, j, k, Ny, dy);
@@ -827,36 +826,23 @@ public static class Coupling
         f_cc = dq1_x * (2.0 * L1[i, j, k] + 2.0 * L2[i, j, k] + L3[i, j, k] + L4[i, j, k]) + dq1_y * (2.0 * L1[i, j, k] - 2.0 * L2[i, j, k] + L3[i, j, k] + L5[i, j, k]) + dq1_z * (- 4.0 * L1[i, j, k] + L4[i, j, k] + L5[i, j, k]);
         f_cc += Q1[i, j, k] * (2.0 * dL_x[0] + 2.0 * dL_x[1] + dL_x[2] + dL_x[3]) + dq1_y * (2.0 * dL_y[0] - 2.0 * dL_y[1] + dL_y[2] + dL_y[4]) + dq1_z * (- 4.0 * dL_z[0] + dL_z[3] + dL_z[4]);*/
 
-        f_cb = (- 6.0 * L1[i, j, k] * L1[i, j, k] + 2.0 * L2[i, j, k] * L2[i, j, k] + 2.0 * L3[i, j, k] * L3 [i, j, k] - L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 12.0;
-        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
+        return k_c * k_c * (- 6.0 * L1[i, j, k] * L1[i, j, k] + 2.0 * L2[i, j, k] * L2[i, j, k] + 2.0 * L3[i, j, k] * L3 [i, j, k] - L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 12.0;
     }
-    public static double Q2(double[,,] L1, double[,,] L2, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
+    public static double Q2(double[,,] L1, double[,,] L2, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c)
     {
-        double f_cb;
-        
-        f_cb = L1[i, j, k] * L2[i, j, k] + (L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 4.0;
-        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
+        return k_c * k_c * (L1[i, j, k] * L2[i, j, k] + (L4[i, j, k] * L4[i, j, k] - L5[i, j, k] * L5[i, j, k]) / 4.0);
     }
-    public static double Q3(double[,,] L1, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
+    public static double Q3(double[,,] L1, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c)
     {
-        double f_cb;
-        
-        f_cb = L1[i, j, k] * L3[i, j, k] + L4[i, j, k] * L5[i, j, k] / 2.0;
-        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
+        return k_c * k_c * (L1[i, j, k] * L3[i, j, k] + L4[i, j, k] * L5[i, j, k] / 2.0);
     }
-    public static double Q4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
+    public static double Q4(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c)
     {
-        double f_cb;
-
-        f_cb = (- L1[i, j, k] * L4[i, j, k] + L2[i, j, k] * L4[i, j, k] + L3[i, j, k] * L5[i, j, k]) / 2.0;
-        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
+        return k_c * k_c * (- L1[i, j, k] * L4[i, j, k] + L2[i, j, k] * L4[i, j, k] + L3[i, j, k] * L5[i, j, k]) / 2.0;
     }
-    public static double Q5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double L_0, double k_c, double xi, double xi_0)
+    public static double Q5(double[,,] L1, double[,,] L2, double[,,] L3, double[,,] L4, double[,,] L5, int i, int j, int k, double k_c)
     {
-        double f_cb;
-
-        f_cb = (- L1[i, j, k] * L5[i, j, k] - L2[i, j, k] * L5[i, j, k] + L3[i, j, k] * L4[i, j, k]) / 2.0;
-        return L_0 * L_0 * k_c * f_cb * xi / xi_0;
+        return k_c * k_c * (- L1[i, j, k] * L5[i, j, k] - L2[i, j, k] * L5[i, j, k] + L3[i, j, k] * L4[i, j, k]) / 2.0;
     }
 
 

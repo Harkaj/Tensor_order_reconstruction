@@ -4,7 +4,6 @@ namespace Class_library;
 
 public class Q_tensor
 {
-    #region Class parameters and field arrays
     public const int LC = 1,
                      B_FREE = 2,
                      B_PERIODIC = 4,
@@ -13,6 +12,8 @@ public class Q_tensor
                      I_HOMEOTROPIC = 32,
                      FROZEN = 64;
 
+    
+    #region Class parameters and field arrays
     protected Parameters _P;
     protected Random r = new Random();
     protected readonly int _Nx, _Ny, _Nz;
@@ -506,6 +507,7 @@ public class Q_tensor
                     }
                 }
                 break;
+            case "TORUS":
             case "TORUS_HOMEOTROPIC":
                 for (int i = c_x - size1 - size2; i < c_x + size1 + size2; i++)
                 {
@@ -755,6 +757,11 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 phi = _phi0_bulk;
                 break;
+            case "PLANAR_TWIST":
+                double level = (double)(k / _Nz);
+                theta = Math.PI / 2.0;
+                phi = _phi0_lower * (1.0 - level) + _phi0_upper * level;
+                break;
             case "HOMEOTROPIC":
                 theta = 0.0;
                 phi = 0.0;
@@ -769,7 +776,7 @@ public class Q_tensor
                 phi = _phi0_lower;
                 for (int d = 0; d < defects.Length; d++) { phi += defects[d].d_m * Math.Atan2(j - defects[d].d_y, i - defects[d].d_x); }
                 break;
-            case "TWIST":
+            case "DEFECT_TWIST":
                 theta = Math.PI * k / Nz;
                 phi = -0.5 * Math.Atan2(j - defects[0].d_y, i - defects[0].d_x);
 
