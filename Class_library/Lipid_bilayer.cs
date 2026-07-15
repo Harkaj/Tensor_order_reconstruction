@@ -242,7 +242,7 @@ public class Lipid_bilayer : Q_tensor
         {
             for (int j = 0; j < this._Ny; j++)
             {
-                theta = Math.Sqrt(i * i + j * j) * 0.0 * Math.PI / (_Nx + _Ny);
+                theta = 0.0; //Math.Sqrt(i * i + j * j) * Math.PI / (_Nx + _Ny);
                 phi = Math.Atan2(j + 1, i + 1);
                 for (int k = 0; k < this._Nz; k++)
                 {

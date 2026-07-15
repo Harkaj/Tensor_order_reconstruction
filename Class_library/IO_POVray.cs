@@ -299,7 +299,7 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     /// <param name="datoteka">Input file</param>
     /// <param name="set">Set array determining colour</param>
-    public static void POVray_beta(StreamWriter writer, string[] datoteka, double[][][] set)
+    public static void POVray_beta(StreamWriter writer, string[] datoteka, double[,,] set)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -318,7 +318,7 @@ public static partial class IO_functions
 
             writer.WriteLine("  sphere {");
             writer.Write("           <{0},{1},{2}>, 2.5, 1.0 pigment ", x_i + 1, z_k, y_j + 1);
-            writer.WriteLine("{{rgb<{0:F2},0,{1:F2}>}}", (1.0 + set[x_i][y_j][z_k]), set[x_i][y_j][z_k]);
+            writer.WriteLine("{{rgb<{0:F2},0,{1:F2}>}}", (1.0 + set[x_i, y_j, z_k]), set[x_i, y_j, z_k]);
             writer.WriteLine("         }");
         }
 
