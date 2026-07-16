@@ -379,7 +379,7 @@ public static partial class IO_functions
     /// <param name="datoteka">Input file</param>
     /// <param name="factor">Display each factor point</param>
     /// <param name="N_r">Plane number</param>
-    /// <param name="plane_n">Plane (0-yz, 1-xz. 2-xy)</param>
+    /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
     public static void POVray_director_field(StreamWriter writer, string[] datoteka, int factor, int N_r, int plane_n)
     {
         string[] data;
@@ -439,8 +439,8 @@ public static partial class IO_functions
     /// <param name="zoom1">Zoomed in location in first direction</param>
     /// <param name="zoom2">Zoomed in location in second direction</param>
     /// <param name="N_r">Plane number</param>
-    /// <param name="plane_n">Plane (0-yz, 1-xz. 2-xy)</param>
-    public static void POVray_director_field(StreamWriter writer, string[] datoteka, int zoom1, int zoom2, int N_r, int plane_n)
+    /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
+    public static void POVray_director_field(StreamWriter writer, string[] datoteka, int zoom1, int zoom2, int zoom_size, int N_r, int plane_n)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -472,7 +472,7 @@ public static partial class IO_functions
             ii = int.Parse(data[axis1]);
             jj = int.Parse(data[axis2]);
 
-            if (ii > zoom1 && ii < zoom1 + 30 && jj > zoom2 && jj < zoom2 + 30)
+            if (ii > zoom1 && ii < zoom1 + zoom_size && jj > zoom2 && jj < zoom2 + zoom_size)
             {
                 n_img[0] = double.Parse(data[axis1 + 3]);
                 n_img[1] = double.Parse(data[axis2 + 3]);
@@ -520,5 +520,72 @@ public static partial class IO_functions
             writer.WriteLine("}");
         }
     }
-    
+
+    public static void POVray_output(string dir, string file, string file_params, string filename, bool two_D, bool beta, bool n, bool zoom_in, 
+                                    int factor, int N_r, int plane_n, int zoom1, int zoom2, int zoom_size)
+    {
+        System_functions.Check_directory_existence(dir);
+        string[] datoteka = File.ReadAllLines(file);
+        Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
+        {
+            if (two_D)
+            {
+                POVray_environment_orthographic(writer);
+                if (beta) { POVray_beta_2D(writer, datoteka); }
+                if (n) 
+                { 
+                    if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
+                    else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
+                }
+            }
+            else
+            {
+                POVray_environment_3D(writer, Nx, Ny, Nz);
+                if (beta) { POVray_beta(writer, datoteka); }
+                if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
+            }
+        }
+    }
+
+    public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir);
+        string filename = "Script_" + it.ToString() + ".pov";
+        double beta;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
+        {
+            POVray_environment_3D(writer);
+
+            writer.WriteLine("blob {");
+            writer.WriteLine("  threshold 0.9");
+
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+                        if (beta >= val_critical) 
+                        { 
+                            writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); 
+                            writer.WriteLine("  sphere {");
+                            writer.Write("           <{0},{1},{2}>, 2.5, 1.0 pigment ", i + 1, k, j + 1);
+                            writer.WriteLine("         }");
+                        }
+                    }
+                }
+            }
+
+            writer.WriteLine("   scale 1");
+            writer.WriteLine("   pigment {rgb <1,0,0>}");
+            writer.WriteLine("   finish { phong 0.8 }");
+            writer.WriteLine("}");
+            writer.WriteLine();
+        }
+    }
+
 }

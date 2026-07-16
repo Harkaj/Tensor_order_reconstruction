@@ -43,7 +43,6 @@ public static class System_functions
         StreamWriter sw = plot.StandardInput;
         sw.WriteLine("load '{0}'", gp_file);
         sw.Flush();
-
     }
 
     /// <summary>
@@ -67,6 +66,18 @@ public static class System_functions
         string[] files = Directory.GetFiles(dir, pattern);
         if (files.Length == 0) { return false; }
         return true;
+    }
+
+    /// <summary>
+    /// Checks if the file has a size larger than zero (in other words, if it's empty)
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <returns>True if file is empty, false otherwise</returns>
+    public static bool Check_is_file_empty(string file)
+    {
+        FileInfo info = new FileInfo(file);
+        if (info.Length == 0) { return true; }
+        return false;
     }
 
     /// <summary>

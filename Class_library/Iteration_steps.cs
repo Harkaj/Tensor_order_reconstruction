@@ -103,6 +103,7 @@ public static class Iteration
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
         System_state_output(dir, L, L.P.itmax);
+        Empty_file_cleanup(dir, L);
     }
 
     private static void Starting_output_setup(string file, string dir, Q_tensor Q)
@@ -131,6 +132,9 @@ public static class Iteration
         System_functions.Delete_files(Path.Combine(dir, Q.dir.n), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, Q.dir.S), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, Q.dir.beta), "*.txt");
+
+        IO_functions.Text_parameters_output(Path.Combine(dir, Q.dir.S), "Parameters.md", Q);
+        IO_functions.Text_parameters_output(Path.Combine(dir, Q.dir.beta), "Parameters.md", Q);
     }
     private static void Starting_output_setup_L(string file, string dir, Lipid_bilayer L)
     {
@@ -157,6 +161,9 @@ public static class Iteration
         System_functions.Delete_files(Path.Combine(dir, L.dir2.L_n), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, L.dir2.L_S), "*.txt");
         System_functions.Delete_files(Path.Combine(dir, L.dir2.L_beta), "*.txt");
+
+        IO_functions.Text_parameters_output(Path.Combine(dir, L.dir2.L_S), "Parameters.md", L);
+        IO_functions.Text_parameters_output(Path.Combine(dir, L.dir2.L_beta), "Parameters.md", L);
     }
     private static void System_state_output(string dir, Q_tensor Q, int i)
     {
@@ -173,6 +180,28 @@ public static class Iteration
         IO_functions.Text_Q_field_with_P(Path.Combine(dir, L.dir.Q), Path.Combine(dir, L.dir2.L), filename, ".txt", L);
         IO_functions.Text_critical_S(Path.Combine(dir, L.dir.S), Path.Combine(dir, L.dir2.L_S), filename, ".txt", L, Parameters.S_c, 2);
         IO_functions.Text_critical_beta(Path.Combine(dir, L.dir.beta), Path.Combine(dir, L.dir2.L_beta), filename, ".txt", L, Parameters.beta_c);
+    }
+    private static void Empty_file_cleanup(string dir, Q_tensor Q)
+    {
+        string[] files = Directory.GetFiles(Path.Combine(dir, Q.dir.S), "*.txt");
+        foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
+
+        files = Directory.GetFiles(Path.Combine(dir, Q.dir.beta), "*.txt");
+        foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
+    }
+    public static void Empty_file_cleanup(string dir, Lipid_bilayer L)
+    {
+        string[] files = Directory.GetFiles(Path.Combine(dir, L.dir.S), "*.txt"); 
+        foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
+
+        files = Directory.GetFiles(Path.Combine(dir, L.dir.beta), "*.txt");
+        foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
+
+        files = Directory.GetFiles(Path.Combine(dir, L.dir2.L_S), "*.txt");
+        foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
+
+        files = Directory.GetFiles(Path.Combine(dir, L.dir2.L_beta), "*.txt");
+        foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
     }
 
     private static void Tensor_field_arrays_clone(out double[,,] Q1, out double[,,] Q2, out double[,,] Q3, out double[,,] Q4, out double[,,] Q5, 
