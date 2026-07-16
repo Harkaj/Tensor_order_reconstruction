@@ -234,6 +234,48 @@ public static partial class IO_functions
         }
     }
 
+    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, 
+                                                    out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        two_D = false; beta = false; n = false; zoom_in = false;
+        factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom_size = 10;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "two_D":
+                    two_D = bool.Parse(data[1]);
+                    break;
+                case "beta":
+                    beta = bool.Parse(data[1]);
+                    break;
+                case "n":
+                    n = bool.Parse(data[1]);
+                    break;
+                case "zoom_in":
+                    zoom_in = bool.Parse(data[1]);
+                    break;
+                case "plane_n":
+                    plane_n = int.Parse(data[1]);
+                    break;
+                case "zoom1":
+                    zoom1 = int.Parse(data[1]);
+                    break;
+                case "zoom2":
+                    zoom2 = int.Parse(data[1]);
+                    break;
+                case "zoom_size":
+                    zoom_size = int.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
     /// <summary>
     /// Parse simulation parameters from input file
     /// </summary>

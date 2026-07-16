@@ -847,7 +847,7 @@ public static class Coupling
 
 
     public static double L1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l3, double l4, double l5,
-                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double dz, double k_c, double k_e, double xi, double xi_0)
+                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double dz, double k_c, double k_e)
     {
         double f_cc, f_cb, dQ_sq1, dQ_sq2, dQ_sq3;
         double[] dQ_x, dQ_y, dQ_z;
@@ -859,14 +859,14 @@ public static class Coupling
         dQ_sq1 = DQ_product(dQ_x, dQ_x);
         dQ_sq2 = DQ_product(dQ_y, dQ_y);
         dQ_sq3 = DQ_product(dQ_z, dQ_z);
-        f_cb = (dQ_sq1 + dQ_sq2 - 2.0 * dQ_sq3) / 6.0;
+        f_cb = 0.0;// (dQ_sq1 + dQ_sq2 - 2.0 * dQ_sq3) / 6.0;
 
         f_cc = Q1[i, j, k] * l1 + (Q2[i, j, k] * l2 + Q3[i, j, k] * l3) / 3.0 - (Q4[i, j, k] * l4 - Q5[i, j, k] * l5) / 6.0; 
 
-        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+        return k_e * f_cb + k_c * k_c * f_cc;
     }
     public static double L2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l4, double l5,
-                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double k_c, double k_e, double xi, double xi_0)
+                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double k_c, double k_e)
     {
         double f_cc, f_cb, dQ_sq1, dQ_sq2;
         double[] dQ_x, dQ_y;
@@ -876,14 +876,14 @@ public static class Coupling
 
         dQ_sq1 = DQ_product(dQ_x, dQ_x);
         dQ_sq2 = DQ_product(dQ_y, dQ_y);
-        f_cb = (dQ_sq1 - dQ_sq2) / 2.0;
+        f_cb = 0.0;// (dQ_sq1 - dQ_sq2) / 2.0;
 
         f_cc = Q1[i, j, k] * l2 + Q2[i, j, k] * l1 + (Q4[i, j, k] * l4 - Q5[i, j, k] * l5) / 2.0;
 
-        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+        return k_e * f_cb + k_c * k_c * f_cc;
     }
     public static double L3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l3, double l4, double l5,
-                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double k_c, double k_e, double xi, double xi_0)
+                            int i, int j, int k, int Nx, int Ny, double dx, double dy, double k_c, double k_e)
     {
         double f_cc, f_cb, dQ_sq;
         double[] dQ_x, dQ_y;
@@ -892,14 +892,14 @@ public static class Coupling
         dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
 
         dQ_sq = DQ_product(dQ_x, dQ_y);
-        f_cb = dQ_sq;
+        f_cb = 0.0;// dQ_sq;
 
         f_cc = Q1[i, j, k] * l3 + Q3[i, j, k] * l1 + (Q4[i, j, k] * l5 - Q5[i, j, k] * l4) / 2.0;
 
-        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+        return k_e * f_cb + k_c * k_c * f_cc;
     }
     public static double L4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l3, double l4, double l5,
-                            int i, int j, int k, int Nx, double dx, double dz, double k_c, double k_e, double xi, double xi_0)
+                            int i, int j, int k, int Nx, double dx, double dz, double k_c, double k_e)
     {
         double f_cc, f_cb, dQ_sq;
         double[] dQ_x, dQ_z;
@@ -907,15 +907,15 @@ public static class Coupling
         dQ_x = DQ_x(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, dx);
         dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
 
-        dQ_sq = DQ_product(dQ_x, dQ_z);
+        dQ_sq = 0.0;// DQ_product(dQ_x, dQ_z);
         f_cb = dQ_sq;
        
         f_cc = (- Q1[i, j, k] * l4 + Q2[i, j, k] * l4 + Q3[i, j, k] * l5 + Q4[i, j, k] * (l2 - l1) - Q5[i, j, k] * l3) / 2.0;
 
-        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+        return k_e * f_cb + k_c * k_c * f_cc;
     }
     public static double L5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, double l1, double l2, double l3, double l4, double l5,
-                            int i, int j, int k, int Ny, double dy, double dz, double k_c, double k_e, double xi, double xi_0)
+                            int i, int j, int k, int Ny, double dy, double dz, double k_c, double k_e)
     {
         double f_cc, f_cb, dQ_sq;
         double[] dQ_y, dQ_z;
@@ -923,12 +923,12 @@ public static class Coupling
         dQ_y = DQ_y(Q1, Q2, Q3, Q4, Q5, i, j, k, Ny, dy);
         dQ_z = DQ_z(Q1, Q2, Q3, Q4, Q5, i, j, k, 2, dz);
 
-        dQ_sq = DQ_product(dQ_y, dQ_z);
+        dQ_sq = 0.0;// DQ_product(dQ_y, dQ_z);
         f_cb = dQ_sq;
        
         f_cc = (- Q1[i, j, k] * l5 - Q2[i, j, k] * l5 + Q3[i, j, k] * l4 + Q4[i, j, k] * l3 - Q5[i, j, k] * (l2 + l1)) / 2.0;
 
-        return k_e * f_cb + k_c * f_cc * xi / xi_0;
+        return k_e * f_cb + k_c * k_c * f_cc;
     }
     
     public static double[] DQ_x(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, double dx)
