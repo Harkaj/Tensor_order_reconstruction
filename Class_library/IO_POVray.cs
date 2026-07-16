@@ -521,30 +521,42 @@ public static partial class IO_functions
         }
     }
 
-    public static void POVray_output(string dir, string file, string file_params, string filename, bool two_D, bool beta, bool n, bool zoom_in, 
-                                    int factor, int N_r, int plane_n, int zoom1, int zoom2, int zoom_size)
+    public static void POVray_output(string dir, string[] files, string file_params, string file_POVray)
     {
         System_functions.Check_directory_existence(dir);
-        string[] datoteka = File.ReadAllLines(file);
-        Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
+        System_functions.Delete_files(dir, "*.pov");
 
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
+        POVray_ini_script(dir, files.Length - 1);
+        Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
+        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+
+        string add0, filename;
+        for (int i = 0; i < files.Length; i++)
         {
-            if (two_D)
+            if (i < 10) { add0 = "00"; }
+            else if (i < 100) { add0 = "0"; }
+            else { add0 = ""; }
+
+            string[] datoteka = File.ReadAllLines(files[i]);
+            filename = "Script" + add0 + i.ToString() + ".pov";
+            using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
             {
-                POVray_environment_orthographic(writer);
-                if (beta) { POVray_beta_2D(writer, datoteka); }
-                if (n) 
-                { 
-                    if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
-                    else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
+                if (two_D)
+                {
+                    POVray_environment_orthographic(writer);
+                    if (beta) { POVray_beta_2D(writer, datoteka); }
+                    if (n) 
+                    { 
+                        if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
+                        else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
+                    }
                 }
-            }
-            else
-            {
-                POVray_environment_3D(writer, Nx, Ny, Nz);
-                if (beta) { POVray_beta(writer, datoteka); }
-                if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
+                else
+                {
+                    POVray_environment_3D(writer, Nx, Ny, Nz);
+                    if (beta) { POVray_beta(writer, datoteka); }
+                    if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
+                }
             }
         }
     }
