@@ -174,7 +174,11 @@ public class Q_tensor
     
     public Q_tensor(string file_params, string file)
     {
-        IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz);
+        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
+                                    out string bulk, out string upper, out string lower, out string sides, out _phi0_bulk, out _phi0_upper, out _phi0_lower);
+        
+        if (new_Q) { IO_functions.Parse_system_size(file, out _Nx, out _Ny, out _Nz); }
+        else { IO_functions.Parse_system_size(file_params, out _Nx, out _Ny, out _Nz); }
         this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
         
         #region Tensor field arrays
@@ -207,9 +211,6 @@ public class Q_tensor
 
         #region Boundary and interface settings
 
-        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
-                                    out string bulk, out string upper, out string lower, out string sides, out _phi0_bulk, out _phi0_upper, out _phi0_lower);
-        
         if (E_val != 0.0)
         {
             IO_functions.Parse_field_settings(file_params, 0, out bool is_homogeneous, out double E_theta, out double E_phi);

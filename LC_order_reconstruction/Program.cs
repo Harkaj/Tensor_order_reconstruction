@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 9, PATCH = 3;
+    const int MAJOR = 0, MINOR = 9, PATCH = 4;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -27,7 +27,7 @@ public class Program
         switch (system)
         {
             case "LIQUID_CRYSTAL":
-                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
+                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Q", "1000.txt"));
                 Iteration.Liquid_crystal(Q, "Parameters.yml");
                 break;
             case "LIPID_BILAYER":
@@ -37,18 +37,7 @@ public class Program
             case "POVRAY":
                 string[] files = Directory.GetFiles("betas", "*.txt");
                 string[] file_params = Directory.GetFiles("betas", "*.md");
-                IO_functions.Parse_POVray_output_settings("POVray.yml", out bool two_D, out bool beta, out bool n, out bool zoom_in, 
-                                                    out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-                System_functions.Delete_files("POVray", "*.pov");
-                
-                int count = 1;
-                foreach (string file in files)
-                {
-                    string filename = "Script_" + count.ToString() + ".pov";
-                    IO_functions.POVray_output("POVray", file, file_params[0], filename, two_D, beta, n, zoom_in, factor, N_r, plane_n, zoom1, zoom2, zoom_size);
-                    count++;
-                }
-                
+                IO_functions.POVray_output("POVray", files, file_params[0], "POVray.yml");
                 break;
             case "TEST":
                 Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
