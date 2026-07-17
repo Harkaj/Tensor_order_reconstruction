@@ -23,7 +23,7 @@ public class Program
             //return 1;
         }
 
-        string system = IO_functions.Determine_physical_system("Parameters.yml");
+        string system = IO_functions.Determine_physical_system("Test.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
@@ -40,7 +40,7 @@ public class Program
                 IO_functions.POVray_output("POVray", files, file_params[0], "POVray.yml");
                 break;
             case "TEST":
-                Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
+                Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("TEST", "rezultat.txt"));
                 IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 50.0);
                 break;
             default:

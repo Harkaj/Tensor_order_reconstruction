@@ -337,7 +337,7 @@ public static class Analysis
         return q1 + q2 + q3 + q4 + q5;
     }
 
-    public static double Twist_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double q0)
+    public static double Twist_parameter_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double q0)
     {
         double nonchiral = Twist_parameter(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
         double tr_Q2 = TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);

@@ -37,6 +37,36 @@ public static partial class IO_functions
     }
 
     /// <summary>
+    /// Determines size of 3D array from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <param name="Nx">Output size in x</param>
+    /// <param name="Ny">Output size in y</param>
+    /// <param name="Nz">Output size in z</param>
+    public static void Determine_size_3D(string file, out int Nx, out int  Ny, out int Nz)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+        string[] datoteka = File.ReadAllLines(file);
+        int ii, jj, kk;
+
+        Nx = 0; Ny = 0; Nz = 0;
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+
+            if (ii > Nx) { Nx = ii; }
+            if (jj > Ny) { Ny = jj; }
+            if (kk > Nz) { Nz = kk; }
+        }
+        Nx++; Ny++; Nz++;
+    }
+
+    /// <summary>
     /// Fills array with values from file
     /// </summary>
     /// <param name="datoteka">String array from file</param>
@@ -234,13 +264,13 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, 
+    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int colours,
                                                     out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        two_D = false; beta = false; n = false; zoom_in = false;
+        two_D = false; beta = false; n = false; zoom_in = false; colours = 1;
         factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom_size = 10;
 
         foreach (string line in File.ReadAllLines(file))
@@ -259,6 +289,9 @@ public static partial class IO_functions
                     break;
                 case "zoom_in":
                     zoom_in = bool.Parse(data[1]);
+                    break;
+                case "colours":
+                    colours = int.Parse(data[1]);
                     break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);

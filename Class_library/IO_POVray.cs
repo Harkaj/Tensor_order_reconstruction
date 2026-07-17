@@ -526,10 +526,13 @@ public static partial class IO_functions
         System_functions.Check_directory_existence(dir);
         System_functions.Delete_files(dir, "*.pov");
 
+        //string[] files = Directory.GetFiles("betas", "*.txt");
+        //string[] file_params = Directory.GetFiles("betas", "*.md");
+
         POVray_ini_script(dir, files.Length - 1);
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
-        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-
+        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int colours, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        
         string add0, filename;
         for (int i = 0; i < files.Length; i++)
         {
