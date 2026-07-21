@@ -211,12 +211,13 @@ public static partial class IO_functions
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
-            for (int i = 0; i < Q.Nx; i++)
+            for (int i = 5; i < Q.Nx - 5; i++)
             {
-                for (int j = 0; j < Q.Ny; j++)
+                for (int j = 5; j < Q.Ny - 5; j++)
                 {
-                    for (int k = 0; k < Q.Nz; k++)
+                    for (int k = 5; k < Q.Nz - 5; k++)
                     {
+                        if ((Q.Q_type[i, j, k] & (Q_tensor.LC)) == 0) { continue; }
                         sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
                         tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}", i, j, k, sb[i, j, k], tw[i, j, k]);
