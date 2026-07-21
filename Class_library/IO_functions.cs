@@ -403,13 +403,13 @@ public static partial class IO_functions
         }
     }
     
-    public static void Parse_settings(string file, out bool new_Q, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
+    public static void Parse_settings(string file, out bool new_Q, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
                                     out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        topbottom = true; insert = false; overwrite_I = false; new_Q = false;
+        topbottom = true; insert = false; overwrite_I = false; new_Q = false; old_file = false;
         bulk = ""; upper = ""; lower= ""; sides = "";
         phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
         E_val = 0.0; B_val = 0.0;
@@ -422,6 +422,9 @@ public static partial class IO_functions
             {
                 case "new_Q":
                     new_Q = bool.Parse(data[1]);
+                    break;
+                case "old_file":
+                    old_file = bool.Parse(data[1]);
                     break;
                 case "insert":
                     insert = bool.Parse(data[1]);
@@ -691,7 +694,7 @@ public static partial class IO_functions
     /// <param name="Q3">Q tensor 3</param>
     /// <param name="Q4">Q tensor 4</param>
     /// <param name="Q5">Q tensor 5</param>
-    public static void Fill_3D_Q_tensor_unsafe(string file, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
+    public static void Fill_3D_Q_tensor_old(string file, string file_Qtype, int[,,] Q_type, double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -710,9 +713,21 @@ public static partial class IO_functions
             Q2[ii, jj, kk] = double.Parse(data[4]);
             Q3[ii, jj, kk] = double.Parse(data[5]);
             Q4[ii, jj, kk] = double.Parse(data[6]);
-            Q5[ii, jj, kk] = double.Parse(data[7]);
+            Q5[ii, jj, kk] = double.Parse(data[7]);         
+        }
 
-            Q_type[ii, jj, kk] = int.Parse(data[8]);            
+        datoteka = File.ReadAllLines(file_Qtype);
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+
+            if (int.Parse(data[3]) == 0) { Q_type[ii, jj, kk] = Q_tensor.LC; }
+            if (int.Parse(data[3]) == 1) { Q_type[ii, jj, kk] = Q_tensor.FROZEN; }
+            if (int.Parse(data[3]) == 2) { Q_type[ii, jj, kk] = Q_tensor.I_HOMEOTROPIC; }
         }
     }
 
