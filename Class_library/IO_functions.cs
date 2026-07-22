@@ -704,6 +704,7 @@ public static partial class IO_functions
         for (int i = 0; i < datoteka.Length; i++)
         {
             data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data.Length == 0) { Console.WriteLine(i); continue; }
 
             ii = int.Parse(data[0]);
             jj = int.Parse(data[1]);

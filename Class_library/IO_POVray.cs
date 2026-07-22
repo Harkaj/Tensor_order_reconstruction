@@ -115,23 +115,12 @@ public static partial class IO_functions
         writer.WriteLine("background { color White }");
         writer.WriteLine();
 
-        if (Nx == 200)
-        {
-            writer.WriteLine("camera {");
-            writer.WriteLine("  location <150, 150, -150>");
-            writer.WriteLine("  look_at  <80, 0, 120>");
-            writer.WriteLine("}");
-            writer.WriteLine();
-        }
-        else
-        {
-            writer.WriteLine("camera {");
-            writer.WriteLine("  location <130, 150, -80>");
-            writer.WriteLine("  look_at  <50, 30, 50>");
-            writer.WriteLine("}");
-            writer.WriteLine();
-        }
-
+        writer.WriteLine("camera {");
+        writer.WriteLine("  location <{0}, {1}, -150>", Nx, 3 * Nz);
+        writer.WriteLine("  look_at  <{0}, 0, {1}>", Nx / 2, Ny / 2);
+        writer.WriteLine("}");
+        writer.WriteLine();
+        
         writer.WriteLine("light_source { <0, 0, -50> color White shadowless");
         writer.WriteLine("               area_light <100, 0, 0>, <0, 100, 0>, 5, 2");
         writer.WriteLine("               adaptive 1 jitter }");
@@ -264,7 +253,7 @@ public static partial class IO_functions
     /// </summary>
     /// <param name="writer">Writing tool reference</param>
     /// <param name="datoteka">Input file</param>
-    public static void POVray_beta(StreamWriter writer, string[] datoteka, double r, double g, double b)
+    public static void POVray_beta(StreamWriter writer, string[] datoteka, double[] rgb)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -287,7 +276,7 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("   scale 1");
-        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}>}}", r, g, b);
+        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}>}}", rgb[0], rgb[1], rgb[2]);
         writer.WriteLine("   finish { phong 0.8 }");
         writer.WriteLine("}");
         writer.WriteLine();
@@ -570,7 +559,7 @@ public static partial class IO_functions
                     for (int i = 0; i < colours; i++)
                     {
                         datoteka = File.ReadAllLines(files[i]);
-                        POVray_beta(writer, datoteka, rgb[i][0], rgb[i][1], rgb[i][2]);
+                        POVray_beta(writer, datoteka, rgb[i]);
                     } 
                 }
                 if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
