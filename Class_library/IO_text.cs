@@ -165,6 +165,26 @@ public static partial class IO_functions
         }
     }
 
+    public static void Text_point_type(string dir, string filename, string extension, Q_tensor Q, int bitmask_value)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
+        {
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        if ((Q.Q_type[i, j, k] & (bitmask_value)) != 0) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>
     /// Writes the points in the scalar field above the critical value
     /// </summary>
