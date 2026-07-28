@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 9, PATCH = 5;
+    const int MAJOR = 0, MINOR = 9, PATCH = 6;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,11 +23,11 @@ public class Program
             //return 1;
         }
 
-        string system = IO_functions.Determine_physical_system("POVray.yml");
+        string system = IO_functions.Determine_physical_system("Parameters.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
-                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Q", "1000.txt"));
+                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Q", "5000.txt"));
                 Iteration.Liquid_crystal(Q, "Parameters.yml");
                 break;
             case "LIPID_BILAYER":
@@ -35,39 +35,19 @@ public class Program
                 Iteration.Lipids(L, "Parameters_lipids.yml");
                 break;
             case "POVRAY":
-                string[] files = Directory.GetFiles("betas", "*points.txt");
-                string[] file_params = Directory.GetFiles("betas", "*.md");
-                IO_functions.POVray_output("POVray", files, 0, file_params[0], "POVray.yml");
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
                 break;
             case "TEST":
-                Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
-                Console.WriteLine("{0} {1} {2} {3} {4} ", test.Nx, test.P.dx, test.P.dy, test.P.dz, test.Q1[100, 50, 50]);
-                IO_functions.Text_Q_field_with_P("TEST", "test_result", ".txt", test);
-                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 100000.0);
+                Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
+                //IO_functions.Text_Q_field_with_P("TEST", "Q", ".txt", test);
+                //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
+                //IO_functions.Text_Q_field_with_P("TEST", "test_result", ".txt", test);
+                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 200.0, 100.0);
+                IO_functions.POVray_output("TEST", Path.Combine("TEST", "test_result.txt"), "POVray", "POVray.yml");
                 break;
             default:
                 break;
         }
-        
-        /*Console.Write("Please choose which simulation to run (1 for Liquid crystals, 2 for Lipid bilayers, 0 is reserved for testing): ");
-        string selection = Console.ReadLine();
-        switch (selection)
-        {
-            case "1":
-                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
-                Iteration.Liquid_crystal(Q, "Parameters.yml");
-                break;
-            case "2":
-                Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
-                Iteration.Lipids(L, "Parameters_lipids.yml");
-                break;
-            case "0":
-                Q_tensor test = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Tensors", "Tensor_field_final.txt"));
-                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 50.0);
-                break;
-            default:
-                break;
-        }*/
         
         return 0;
     }

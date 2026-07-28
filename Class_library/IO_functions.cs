@@ -264,13 +264,13 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int colours,
+    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
                                                     out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        two_D = false; beta = false; n = false; zoom_in = false; colours = 1;
+        two_D = false; beta = false; n = false; zoom_in = false;
         factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom_size = 10;
 
         foreach (string line in File.ReadAllLines(file))
@@ -290,9 +290,6 @@ public static partial class IO_functions
                 case "zoom_in":
                     zoom_in = bool.Parse(data[1]);
                     break;
-                case "colours":
-                    colours = int.Parse(data[1]);
-                    break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
                     break;
@@ -307,6 +304,36 @@ public static partial class IO_functions
                     break;
             }
         }
+    }
+
+    public static string[][] Parse_POVray_colour_settings(string file, out int colours)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
+        string[][] colour_patterns;
+
+        colours = 1;
+
+        string[] datoteka = File.ReadAllLines(file);
+        for (int i = 0; i < datoteka.Length; i++) // each (string line in File.ReadAllLines(file))
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data[0] == "colours")
+            {
+                colours = int.Parse(data[1]);
+                colour_patterns = new string[colours][];
+                for (int j = 1; j <= colours; j++)
+                {
+                    data = datoteka[i + j + 1].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+                    colour_patterns[j - 1] = new string[2];
+                    colour_patterns[j - 1][0] = data[1];
+                    colour_patterns[j - 1][1] = data[2];
+                }
+                return colour_patterns;
+            }
+        }
+        colour_patterns = new string[1][]; colour_patterns[0] = new string[1]; colour_patterns[0][0] = "*.txt";
+        return colour_patterns;
     }
 
     /// <summary>
@@ -535,9 +562,9 @@ public static partial class IO_functions
         for (int i = 0; i < defects_array.GetLength(0); i++)
         {
             data = datoteka[line_defects + 2 + i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
-            defects_array[i, 0] = double.Parse(data[0]);
-            defects_array[i, 1] = double.Parse(data[1]);
-            defects_array[i, 2] = double.Parse(data[2]);
+            defects_array[i, 0] = double.Parse(data[1]);
+            defects_array[i, 1] = double.Parse(data[2]);
+            defects_array[i, 2] = double.Parse(data[3]);
         }
     }
 
@@ -704,6 +731,7 @@ public static partial class IO_functions
         for (int i = 0; i < datoteka.Length; i++)
         {
             data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data.Length == 0) { Console.WriteLine(i); continue; }
 
             ii = int.Parse(data[0]);
             jj = int.Parse(data[1]);
