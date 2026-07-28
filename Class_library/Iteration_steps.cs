@@ -13,7 +13,7 @@ public static class Iteration
     {
         string dir = IO_functions.Determine_minimization_method(file);
         Starting_output_setup(file, dir, Q);
-        IO_functions.Text_point_type(dir, "inserts", ".txt", Q, Q_tensor.FROZEN);
+        IO_functions.Text_point_type(dir, "insert", ".txt", Q, Q_tensor.FROZEN);
         Console.WriteLine("Running {0} method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
         Console.Write("Progress: [                    ]\rProgress: [");
         timer = new Stopwatch();

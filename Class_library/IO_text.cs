@@ -221,13 +221,15 @@ public static partial class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input Q tensor</param>
-    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q, double val_critical)
+    public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q, double sb_c, double tw_c)
     {
         System_functions.Check_directory_existence(dir);
 
         string name = filename + extension;
         double[,,] sb = new double[Q.Nx, Q.Ny, Q.Nz];
         double[,,] tw = new double[Q.Nx, Q.Ny, Q.Nz];
+        double[,,] sb_neg = new double[Q.Nx, Q.Ny, Q.Nz];
+        double[,,] tw_neg = new double[Q.Nx, Q.Ny, Q.Nz];
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
@@ -241,16 +243,23 @@ public static partial class IO_functions
                         sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
                         tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}", i, j, k, sb[i, j, k], tw[i, j, k]);
+
+                        sb_neg[i, j, k] = -sb[i, j, k];
+                        tw_neg[i, j, k] = -tw[i, j, k];
                     }
                 }
             }
         }
 
-        name = filename + "_sbpoints" + extension;
-        Text_critical_points(dir, name, sb, val_critical);
+        name = filename + "_sbplus" + extension;
+        Text_critical_points(dir, name, sb, sb_c);
+        name = filename + "_sbminus" + extension;
+        Text_critical_points(dir, name, sb_neg, sb_c);
 
-        name = filename + "_twpoints" + extension;
-        Text_critical_points(dir, name, tw, val_critical);
+        name = filename + "_twplus" + extension;
+        Text_critical_points(dir, name, tw, tw_c);
+        name = filename + "_twminus" + extension;
+        Text_critical_points(dir, name, tw_neg, tw_c);
     }
 
     /// <summary>
