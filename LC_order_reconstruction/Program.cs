@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 9, PATCH = 5;
+    const int MAJOR = 0, MINOR = 9, PATCH = 6;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,11 +23,11 @@ public class Program
             //return 1;
         }
 
-        string system = IO_functions.Determine_physical_system("POVray.yml");
+        string system = IO_functions.Determine_physical_system("Parameters.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
-                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Q", "1000.txt"));
+                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Q", "5000.txt"));
                 Iteration.Liquid_crystal(Q, "Parameters.yml");
                 break;
             case "LIPID_BILAYER":
@@ -35,16 +35,15 @@ public class Program
                 Iteration.Lipids(L, "Parameters_lipids.yml");
                 break;
             case "POVRAY":
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q"), "POVray", "POVray.yml");
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
                 break;
             case "TEST":
-                string[] pattern = IO_functions.Parse_POVray_colour_settings("POVray.yml", out int colours);
-                foreach (string f in pattern) { Console.WriteLine(f); }
-                string[] fil = Directory.GetFiles(Path.Combine("MINIMIZATION", "Q_beta"), pattern[0]);
-                foreach (string f in fil) { Console.WriteLine(f); }
-                //Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
+                Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
+                //IO_functions.Text_Q_field_with_P("TEST", "Q", ".txt", test);
+                //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
                 //IO_functions.Text_Q_field_with_P("TEST", "test_result", ".txt", test);
-                //IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 150.0);
+                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 200.0, 100.0);
+                IO_functions.POVray_output("TEST", Path.Combine("TEST", "test_result.txt"), "POVray", "POVray.yml");
                 break;
             default:
                 break;

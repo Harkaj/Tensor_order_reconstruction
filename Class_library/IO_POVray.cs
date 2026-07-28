@@ -253,6 +253,7 @@ public static partial class IO_functions
     /// </summary>
     /// <param name="writer">Writing tool reference</param>
     /// <param name="datoteka">Input file</param>
+    /// <param name="rgb">RGB colour designation</param>
     public static void POVray_beta(StreamWriter writer, string[] datoteka, double[] rgb)
     {
         string[] data;
@@ -265,6 +266,7 @@ public static partial class IO_functions
         for (int i = 0; i < datoteka.Length; i++)
         {
             data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            if (data.Length < 3) { continue; }
 
             x_i = int.Parse(data[0]);
             y_j = int.Parse(data[1]);
@@ -276,7 +278,7 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("   scale 1");
-        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}>}}", rgb[0], rgb[1], rgb[2]);
+        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[0], rgb[1], rgb[2], rgb[3]);
         writer.WriteLine("   finish { phong 0.8 }");
         writer.WriteLine("}");
         writer.WriteLine();
@@ -511,25 +513,25 @@ public static partial class IO_functions
     }
 
     
-    public static void POVray_output(string dir_in, string dir_params, string dir_out, string file_POVray)
+    public static void POVray_output(string dir_in, string file_params, string dir_out, string file_POVray)
     {
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
         #region Function parameters
 
-        string file_params = Directory.GetFiles(dir_params, "0.txt")[0];
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
         Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-        string[] pattern = Parse_POVray_colour_settings(file_POVray, out int colours);
+        string[][] pattern = Parse_POVray_colour_settings(file_POVray, out int colours);
 
-        string[] files = Directory.GetFiles(dir_in, pattern[0]);
+        string[] files = Directory.GetFiles(dir_in, pattern[0][0]);
         double[][] rgb = new double[colours][];
         for (int i = 0; i < colours; i++)
         {
-            rgb[i] = new double[3];
-            for (int j = 0; j < 3; j++) { rgb[i][j] = 0.0; }
+            rgb[i] = new double[4];
+            for (int j = 0; j < 4; j++) { rgb[i][j] = 0.0; }
             rgb[i][i % 3] = 1.0;
+            rgb[i][3] = double.Parse(pattern[i][1]);
             if (i >= 3) { rgb[i][(i + 1) % 3] = 1.0; }
         }
 
@@ -547,7 +549,9 @@ public static partial class IO_functions
             num[i] = int.Parse(name[name.Length - 1]);
             if (num[i] > num_max) { num_max = num[i]; }
         }
-        int divide = num_max / (num.Length - 1);
+        int divide;
+        if (num.Length > 1) { divide = num_max / (num.Length - 1); }
+        else { divide = 1; }
         for (int i = 0; i < num.Length; i++) { num[i] = num[i] / divide; }
 
         #endregion
@@ -579,14 +583,7 @@ public static partial class IO_functions
                 else
                 {
                     POVray_environment_3D(writer, Nx, Ny, Nz);
-                    if (beta) 
-                    {
-                        for (int j = 0; j < colours; j++)
-                        {
-                            datoteka = File.ReadAllLines(files[i]);
-                            POVray_beta(writer, datoteka, rgb[j]);
-                        } 
-                    }
+                    if (beta) { POVray_beta(writer, datoteka, rgb[0]); }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
             }
@@ -598,9 +595,10 @@ public static partial class IO_functions
 
         if (colours > 1)
         {
+            string[] colour_files;
             for (int i = 1; i < colours; i++)
             {
-                files = Directory.GetFiles(dir_in, pattern[i]);
+                colour_files = Directory.GetFiles(dir_in, pattern[i][0]);
                 for (int j = 0; j < files.Length; j++)
                 {
                     if (num[j] < 10) { add0 = "00"; }
@@ -610,8 +608,9 @@ public static partial class IO_functions
 
                     using (StreamWriter writer = new StreamWriter(Path.Combine(dir_out, filename), true))
                     {
-                        datoteka = File.ReadAllLines(files[i]);
-                        POVray_beta(writer, datoteka, rgb[j]);
+                        if (pattern[i][0].Contains("insert")) { datoteka = File.ReadAllLines(colour_files[0]); }
+                        else { datoteka = File.ReadAllLines(colour_files[j]); }
+                        POVray_beta(writer, datoteka, rgb[i]);
                     }
                 }
             }

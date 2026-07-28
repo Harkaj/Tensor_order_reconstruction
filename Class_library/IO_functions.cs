@@ -306,10 +306,11 @@ public static partial class IO_functions
         }
     }
 
-    public static string[] Parse_POVray_colour_settings(string file, out int colours)
+    public static string[][] Parse_POVray_colour_settings(string file, out int colours)
     {
-        string[] data, colour_patterns;
+        string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
+        string[][] colour_patterns;
 
         colours = 1;
 
@@ -320,16 +321,18 @@ public static partial class IO_functions
             if (data[0] == "colours")
             {
                 colours = int.Parse(data[1]);
-                colour_patterns = new string[colours];
+                colour_patterns = new string[colours][];
                 for (int j = 1; j <= colours; j++)
                 {
                     data = datoteka[i + j + 1].Split(separators, StringSplitOptions.RemoveEmptyEntries);
-                    colour_patterns[j - 1] = data[1];
+                    colour_patterns[j - 1] = new string[2];
+                    colour_patterns[j - 1][0] = data[1];
+                    colour_patterns[j - 1][1] = data[2];
                 }
                 return colour_patterns;
             }
         }
-        colour_patterns = new string[1]; colour_patterns[0] = "*.txt";
+        colour_patterns = new string[1][]; colour_patterns[0] = new string[1]; colour_patterns[0][0] = "*.txt";
         return colour_patterns;
     }
 
