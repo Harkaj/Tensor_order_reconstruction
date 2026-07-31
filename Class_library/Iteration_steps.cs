@@ -45,6 +45,7 @@ public static class Iteration
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
         System_state_output(dir, Q, Q.P.itmax);
+        Empty_file_cleanup(dir, Q);
     }
 
     public static void Liquid_crystal2(Q_tensor Q, string file)
@@ -190,7 +191,7 @@ public static class Iteration
         files = Directory.GetFiles(Path.Combine(dir, Q.dir.beta), "*.txt");
         foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
     }
-    public static void Empty_file_cleanup(string dir, Lipid_bilayer L)
+    private static void Empty_file_cleanup(string dir, Lipid_bilayer L)
     {
         string[] files = Directory.GetFiles(Path.Combine(dir, L.dir.S), "*.txt"); 
         foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }

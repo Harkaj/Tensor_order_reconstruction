@@ -23,7 +23,7 @@ public class Program
             //return 1;
         }
 
-        string system = IO_functions.Determine_physical_system("Parameters.yml");
+        string system = IO_functions.Determine_physical_system("Test.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
@@ -35,14 +35,14 @@ public class Program
                 Iteration.Lipids(L, "Parameters_lipids.yml");
                 break;
             case "POVRAY":
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_beta"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
                 break;
             case "TEST":
                 Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
                 //IO_functions.Text_Q_field_with_P("TEST", "Q", ".txt", test);
                 //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
                 //IO_functions.Text_Q_field_with_P("TEST", "test_result", ".txt", test);
-                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 200.0, 100.0);
+                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 1000.0, 130.0);
                 IO_functions.POVray_output("TEST", Path.Combine("TEST", "test_result.txt"), "POVray", "POVray.yml");
                 break;
             default:
