@@ -1,4 +1,6 @@
 using System;
+using System.Buffers.Binary;
+using System.Text;
 
 namespace Class_library;
 
@@ -658,4 +660,85 @@ public static partial class IO_functions
         }
     }
 
+    public static void Binary_16bit_scalar_field(string dir, string filename, string extension, double[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+        double[] min_max = Analysis.Array_extremes(field);
+        if ((min_max[1] - min_max[0]) > (double)ushort.MaxValue) { min_max[1] = min_max[0] + (double)short.MaxValue; }
+        if (min_max[0] < (double)short.MinValue) { min_max[0] = (double)short.MinValue; }
+        if (min_max[1] > (double)short.MaxValue) { min_max[1] = (double)short.MaxValue; }
+        double value1;
+        ushort[,,] value2 = new ushort[Nx, Ny, Nz];
+
+        using (var stream = File.Open(Path.Combine(dir, name), FileMode.Create))
+        {
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nx));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
+
+                for (int j = 0; j < Ny; j++)
+                {
+                    for (int k = 0; k < Nz; k++)
+                    {
+                        for (int i = 0; i < Nx; i++)
+                        {
+                            if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
+                            else { value1 = Math.Abs(field[i, j, k]); }
+
+                            if (value1 < 0.0) { value2[i, j, k] = 0; }
+                            else if (value1 > (double)ushort.MaxValue) { value2[i, j, k] = ushort.MaxValue; }
+                            else { value2[i, j, k] = (ushort)value1; }
+
+                            writer.Write(BinaryPrimitives.ReverseEndianness(value2[i,  j, k]));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, string extension, double[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+        double[] min_max = Analysis.Array_extremes(field);
+        double factor, value1;
+        ushort value2;
+        
+        if (min_to_max) { factor = (double)ushort.MaxValue / (min_max[1] - min_max[0]); }
+        else { factor = (double)ushort.MaxValue / min_max[1]; }
+
+        using (var stream = File.Open(Path.Combine(dir, name), FileMode.Create))
+        {
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nx));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
+
+
+                for (int i = 0; i < Nx; i++)
+                {
+                    for (int j = 0; j < Ny; j++)
+                    {
+                        for (int k = 0; k < Nz; k++)
+                        {
+                            if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
+                            else { value1 = Math.Abs(field[i, j, k]); }
+                            value1 *= factor;
+
+                            if (value1 < 0.0) { value2 = 0; }
+                            else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }
+                            else { value2 = (ushort)value1; }
+                            
+                            writer.Write(BinaryPrimitives.ReverseEndianness(value2));
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

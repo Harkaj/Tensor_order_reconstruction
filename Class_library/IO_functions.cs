@@ -753,7 +753,13 @@ public static partial class IO_functions
             jj = int.Parse(data[1]);
             kk = int.Parse(data[2]);
 
-            if (int.Parse(data[3]) == 0) { Q_type[ii, jj, kk] = Q_tensor.LC; }
+            if (int.Parse(data[3]) == 0) 
+            { 
+                Q_type[ii, jj, kk] = Q_tensor.LC;
+                if (kk == 0 || (kk + 1) == Q_type.GetLength(2)) { Q_type[ii, jj, kk] = Q_tensor.I_PLANAR; }
+                else if (jj == 0 || (jj + 1) == Q_type.GetLength(1)) { Q_type[ii, jj, kk] = Q_tensor.B_FREE; }
+                else if (ii == 0 || (ii + 1) == Q_type.GetLength(0)) { Q_type[ii, jj, kk] = Q_tensor.B_FREE; }
+            }
             if (int.Parse(data[3]) == 1) { Q_type[ii, jj, kk] = Q_tensor.FROZEN; }
             if (int.Parse(data[3]) == 2) { Q_type[ii, jj, kk] = Q_tensor.I_HOMEOTROPIC; }
         }
