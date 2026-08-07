@@ -322,6 +322,35 @@ public static partial class IO_functions
         writer.WriteLine();
     }
 
+    public static void POVray_isosurface(StreamWriter writer, int Nx, int Ny, int Nz, int n_colour, string[] df3_name, double[][] rgb)
+    {
+        for (int i = 0; i < n_colour; i++)
+        {
+            writer.WriteLine("#declare ISO{0}=function {{", i);
+            writer.WriteLine("    pattern {");
+            writer.WriteLine("        density_file df3 \"{0}\"", df3_name[i]);
+            writer.WriteLine("        interpolate 2");
+            writer.WriteLine("        scale <{0},{2},{1}>", Nx, Ny, Nz);
+            writer.WriteLine("    }");
+            writer.WriteLine("}");
+            writer.WriteLine();
+        }
+        
+        for (int i = 0; i < n_colour; i++)
+        {
+            writer.WriteLine("isosurface {");
+            writer.WriteLine("    function {{ ISO{0}(x,y,z) }}", i);
+            writer.WriteLine("    accuracy 0.0001");
+            writer.WriteLine("    threshold {0:F6}", rgb[i][4]);// / ushort.MaxValue));
+            writer.WriteLine("    open");
+            writer.WriteLine("    contained_by {{ box {{ <0,0,0> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
+            writer.WriteLine("    pigment {{ rgbt <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], rgb[i][3]);
+            writer.WriteLine("    finish { phong 0.8 }");
+            writer.WriteLine("}");
+            writer.WriteLine();
+        }
+    }
+    
     /// <summary>
     /// Writes the POVray script for drawing the director field
     /// </summary>
@@ -621,6 +650,97 @@ public static partial class IO_functions
         #endregion
     }
 
+    public static void POVray_output(string dir_in, string dir_out, string file_POVray)
+    {
+        System_functions.Check_directory_existence(dir_out);
+        System_functions.Delete_files(dir_out, "*.pov");
+
+        string[] files = Directory.GetFiles(dir_in);
+        Q_tensor Q = new Q_tensor(Path.Combine(dir_in, "0.txt"), Path.Combine(dir_in, "0.txt"));
+
+        #region Function parameters
+
+        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        string[][] pattern = Parse_POVray_colour_settings(file_POVray, out int colours);
+
+        double[][] rgb = new double[colours][];
+        for (int i = 0; i < colours; i++)
+        {
+            rgb[i] = new double[5];
+            for (int j = 0; j < 5; j++) { rgb[i][j] = 0.0; }
+            rgb[i][i % 3] = 1.0;
+            rgb[i][3] = double.Parse(pattern[i][1]);
+            rgb[i][4] = double.Parse(pattern[i][2]);
+            if (i >= 3) { rgb[i][(i + 1) % 3] = 1.0; }
+        }
+
+        #endregion
+
+        #region IO setup
+
+        string[] name, datoteka;
+        string add0, filename;
+        double[,,] field;
+        int num_max = 0;
+        int[] num = new int[files.Length];
+        for (int i = 0; i < files.Length; i++)
+        {
+            name = files[i].Substring(0, files[i].Length - 4).Split("/", StringSplitOptions.RemoveEmptyEntries);
+            num[i] = int.Parse(name[name.Length - 1]);
+            if (num[i] > num_max) { num_max = num[i]; }
+        }
+        int divide;
+        if (num.Length > 1) { divide = num_max / (num.Length - 1); }
+        else { divide = 1; }
+        for (int i = 0; i < num.Length; i++) { num[i] = num[i] / divide; }
+
+        #endregion
+
+        POVray_ini_script(dir_out, files.Length - 1);
+
+        for (int i = 0; i < files.Length; i++)
+        {
+            if (num[i] < 10) { add0 = "00"; }
+            else if (num[i] < 100) { add0 = "0"; }
+            else { add0 = ""; }
+            filename = "Script" + add0 + num[i].ToString() + ".pov";
+
+            datoteka = File.ReadAllLines(files[i]);
+            using (StreamWriter writer = new StreamWriter(Path.Combine(dir_out, filename), false))
+            {
+                if (two_D)
+                {
+                    POVray_environment_orthographic(writer);
+                    if (beta) { POVray_beta_2D(writer, datoteka); }
+                    if (n) 
+                    { 
+                        if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
+                        else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
+                    }
+                }
+                else
+                {
+                    POVray_environment_3D(writer, Q.Nx, Q.Ny, Q.Nz);
+                    if (beta) 
+                    {
+                        string[] df3_filenames = new string[colours];
+                        for (int j = 0; j < colours; j++)
+                        {
+                            df3_filenames[j] = pattern[j][0] + i.ToString() + ".df3";
+
+                            Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
+                            field = Analysis.Scalar_array(Q, pattern[j][0]);
+                            Binary_16bit_scalar_field_scaled(dir_out, pattern[j][0] + i.ToString(), ".df3", field, false, Q.Nx, Q.Ny, Q.Nz);
+                        }
+
+                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, df3_filenames, rgb);
+                    }
+                    if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
+                }
+            }
+        }
+    }
+
     public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
@@ -657,6 +777,46 @@ public static partial class IO_functions
             writer.WriteLine("   finish { phong 0.8 }");
             writer.WriteLine("}");
             writer.WriteLine();
+        }
+    }
+
+    public static void Binary_16bit_scalar_field(string dir, string filename, string extension, int[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+        int[] min_max = Analysis.Array_extremes(field);
+        if ((min_max[1] - min_max[0]) > (int)ushort.MaxValue) { min_max[1] = min_max[0] + (int)short.MaxValue; }
+        if (min_max[0] < (int)short.MinValue) { min_max[0] = (int)short.MinValue; }
+        if (min_max[1] > (int)short.MaxValue) { min_max[1] = (int)short.MaxValue; }
+        double value1;
+        ushort[,,] value2 = new ushort[Nx, Ny, Nz];
+
+        using (var stream = File.Open(Path.Combine(dir, name), FileMode.Create))
+        {
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nx));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
+
+                for (int j = 0; j < Ny; j++)
+                {
+                    for (int k = 0; k < Nz; k++)
+                    {
+                        for (int i = 0; i < Nx; i++)
+                        {
+                            if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
+                            else { value1 = Math.Abs(field[i, j, k]); }
+
+                            if (value1 < 0.0) { value2[i, j, k] = 0; }
+                            else if (value1 > (int)ushort.MaxValue) { value2[i, j, k] = ushort.MaxValue; }
+                            else { value2[i, j, k] = (ushort)value1; }
+
+                            writer.Write(BinaryPrimitives.ReverseEndianness(value2[i,  j, k]));
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -719,12 +879,53 @@ public static partial class IO_functions
                 writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
                 writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
 
-
-                for (int i = 0; i < Nx; i++)
+                for (int j = 0; j < Ny; j++)
                 {
-                    for (int j = 0; j < Ny; j++)
+                    for (int k = 0; k < Nz; k++)
                     {
-                        for (int k = 0; k < Nz; k++)
+                        for (int i = 0; i < Nx; i++)
+                        {
+                            if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
+                            else { value1 = Math.Abs(field[i, j, k]); }
+                            value1 *= factor;
+
+                            if (value1 < 0.0) { value2 = 0; }
+                            else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }
+                            else { value2 = (ushort)value1; }
+                            
+                            writer.Write(BinaryPrimitives.ReverseEndianness(value2));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, string extension, int[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name = filename + extension;
+        int[] min_max = Analysis.Array_extremes(field);
+        double factor, value1;
+        ushort value2;
+        
+        if (min_to_max) { factor = (double)(ushort.MaxValue / (min_max[1] - min_max[0])); }
+        else { factor = (double)(ushort.MaxValue / min_max[1]); }
+
+        using (var stream = File.Open(Path.Combine(dir, name), FileMode.Create))
+        {
+            using (BinaryWriter writer = new BinaryWriter(stream))
+            {
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nx));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
+
+
+                for (int j = 0; j < Ny; j++)
+                {
+                    for (int k = 0; k < Nz; k++)
+                    {
+                        for (int i = 0; i < Nx; i++)
                         {
                             if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
                             else { value1 = Math.Abs(field[i, j, k]); }

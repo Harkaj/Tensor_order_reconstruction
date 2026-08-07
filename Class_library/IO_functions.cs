@@ -66,6 +66,27 @@ public static partial class IO_functions
         Nx++; Ny++; Nz++;
     }
 
+    public static double[,,] Fill_array_3D(string[] datoteka, int Nx, int Ny, int Nz)
+    {
+        string[] data;
+        string[] separators = { "\t", " " };
+        double[,,] array = new double[Nx, Ny, Nz];
+
+        int ii, jj, kk;
+
+        for (int i = 0; i < datoteka.Length; i++)
+        {
+            data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            ii = int.Parse(data[0]);
+            jj = int.Parse(data[1]);
+            kk = int.Parse(data[2]);
+            array[ii, jj, kk] = double.Parse(data[3]);
+        }
+
+        return array;
+    }
+
     /// <summary>
     /// Fills array with values from file
     /// </summary>
@@ -325,9 +346,10 @@ public static partial class IO_functions
                 for (int j = 1; j <= colours; j++)
                 {
                     data = datoteka[i + j + 1].Split(separators, StringSplitOptions.RemoveEmptyEntries);
-                    colour_patterns[j - 1] = new string[2];
+                    colour_patterns[j - 1] = new string[3];
                     colour_patterns[j - 1][0] = data[1];
                     colour_patterns[j - 1][1] = data[2];
+                    colour_patterns[j - 1][2] = data[3];
                 }
                 return colour_patterns;
             }
