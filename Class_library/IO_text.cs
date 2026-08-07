@@ -233,11 +233,11 @@ public static partial class IO_functions
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name), false))
         {
-            for (int i = 5; i < Q.Nx - 5; i++)
+            for (int i = 0; i < Q.Nx; i++)
             {
-                for (int j = 5; j < Q.Ny - 5; j++)
+                for (int j = 0; j < Q.Ny; j++)
                 {
-                    for (int k = 5; k < Q.Nz - 5; k++)
+                    for (int k = 0; k < Q.Nz; k++)
                     {
                         if ((Q.Q_type[i, j, k] & (Q_tensor.LC)) == 0) { continue; }
                         sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
@@ -283,6 +283,7 @@ public static partial class IO_functions
                 {
                     for (int k = 0; k < Q.Nz; k++)
                     {
+                        if ((Q.Q_type[i, j, k] & (Q_tensor.LC)) == 0) { continue; }
                         beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
                         if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                         //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);

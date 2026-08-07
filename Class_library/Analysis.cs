@@ -19,6 +19,132 @@ public static class Analysis
     }
 
     /// <summary>
+    /// Return the minimum and maximum value contained in the array
+    /// </summary>
+    /// <param name="array">Input array</param>
+    /// <returns>2-element array with minimum and maximum value</returns>
+    public static int[] Array_extremes(int[] array)
+    {
+        int[] result = new int[2];
+
+        for (int i = 0; i < array.Length; i++)
+        {
+            if (array[i] < result[0]) { result[0] = array[i]; }
+            if (array[i] > result[1]) { result[1] = array[i]; }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Return the minimum and maximum value contained in the array
+    /// </summary>
+    /// <param name="array">Input array</param>
+    /// <returns>2-element array with minimum and maximum value</returns>
+    public static int[] Array_extremes(int[,] array)
+    {
+        int[] result = new int[2];
+
+        for (int i = 0; i < array.GetLength(0); i++)
+        {
+            for (int j = 0; j < array.GetLength(1); j++)
+            {
+                if (array[i, j] < result[0]) { result[0] = array[i, j]; }
+                if (array[i, j] > result[1]) { result[1] = array[i, j]; }
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Return the minimum and maximum value contained in the array
+    /// </summary>
+    /// <param name="array">Input array</param>
+    /// <returns>2-element array with minimum and maximum value</returns>
+    public static int[] Array_extremes(int[,,] array)
+    {
+        int[] result = new int[2];
+
+        for (int i = 0; i < array.GetLength(0); i++)
+        {
+            for (int j = 0; j < array.GetLength(1); j++)
+            {
+                for (int k = 0; k < array.GetLength(2); k++)
+                {
+                    if (array[i, j, k] < result[0]) { result[0] = array[i, j, k]; }
+                    if (array[i, j, k] > result[1]) { result[1] = array[i, j, k]; }
+                }   
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Return the minimum and maximum value contained in the array
+    /// </summary>
+    /// <param name="array">Input array</param>
+    /// <returns>2-element array with minimum and maximum value</returns>
+    public static double[] Array_extremes(double[] array)
+    {
+        double[] result = new double[2];
+
+        for (int i = 0; i < array.Length; i++)
+        {
+            if (array[i] < result[0]) { result[0] = array[i]; }
+            if (array[i] > result[1]) { result[1] = array[i]; }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Return the minimum and maximum value contained in the array
+    /// </summary>
+    /// <param name="array">Input array</param>
+    /// <returns>2-element array with minimum and maximum value</returns>
+    public static double[] Array_extremes(double[,] array)
+    {
+        double[] result = new double[2];
+
+        for (int i = 0; i < array.GetLength(0); i++)
+        {
+            for (int j = 0; j < array.GetLength(1); j++)
+            {
+                if (array[i, j] < result[0]) { result[0] = array[i, j]; }
+                if (array[i, j] > result[1]) { result[1] = array[i, j]; }
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Return the minimum and maximum value contained in the array
+    /// </summary>
+    /// <param name="array">Input array</param>
+    /// <returns>2-element array with minimum and maximum value</returns>
+    public static double[] Array_extremes(double[,,] array)
+    {
+        double[] result = new double[2];
+
+        for (int i = 0; i < array.GetLength(0); i++)
+        {
+            for (int j = 0; j < array.GetLength(1); j++)
+            {
+                for (int k = 0; k < array.GetLength(2); k++)
+                {
+                    if (array[i, j, k] < result[0]) { result[0] = array[i, j, k]; }
+                    if (array[i, j, k] > result[1]) { result[1] = array[i, j, k]; }
+                }   
+            }
+        }
+
+        return result;
+    }
+    
+    /// <summary>
     /// Performs linear interpolation for a chosen point in a 3D vector field
     /// </summary>
     /// <param name="field">Input vector field</param>
@@ -137,6 +263,42 @@ public static class Analysis
         else { return 0.0; }
     }
 
+    public static double[,,] Scalar_array(Q_tensor Q, string function)
+    {
+        double[,,] result = new double[Q.Nx, Q.Ny, Q.Nz];
+
+        for (int i = 0; i < Q.Nx; i++)
+        {
+            for (int j = 0; j < Q.Ny; j++)
+            {
+                for (int k = 0; k < Q.Nz; k++)
+                {
+                    switch (function)
+                    {
+                        case "beta":
+                            result[i, j, k] = Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+                            break;
+                        case "S":
+                            result[i, j, k] = Director_field(Q, i, j, k, out double[] n, 2);
+                            break;
+                        case "splay-bend":
+                            result[i, j, k] = Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                            break;
+                        case "twist":
+                            result[i, j, k] = Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                            break;
+                        case "type":
+                        default:
+                            result[i, j, k] = (double)Q.Q_type[i, j, k];
+                            break;
+                    }
+                }
+            }
+        }
+        
+        return result;
+    }
+
     public static double Director_field(Q_tensor Q, int i, int j, int k, out double[] n, int N_eigenvector)
     {
         double[,] matrix;
@@ -159,7 +321,6 @@ public static class Analysis
 
         return S; //eigenvalues[0];
     }
-
 
     public static double[] Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2, int N_eigenvector)
     {

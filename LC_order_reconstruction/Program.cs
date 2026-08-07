@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 9, PATCH = 6;
+    const int MAJOR = 0, MINOR = 9, PATCH = 7;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,11 +23,11 @@ public class Program
             //return 1;
         }
 
-        string system = IO_functions.Determine_physical_system("Parameters.yml");
+        string system = IO_functions.Determine_physical_system("Test.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
-                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("MINIMIZATION", "Q", "5000.txt"));
+                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
                 Iteration.Liquid_crystal(Q, "Parameters.yml");
                 break;
             case "LIPID_BILAYER":
@@ -38,12 +38,11 @@ public class Program
                 IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
                 break;
             case "TEST":
-                Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
-                //IO_functions.Text_Q_field_with_P("TEST", "Q", ".txt", test);
+                //Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "test_result.txt"));//, Path.Combine("TEST", "matter_type.txt"));
                 //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
-                //IO_functions.Text_Q_field_with_P("TEST", "test_result", ".txt", test);
-                IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 200.0, 100.0);
-                IO_functions.POVray_output("TEST", Path.Combine("TEST", "test_result.txt"), "POVray", "POVray.yml");
+                //IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 1000.0, 130.0);
+                //IO_functions.Binary_16bit_scalar_field("TEST", "Splay_bend", ".df3", test.Q1, false, test.Nx, test.Ny, test.Nz);
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "POVray.yml");
                 break;
             default:
                 break;

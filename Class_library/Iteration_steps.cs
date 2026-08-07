@@ -45,6 +45,7 @@ public static class Iteration
         timer.Stop();
         Console.WriteLine("] Time needed: " + timer.Elapsed);
         System_state_output(dir, Q, Q.P.itmax);
+        Empty_file_cleanup(dir, Q);
     }
 
     public static void Liquid_crystal2(Q_tensor Q, string file)
@@ -182,6 +183,11 @@ public static class Iteration
         IO_functions.Text_critical_S(Path.Combine(dir, L.dir.S), Path.Combine(dir, L.dir2.L_S), filename, ".txt", L, Parameters.S_c, 2);
         IO_functions.Text_critical_beta(Path.Combine(dir, L.dir.beta), Path.Combine(dir, L.dir2.L_beta), filename, ".txt", L, Parameters.beta_c);
     }
+    private static void Final_output(string dir, Q_tensor Q)
+    {
+        IO_functions.Text_sb_twist_parameters(Path.Combine(dir, "Other"), "SB_twist_parameters", ".txt", Q, 1000.0, 130.0);
+
+    }
     private static void Empty_file_cleanup(string dir, Q_tensor Q)
     {
         string[] files = Directory.GetFiles(Path.Combine(dir, Q.dir.S), "*.txt");
@@ -190,7 +196,7 @@ public static class Iteration
         files = Directory.GetFiles(Path.Combine(dir, Q.dir.beta), "*.txt");
         foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
     }
-    public static void Empty_file_cleanup(string dir, Lipid_bilayer L)
+    private static void Empty_file_cleanup(string dir, Lipid_bilayer L)
     {
         string[] files = Directory.GetFiles(Path.Combine(dir, L.dir.S), "*.txt"); 
         foreach (string file in files) { if (System_functions.Check_is_file_empty(file)) { File.Delete(file); } }
