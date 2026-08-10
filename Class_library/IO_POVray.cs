@@ -322,13 +322,13 @@ public static partial class IO_functions
         writer.WriteLine();
     }
 
-    public static void POVray_isosurface(StreamWriter writer, int Nx, int Ny, int Nz, int n_colour, string[] df3_name, double[][] iso_s, double[][] rgb)
+    public static void POVray_isosurface(StreamWriter writer, int Nx, int Ny, int Nz, int n_colour, string dir, string[] df3_name, double[][] iso_s, double[][] rgb)
     {
         for (int i = 0; i < n_colour; i++)
         {
             writer.WriteLine("#declare ISO{0}=function {{", i);
             writer.WriteLine("    pattern {");
-            writer.WriteLine("        density_file df3 \"{0}\"", df3_name[i]);
+            writer.WriteLine("        density_file df3 \"{0}\"", Path.Combine(dir, df3_name[i]));
             writer.WriteLine("        interpolate 2");
             writer.WriteLine("        scale <{0},{2},{1}>", Nx, Ny, Nz);
             writer.WriteLine("    }");
@@ -765,10 +765,10 @@ public static partial class IO_functions
 
                             Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
                             field = Analysis.Scalar_array(Q, pattern[j]);
-                            Binary_16bit_scalar_field_scaled(dir_out, df3_filenames[j], field, false, iso_c[j], Q.Nx, Q.Ny, Q.Nz);
+                            Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, "General", iso_c[j], Q.Nx, Q.Ny, Q.Nz);
                         }
 
-                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, df3_filenames, iso_s, rgb);
+                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
                     }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
@@ -856,7 +856,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, double[,,] field, bool min_to_max, double factor, int Nx, int Ny, int Nz)
+    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, double[,,] field, string min_to_max, double factor, int Nx, int Ny, int Nz)
     {
         System_functions.Check_directory_existence(dir);
         double[] min_max = Analysis.Array_extremes(field);
@@ -877,8 +877,19 @@ public static partial class IO_functions
                     {
                         for (int i = 0; i < Nx; i++)
                         {
-                            if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
-                            else { value1 = Math.Abs(field[i, j, k]); }
+                            switch (min_to_max)
+                            {
+                                case "Min_to_max":
+                                    value1 = field[i, j, k] - min_max[0];
+                                    break;
+                                case "Absolute":
+                                    value1 = Math.Abs(field[i, j, k]);
+                                    break;
+                                case "General":
+                                default:
+                                    value1 = field[i, j, k];
+                                    break;
+                            }
                             value1 *= factor;
 
                             if (value1 < 0.0) { value2 = 0; }

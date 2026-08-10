@@ -23,6 +23,9 @@ public class Program
             //return 1;
         }
 
+        Stopwatch timer = new Stopwatch();
+        timer.Start();
+
         string system = IO_functions.Determine_physical_system("Test.yml");
         switch (system)
         {
@@ -35,9 +38,11 @@ public class Program
                 Iteration.Lipids(L, "Parameters_lipids.yml");
                 break;
             case "POVRAY":
+                Console.WriteLine("Running POVray method for visualisation");
                 IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
                 break;
             case "TEST":
+                Console.WriteLine("Testing methods");
                 //Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "test_result.txt"));//, Path.Combine("TEST", "matter_type.txt"));
                 //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
                 //IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 1000.0, 130.0);
@@ -47,6 +52,9 @@ public class Program
             default:
                 break;
         }
+
+        timer.Stop();
+        Console.WriteLine("Time needed: {0}", timer.Elapsed);
         
         return 0;
     }

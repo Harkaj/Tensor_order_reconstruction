@@ -6,9 +6,7 @@ using System.Runtime.InteropServices;
 namespace Class_library;
 
 public static class Iteration
-{
-    private static Stopwatch ?timer;
-    
+{    
     public static void Liquid_crystal(Q_tensor Q, string file)
     {
         string dir = IO_functions.Determine_minimization_method(file);
@@ -16,8 +14,6 @@ public static class Iteration
         IO_functions.Text_point_type(dir, "insert", ".txt", Q, Q_tensor.FROZEN);
         Console.WriteLine("Running {0} method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
         Console.Write("Progress: [                    ]\rProgress: [");
-        timer = new Stopwatch();
-        timer.Start();
 
         #region Iteration
 
@@ -42,8 +38,7 @@ public static class Iteration
 
         #endregion
 
-        timer.Stop();
-        Console.WriteLine("] Time needed: " + timer.Elapsed);
+        Console.WriteLine("]");
         System_state_output(dir, Q, Q.P.itmax);
         Empty_file_cleanup(dir, Q);
     }
@@ -56,8 +51,6 @@ public static class Iteration
         Starting_output_setup(file, dir, Q);
         Console.WriteLine("Running {0} (test) method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
         Console.Write("Progress: [                    ]\rProgress: [");
-        timer = new Stopwatch();
-        timer.Start();
 
         #region Iteration
 
@@ -72,8 +65,7 @@ public static class Iteration
 
         #endregion
 
-        timer.Stop();
-        Console.WriteLine("] Time needed: " + timer.Elapsed);
+        Console.WriteLine("]");
         System_state_output(dir, Q, Q.P.itmax);
     }
 
@@ -87,8 +79,6 @@ public static class Iteration
 
         Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
         Console.Write("Progress: [                     ]\rProgress: [");
-        timer = new Stopwatch();
-        timer.Start();
 
         #region Iteration
 
@@ -102,8 +92,7 @@ public static class Iteration
 
         #endregion
 
-        timer.Stop();
-        Console.WriteLine("] Time needed: " + timer.Elapsed);
+        Console.WriteLine("]");
         System_state_output(dir, L, L.P.itmax);
         Empty_file_cleanup(dir, L);
     }
