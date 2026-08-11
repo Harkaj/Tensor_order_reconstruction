@@ -330,7 +330,7 @@ public static partial class IO_functions
             writer.WriteLine("    pattern {");
             writer.WriteLine("        density_file df3 \"{0}\"", Path.Combine(dir, df3_name[i]));
             writer.WriteLine("        interpolate 2");
-            writer.WriteLine("        scale <{0},{2},{1}>", Nx, Ny, Nz);
+            writer.WriteLine("        scale <{0},{2},{1}>", Nx + 2, Ny + 2, Nz + 2);
             writer.WriteLine("    }");
             writer.WriteLine("}");
             writer.WriteLine();
@@ -343,7 +343,7 @@ public static partial class IO_functions
             writer.WriteLine("    accuracy 0.0001");
             writer.WriteLine("    threshold {0:F6}", iso_s[i][1]);// / ushort.MaxValue));
             writer.WriteLine("    open");
-            writer.WriteLine("    contained_by {{ box {{ <0,0,0> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
+            writer.WriteLine("    contained_by {{ box {{ <1,1,1> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
             writer.WriteLine("    pigment {{ rgbt <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
             writer.WriteLine("    finish { phong 0.8 }");
             writer.WriteLine("}");
@@ -591,7 +591,7 @@ public static partial class IO_functions
 
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
         Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out double[][] iso_s, out double[] iso_c);
+        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         string[] files = Directory.GetFiles(dir_in, pattern[0]);
         double[][] rgb = new double[colours][];
@@ -698,7 +698,7 @@ public static partial class IO_functions
         #region Function parameters
 
         Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out double[][] iso_s, out double[] iso_c);
+        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         double[][] rgb = new double[colours][];
         for (int i = 0; i < colours; i++)
@@ -731,6 +731,8 @@ public static partial class IO_functions
 
         #endregion
 
+        #region Script
+
         POVray_ini_script(dir_out, files.Length - 1);
 
         for (int i = 0; i < files.Length; i++)
@@ -743,6 +745,7 @@ public static partial class IO_functions
             datoteka = File.ReadAllLines(files[i]);
             using (StreamWriter writer = new StreamWriter(Path.Combine(dir_out, filename), false))
             {
+                #region 2D
                 if (two_D)
                 {
                     POVray_environment_orthographic(writer);
@@ -753,6 +756,8 @@ public static partial class IO_functions
                         else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
                     }
                 }
+                #endregion
+                #region 3D
                 else
                 {
                     POVray_environment_3D(writer, Q.Nx, Q.Ny, Q.Nz);
@@ -765,15 +770,18 @@ public static partial class IO_functions
 
                             Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
                             field = Analysis.Scalar_array(Q, pattern[j]);
-                            Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, "General", iso_c[j], Q.Nx, Q.Ny, Q.Nz);
+                            Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, Q.Q_type, min_to_max[j], iso_c[j], Q.Nx, Q.Ny, Q.Nz);
                         }
 
                         POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
                     }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
+                #endregion
             }
         }
+
+        #endregion
     }
 
     public static void Binary_16bit_scalar_field(string dir, string filename, string extension, int[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
@@ -856,7 +864,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, double[,,] field, string min_to_max, double factor, int Nx, int Ny, int Nz)
+    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, double[,,] field, int[,,] exclusions, string min_to_max, double factor, int Nx, int Ny, int Nz)
     {
         System_functions.Check_directory_existence(dir);
         double[] min_max = Analysis.Array_extremes(field);
@@ -867,30 +875,50 @@ public static partial class IO_functions
         {
             using (BinaryWriter writer = new BinaryWriter(stream))
             {
-                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nx));
-                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
-                writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)(Nx + 2)));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)(Nz + 2)));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)(Ny + 2)));
 
-                for (int j = 0; j < Ny; j++)
+                int ii, jj, kk;
+                min_to_max = min_to_max.ToLower();
+                for (int j = -1; j <= Ny; j++)
                 {
-                    for (int k = 0; k < Nz; k++)
+                    jj = j;
+                    if (j < 0) { jj = 0; }
+                    else if (j >= Ny) { jj = Ny - 1; }
+
+                    for (int k = -1; k <= Nz; k++)
                     {
-                        for (int i = 0; i < Nx; i++)
+                        kk = k;
+                        if (k < 0) { kk = 0; }
+                        else if (k >= Nz) { kk = Nz - 1; }
+
+                        for (int i = -1; i <= Nx; i++)
                         {
+                            ii = i;
+                            if (i < 0) { ii = 0; }
+                            else if (i >= Nx) { ii = Nx - 1; }
+
                             switch (min_to_max)
                             {
-                                case "Min_to_max":
-                                    value1 = field[i, j, k] - min_max[0];
+                                case "min_to_max":
+                                    value1 = field[ii, jj, kk] - min_max[0];
                                     break;
-                                case "Absolute":
-                                    value1 = Math.Abs(field[i, j, k]);
+                                case "absolute":
+                                    value1 = Math.Abs(field[ii, jj, kk]);
                                     break;
-                                case "General":
+                                case "general":
                                 default:
-                                    value1 = field[i, j, k];
+                                    value1 = field[ii, jj, kk];
                                     break;
                             }
                             value1 *= factor;
+
+                            if ((exclusions[ii, jj, kk] & Q_tensor.LC) == 0) 
+                            {
+                                if (filename.Contains("S")) { value2 = ushort.MaxValue; }
+                                else { value2 = 0; }
+                            }
 
                             if (value1 < 0.0) { value2 = 0; }
                             else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }

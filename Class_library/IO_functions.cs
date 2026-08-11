@@ -327,13 +327,14 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out double[][] iso_s, out double[] iso_c)
+    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c)
     {
         string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
 
         colours = 1;
         pattern = new string[1];
+        min_to_max = new string[1];
         iso_s = new double[1][];
         iso_s[0] = new double[3];
         iso_c = new double[1];
@@ -346,6 +347,7 @@ public static partial class IO_functions
             {
                 colours = int.Parse(data[1]);
                 pattern = new string[colours];
+                min_to_max = new string[colours];
                 iso_s = new double[colours][];
                 iso_c = new double[colours];
 
@@ -355,9 +357,10 @@ public static partial class IO_functions
                     iso_s[j - 1] = new double[2];
 
                     pattern[j - 1] = data[1];
-                    iso_s[j - 1][0] = double.Parse(data[2]);
-                    iso_s[j - 1][1] = double.Parse(data[3]);
-                    iso_c[j - 1] = double.Parse(data[4]);
+                    min_to_max[j - 1] = data[2];
+                    iso_s[j - 1][0] = double.Parse(data[3]);
+                    iso_s[j - 1][1] = double.Parse(data[4]);
+                    iso_c[j - 1] = double.Parse(data[5]);
                 }
             }
         }
