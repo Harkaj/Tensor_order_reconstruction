@@ -145,6 +145,40 @@ public static class Analysis
     }
     
     /// <summary>
+    /// Performs linear interpolation for a chosen point in a 3D scalar field
+    /// </summary>
+    /// <param name="field">Input vector field</param>
+    /// <param name="x">Location on x</param>
+    /// <param name="y">Location on y</param>
+    /// <param name="z">Location on z</param>
+    /// <param name="dx">Distance from point on x between 0 and 1</param>
+    /// <param name="dy">Distance from point on y between 0 and 1</param>
+    /// <param name="dz">Distance from point on z between 0 and 1</param>
+    /// <returns></returns>
+    public static double Interpolation_3D(double[,,] field, int x, int y, int z, double dx, double dy, double dz)
+    {
+        double fx00, fx01, fx10, fx11, fy0, fy1, ff;
+        double v;
+        #region Linear interpolation
+
+        fx00 = field[x, y, z] * (1.0 - dx) + field[x + 1, y, z] * dx;
+        fx10 = field[x, y + 1, z] * (1.0 - dx) + field[x + 1, y + 1, z] * dx;
+        fx01 = field[x, y, z + 1] * (1.0 - dx) + field[x + 1, y, z + 1] * dx;
+        fx11 = field[x, y + 1, z + 1] * (1.0 - dx) + field[x + 1, y + 1, z + 1] * dx;
+
+        fy0 = fx00 * (1.0 - dy) + fx10 * dy;
+        fy1 = fx01 * (1.0 - dy) + fx11 * dy;
+
+        ff = fy0 * (1.0 - dz) + fy1 * dz;
+
+        v = ff;
+
+        #endregion
+
+        return v;
+    }
+
+    /// <summary>
     /// Performs linear interpolation for a chosen point in a 3D vector field
     /// </summary>
     /// <param name="field">Input vector field</param>

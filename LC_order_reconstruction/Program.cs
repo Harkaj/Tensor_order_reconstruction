@@ -45,9 +45,7 @@ public class Program
                 Console.WriteLine("Testing methods");
                 //Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "test_result.txt"));//, Path.Combine("TEST", "matter_type.txt"));
                 //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
-                //IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 1000.0, 130.0);
-                //IO_functions.Binary_16bit_scalar_field("TEST", "Splay_bend", ".df3", test.Q1, false, test.Nx, test.Ny, test.Nz);
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "POVray.yml");
+                IO_functions.POVray_output("TEST", "TEST", "POVray.yml");
                 break;
             default:
                 break;

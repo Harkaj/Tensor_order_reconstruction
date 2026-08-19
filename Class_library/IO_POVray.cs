@@ -341,7 +341,8 @@ public static partial class IO_functions
             writer.WriteLine("isosurface {");
             writer.WriteLine("    function {{ ISO{0}(x,y,z) }}", i);
             writer.WriteLine("    accuracy 0.0001");
-            writer.WriteLine("    threshold {0:F6}", iso_s[i][1]);// / ushort.MaxValue));
+            //writer.WriteLine("    max_gradient 1.0");
+            writer.WriteLine("    threshold {0:F3}", iso_s[i][1]);// / ushort.MaxValue));
             writer.WriteLine("    open");
             writer.WriteLine("    contained_by {{ box {{ <1,1,1> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
             writer.WriteLine("    pigment {{ rgbt <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
@@ -907,18 +908,21 @@ public static partial class IO_functions
                                 case "absolute":
                                     value1 = Math.Abs(field[ii, jj, kk]);
                                     break;
+                                case "negative":
+                                    value1 = -field[ii, jj, kk];
+                                    break;
+                                case "one_minus":
+                                    value1 = 1.0 - field[ii, jj, kk];
+                                    break;
                                 case "general":
                                 default:
                                     value1 = field[ii, jj, kk];
                                     break;
                             }
                             value1 *= factor;
+                            //if (filename.Contains("S")) { value1 = (double)ushort.MaxValue - value1; }
 
-                            if ((exclusions[ii, jj, kk] & Q_tensor.LC) == 0) 
-                            {
-                                if (filename.Contains("S")) { value2 = ushort.MaxValue; }
-                                else { value2 = 0; }
-                            }
+                            //if ((exclusions[ii, jj, kk] & Q_tensor.LC) == 0) { value2 = 0; }
 
                             if (value1 < 0.0) { value2 = 0; }
                             else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }
