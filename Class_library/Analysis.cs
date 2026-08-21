@@ -277,6 +277,21 @@ public static class Analysis
         return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) + 2.0 * q3 * q4 * q5);
     }
 
+/// <summary>
+/// Calculates the scalar order parameter for the 3D Q tensor field
+/// </summary>
+/// <param name="Q">Input Q tensor</param>
+/// <param name="i">Location in x</param>
+/// <param name="j">Location in y</param>
+/// <param name="k">Location in z</param>
+/// <returns></returns>
+    public static double Scalar_order_parameter(Q_tensor Q, int i, int j, int k)
+    {
+        double S = TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+        S = Math.Sqrt(S) / Q.P.tt;
+        return S;
+    }
+
     /// <summary>
     /// Izračuna beta kvadrat za Q
     /// </summary>
@@ -353,7 +368,7 @@ public static class Analysis
 
         if (n[0] < 0.0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
 
-        return S; //eigenvalues[0];
+        return eigenvalues[2];
     }
 
     public static double[] Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2, int N_eigenvector)
