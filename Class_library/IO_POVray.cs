@@ -1,5 +1,6 @@
 using System;
 using System.Buffers.Binary;
+using System.ComponentModel;
 using System.Text;
 
 namespace Class_library;
@@ -591,7 +592,7 @@ public static partial class IO_functions
         #region Function parameters
 
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
-        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         string[] files = Directory.GetFiles(dir_in, pattern[0]);
@@ -693,12 +694,12 @@ public static partial class IO_functions
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
-        string[] files = Directory.GetFiles(dir_in);
+        string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor(Path.Combine(dir_in, "0.txt"), Path.Combine(dir_in, "0.txt"));
 
         #region Function parameters
 
-        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         double[][] rgb = new double[colours][];

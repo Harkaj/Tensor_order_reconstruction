@@ -285,7 +285,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
+    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
                                                     out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
     {
         string[] data;
@@ -313,6 +313,12 @@ public static partial class IO_functions
                     break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
+                    break;
+                case "factor":
+                    factor = int.Parse(data[1]);
+                    break;
+                case "N_r":
+                    N_r = int.Parse(data[1]);
                     break;
                 case "zoom1":
                     zoom1 = int.Parse(data[1]);
