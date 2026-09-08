@@ -923,7 +923,7 @@ public static partial class IO_functions
                             value1 *= factor;
                             //if (filename.Contains("S")) { value1 = (double)ushort.MaxValue - value1; }
 
-                            //if ((exclusions[ii, jj, kk] & Q_tensor.LC) == 0) { value2 = 0; }
+                            if (exclusions[ii, jj, kk] > 33 && filename.Contains("S")) { value1 = (double)ushort.MaxValue - 1.0; }
 
                             if (value1 < 0.0) { value2 = 0; }
                             else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }

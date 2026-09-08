@@ -26,7 +26,7 @@ public class Program
         Stopwatch timer = new Stopwatch();
         timer.Start();
 
-        string system = IO_functions.Determine_physical_system("Test.yml");
+        string system = IO_functions.Determine_physical_system("Output.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
@@ -39,7 +39,8 @@ public class Program
                 break;
             case "POVRAY":
                 Console.WriteLine("Running POVray method for visualisation");
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "Output.yml");
+                //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "Output.yml");
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                 break;
             case "TEST":
                 Console.WriteLine("Testing methods");

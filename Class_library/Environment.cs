@@ -570,6 +570,7 @@ public class Q_tensor
                     }
                 }
                 break;
+            case "SPHERE":
             case "SPHERE_HOMEOTROPIC":
                 for (int i = c_x - size1; i < c_x + size1; i++)
                 {
@@ -1136,7 +1137,6 @@ public class Parameters
         this._dyz = Math.Sqrt(this._dy * this._dy + this._dz * this._dz);
         this._dxyz = Math.Sqrt(this._dx * this._dx + this._dy * this._dy + this._dz * this._dz);
     }
-
 
     public Parameters(string file, int Nx, int Ny)
     {
