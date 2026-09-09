@@ -921,7 +921,6 @@ public static partial class IO_functions
                                     break;
                             }
                             value1 *= factor;
-                            //if (filename.Contains("S")) { value1 = (double)ushort.MaxValue - value1; }
 
                             if (exclusions[ii, jj, kk] > 33 && filename.Contains("S")) { value1 = (double)ushort.MaxValue - 1.0; }
 

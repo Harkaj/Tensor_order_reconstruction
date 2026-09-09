@@ -274,7 +274,7 @@ public static class Analysis
     /// <returns></returns>
     public static double TrQ_cubed(double q1, double q2, double q3, double q4, double q5)
     {
-        return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) + 2.0 * q3 * q4 * q5);
+        return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) - 2.0 * q3 * q4 * q5);
     }
 
 /// <summary>
