@@ -277,14 +277,14 @@ public static class Analysis
         return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) - 2.0 * q3 * q4 * q5);
     }
 
-/// <summary>
-/// Calculates the scalar order parameter for the 3D Q tensor field
-/// </summary>
-/// <param name="Q">Input Q tensor</param>
-/// <param name="i">Location in x</param>
-/// <param name="j">Location in y</param>
-/// <param name="k">Location in z</param>
-/// <returns></returns>
+    /// <summary>
+    /// Calculates the scalar order parameter for the 3D Q tensor field
+    /// </summary>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <returns></returns>
     public static double Scalar_order_parameter(Q_tensor Q, int i, int j, int k)
     {
         double S = TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
@@ -312,6 +312,12 @@ public static class Analysis
         else { return 0.0; }
     }
 
+    /// <summary>
+    /// Analyzes the Q tensor with selected analysis method and outputs the results
+    /// </summary>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="function">Analysis function</param>
+    /// <returns></returns>
     public static double[,,] Scalar_array(Q_tensor Q, string function)
     {
         double[,,] result = new double[Q.Nx, Q.Ny, Q.Nz];
@@ -327,7 +333,10 @@ public static class Analysis
                         case "beta":
                             result[i, j, k] = Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
                             break;
-                        case "S":
+                        case "S1":
+                            result[i, j, k] = Scalar_order_parameter(Q, i, j, k);
+                            break;
+                        case "S2":
                             result[i, j, k] = Director_field(Q, i, j, k, out double[] n, 2);
                             break;
                         case "splay-bend":

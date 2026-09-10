@@ -323,6 +323,18 @@ public static partial class IO_functions
         writer.WriteLine();
     }
 
+    /// <summary>
+    /// Writes the POVray script for drawing isosurfaces
+    /// </summary>
+    /// <param name="writer">Writing tool for reference</param>
+    /// <param name="Nx">System size in x</param>
+    /// <param name="Ny">System size in y</param>
+    /// <param name="Nz">System size in z</param>
+    /// <param name="n_colour">Number of colours</param>
+    /// <param name="dir">Input file directory</param>
+    /// <param name="df3_name">Input file name</param>
+    /// <param name="iso_s">Transparency</param>
+    /// <param name="rgb">RGB colours array</param>
     public static void POVray_isosurface(StreamWriter writer, int Nx, int Ny, int Nz, int n_colour, string dir, string[] df3_name, double[][] iso_s, double[][] rgb)
     {
         for (int i = 0; i < n_colour; i++)
@@ -545,6 +557,13 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes the POVray script for drawing beta in 3D
+    /// </summary>
+    /// <param name="dir">Output folder</param>
+    /// <param name="Q">Input tensor</param>
+    /// <param name="it">Iteration number used in naming</param>
+    /// <param name="val_critical">Critical value, above which point gets drawn</param>
     public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical)
     {
         System_functions.Check_directory_existence(dir);
@@ -584,6 +603,13 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes POVray files from director field, beta, or S files, with input parameters from input parameter file
+    /// </summary>
+    /// <param name="dir_in">Input folder</param>
+    /// <param name="file_params">File with tensor parameters</param>
+    /// <param name="dir_out">Output folder</param>
+    /// <param name="file_POVray">File with function parameters</param>
     public static void POVray_output(string dir_in, string file_params, string dir_out, string file_POVray)
     {
         System_functions.Check_directory_existence(dir_out);
@@ -689,6 +715,12 @@ public static partial class IO_functions
         #endregion
     }
 
+    /// <summary>
+    /// Writes POVray files from tensor files, with function parameters from input parameter file
+    /// </summary>
+    /// <param name="dir_in">Input folder</param>
+    /// <param name="dir_out">Output folder</param>
+    /// <param name="file_POVray">File with function parameters</param>
     public static void POVray_output(string dir_in, string dir_out, string file_POVray)
     {
         System_functions.Check_directory_existence(dir_out);
@@ -768,7 +800,7 @@ public static partial class IO_functions
                         string[] df3_filenames = new string[colours];
                         for (int j = 0; j < colours; j++)
                         {
-                            df3_filenames[j] = pattern[j] + num[i].ToString() + ".df3";
+                            df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
 
                             Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
                             field = Analysis.Scalar_array(Q, pattern[j]);
@@ -922,7 +954,9 @@ public static partial class IO_functions
                             }
                             value1 *= factor;
 
-                            if (exclusions[ii, jj, kk] > 33 && filename.Contains("S")) { value1 = (double)ushort.MaxValue - 1.0; }
+                            if (exclusions[ii, jj, kk] > 33 && filename.Contains("S")) { value1 = (double)ushort.MaxValue; }
+                            if (exclusions[ii, jj, kk] > 2 && filename.Contains("splay")) { value1 = 0.0; }
+                            if (exclusions[ii, jj, kk] > 2 && filename.Contains("twist")) { value1 = 0.0; }
 
                             if (value1 < 0.0) { value2 = 0; }
                             else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }
