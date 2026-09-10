@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 9, PATCH = 7;
+    const int MAJOR = 0, MINOR = 9, PATCH = 8;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -23,7 +23,10 @@ public class Program
             //return 1;
         }
 
-        string system = IO_functions.Determine_physical_system("Test.yml");
+        Stopwatch timer = new Stopwatch();
+        timer.Start();
+
+        string system = IO_functions.Determine_physical_system("Output.yml");
         switch (system)
         {
             case "LIQUID_CRYSTAL":
@@ -35,18 +38,23 @@ public class Program
                 Iteration.Lipids(L, "Parameters_lipids.yml");
                 break;
             case "POVRAY":
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "POVray.yml");
+                Console.WriteLine("Running POVray method for visualisation");
+                //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "Output.yml");
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                 break;
             case "TEST":
-                //Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "test_result.txt"));//, Path.Combine("TEST", "matter_type.txt"));
-                //IO_functions.Text_point_type("TEST", "0", ".txt", test, Q_tensor.FROZEN);
-                //IO_functions.Text_sb_twist_parameters("TEST", "SB_twist_parameters", ".txt", test, 1000.0, 130.0);
-                //IO_functions.Binary_16bit_scalar_field("TEST", "Splay_bend", ".df3", test.Q1, false, test.Nx, test.Ny, test.Nz);
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "POVray.yml");
+                Console.WriteLine("Testing methods");
+                Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "1000.txt"));//, Path.Combine("TEST", "matter_type.txt"));
+                
+                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
+                //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
                 break;
             default:
                 break;
         }
+
+        timer.Stop();
+        Console.WriteLine("Time needed: {0}", timer.Elapsed);
         
         return 0;
     }

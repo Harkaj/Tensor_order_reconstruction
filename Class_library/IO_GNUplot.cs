@@ -153,6 +153,48 @@ public static partial class IO_functions
         }
     }
 
+    public static string GNUplot_heatmap(string dir, string[] name, string[] colours)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name_out = Path.Combine(dir, name[0].Substring(0, name[0].Length - 4));
+        name_out += "_GNU.gp";
+        Console.WriteLine(name.Length);
+
+        using (StreamWriter writer = new StreamWriter(name_out, false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
+            writer.WriteLine("set output '{0}.png'", name_out.Substring(0, name_out.Length - 3));
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("set pm3d map");
+            writer.WriteLine("set pm3d interpolate 4,4");
+            writer.WriteLine("set cbrange [0:65]");
+            writer.WriteLine("set palette defined ( 0 \"white\", 30 \"white\", 32 \"blue\", 64 \"dark-blue\" )");
+            writer.WriteLine("set colormap new BLUE");
+            writer.WriteLine("do for [i=1:|BLUE|] {BLUE[i] = BLUE[i] + (int(i*0xff)<<24)}");
+            writer.WriteLine("set palette defined ( 0 \"white\", 2 \"red\", 4 \"dark-red\" )");
+            writer.WriteLine("set colormap new RED");
+            writer.WriteLine("do for [i=1:|RED|] {RED[i] = RED[i] + (int(i*0xff)<<24)}");
+            writer.WriteLine("set palette defined ( 0 \"white\", 50 \"green\", 100 \"dark-green\" )");
+            writer.WriteLine("set colormap new GREEN");
+            writer.WriteLine("do for [i=1:|GREEN|] {GREEN[i] = GREEN[i] + (int(i*0xff)<<24)}");
+            writer.WriteLine("set palette defined ( 0 \"white\", 50 \"purple\", 100 \"black\" )");
+            writer.WriteLine("set colormap new PURPLE");
+            writer.WriteLine("do for [i=1:|PURPLE|] {PURPLE[i] = PURPLE[i] + (int(i*0xff)<<24)}");
+            writer.WriteLine("unset colorbox");
+            writer.WriteLine("unset key");
+            writer.Write("splot '{0}' with pm3d fc palette {1}", Path.Combine(dir, name[0]), colours[0]); //using 1:2:3 with image
+            for (int i = 1; i < name.Length; i++)
+            {
+                writer.Write(", '{0}' with pm3d fc palette {1}", Path.Combine(dir, name[i]), colours[i]); //using 1:2:3 with image
+            }
+        }
+
+        return name_out;
+    }
+
     /// <summary>
     /// Writes a GNUplot heatmap script for the text file
     /// </summary>
@@ -173,11 +215,14 @@ public static partial class IO_functions
             writer.WriteLine("unset title");
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
-            writer.WriteLine("set cbrange [0:1]");
+            writer.WriteLine("set pm3d map");
+            writer.WriteLine("set pm3d interpolate 0,0");
+            writer.WriteLine("set cbrange [0:65]");
             writer.WriteLine("unset colorbox");
             writer.WriteLine("unset key");
-            writer.WriteLine("set palette gray");
-            writer.WriteLine("plot '{0}' using 1:2:3 with image", Path.Combine(dir, name));
+            writer.WriteLine("set palette defined ( 0 \"white\", 50 \"red\", 100 \"dark-red\" )");
+            //writer.WriteLine("show palette gradient");
+            writer.WriteLine("splot '{0}' with pm3d", Path.Combine(dir, name)); //using 1:2:3 with image
         }
 
         return name_out;
@@ -210,7 +255,33 @@ public static partial class IO_functions
 
         return name_out;
     }
+    public static string GNUplot_heatmap(string dir, string name, int Nx, int Ny, int Nz, int n_colours, int[] columns)
+    {
+        System_functions.Check_directory_existence(dir);
+        string name_out = Path.Combine(dir, name.Substring(0, name.Length - 4));
+        name_out += "_GNU.gp";
 
+        using (StreamWriter writer = new StreamWriter(name_out, false))
+        {
+            writer.WriteLine("reset");
+            writer.WriteLine("set terminal png size 800,800 lw 2");
+            writer.WriteLine("unset title");
+            writer.WriteLine("unset border");
+            writer.WriteLine("unset xtics");
+            writer.WriteLine("unset ytics");
+            writer.WriteLine("unset key");
+            writer.WriteLine("unset colorbox");
+            writer.WriteLine("set style fill solid 1.0 noborder");
+            writer.WriteLine("set pm3d depthorder lighting primary 0.6 specular 0.3 spec 0.2");
+            writer.WriteLine("set pm3d interpolate 0,0");
+            writer.WriteLine("set cbrange [0:1]");
+            writer.WriteLine("set palette gray");
+            writer.WriteLine("set output '{0}.png'", name_out.Substring(0, name_out.Length - 3));
+            writer.WriteLine("plot '{0}' using 1:2:3 with image", Path.Combine(dir, name));
+        }
+
+        return name_out;
+    }
     /// <summary>
     /// Writes a GNUplot heatmap script for all .txt file in the folder
     /// </summary>
@@ -320,5 +391,115 @@ public static partial class IO_functions
         Thread.Sleep(500);
         File.Delete(Path.Combine(dir, name_tmp));
     }
-    
+
+    public static void GNUplot_heatmap_from_3D_array(string dir, string name, string file, string file_params, double[,,] field)
+    {
+        System_functions.Check_directory_existence(dir);
+        Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+
+        #region Setting up display pane
+
+        int axis_1, axis_2, temp;
+        
+        axis_1 = plane_n + 1;
+        if (axis_1 > 2) { axis_1 = 0; }
+        axis_2 = plane_n - 1;
+        if (axis_2 < 0) { axis_2 = 2; }
+        if (axis_2 < axis_1)
+        {
+            temp = axis_1;
+            axis_1 = axis_2;
+            axis_2 = temp;
+        }
+
+        #endregion
+
+        #region Temporary file
+
+        string name_tmp = name + ".txt";
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, name_tmp), false))
+        {
+            int[] ijk = new int[3];
+            ijk[plane_n] = N_r;
+            for (ijk[axis_1] = 0; ijk[axis_1] < field.GetLength(axis_1); ijk[axis_1]++)
+            {
+                for (ijk[axis_2] = 0; ijk[axis_2] < field.GetLength(axis_2); ijk[axis_2]++)
+                {
+                    if (zoom_in)
+                    {
+                        if (ijk[axis_1] < zoom1 || ijk[axis_1] > (zoom1 + zoom_size)) { continue; }
+                        if (ijk[axis_2] < zoom2 || ijk[axis_2] > (zoom2 + zoom_size)) { continue; }
+                    }
+                    writer.WriteLine("{0,4} {1,4} {2,8:F3}", ijk[axis_1], ijk[axis_2], field[ijk[0], ijk[1], ijk[2]]);
+                }
+                writer.WriteLine();
+            }
+        }
+
+        #endregion
+
+        string GNU_name = GNUplot_heatmap(dir, name_tmp);
+        System_functions.Run_GNUplot_script(GNU_name);
+        Thread.Sleep(500);
+        File.Delete(Path.Combine(dir, name_tmp));
+    }
+
+    public static void GNUplot_heatmap_from_Q_tensor(string dir, string name, string file, string file_params, Q_tensor Q, string[] patterns, string[] colours)
+    {
+        System_functions.Check_directory_existence(dir);
+        Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+
+        #region Setting up display pane
+
+        int axis_1, axis_2, temp;
+        
+        axis_1 = plane_n + 1;
+        if (axis_1 > 2) { axis_1 = 0; }
+        axis_2 = plane_n - 1;
+        if (axis_2 < 0) { axis_2 = 2; }
+        if (axis_2 < axis_1)
+        {
+            temp = axis_1;
+            axis_1 = axis_2;
+            axis_2 = temp;
+        }
+
+        #endregion
+
+        #region Temporary files
+
+        double[,,] field;
+        foreach (string pattern in patterns)
+        {
+            field = Analysis.Scalar_array(Q, pattern);
+            using (StreamWriter writer = new StreamWriter(Path.Combine(dir, pattern + ".txt"), false))
+            {
+                int[] ijk = new int[3];
+                ijk[plane_n] = N_r;
+                for (ijk[axis_1] = 0; ijk[axis_1] < field.GetLength(axis_1); ijk[axis_1]++)
+                {
+                    for (ijk[axis_2] = 0; ijk[axis_2] < field.GetLength(axis_2); ijk[axis_2]++)
+                    {
+                        if (zoom_in)
+                        {
+                            if (ijk[axis_1] < zoom1 || ijk[axis_1] > (zoom1 + zoom_size)) { continue; }
+                            if (ijk[axis_2] < zoom2 || ijk[axis_2] > (zoom2 + zoom_size)) { continue; }
+                        }
+                        writer.WriteLine("{0,4} {1,4} {2,8:F3}", ijk[axis_1], ijk[axis_2], field[ijk[0], ijk[1], ijk[2]]);
+                    }
+                    writer.WriteLine();
+                }
+            }
+        }
+        
+        #endregion
+
+        string[] names = new string[patterns.Length];
+        for (int i = 0; i < patterns.Length; i++) { names[i] = patterns[i] + ".txt"; }
+        string GNU_name = GNUplot_heatmap(dir, names, colours);
+        System_functions.Run_GNUplot_script(GNU_name);
+        Thread.Sleep(500);
+        foreach (string tmp in names) { File.Delete(Path.Combine(dir, tmp)); }
+    }
+
 }

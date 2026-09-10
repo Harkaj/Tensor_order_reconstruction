@@ -285,8 +285,7 @@ public static partial class IO_functions
                     {
                         if ((Q.Q_type[i, j, k] & (Q_tensor.LC)) == 0) { continue; }
                         beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
-                        //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
+                        if (beta > val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                     }
                 }
             }
@@ -309,7 +308,7 @@ public static partial class IO_functions
                     for (int k = 0; k < L.Nz; k++)
                     {
                         beta = Analysis.Beta(L.Q1[i, j, k], L.Q2[i, j, k], L.Q3[i, j, k], L.Q4[i, j, k], L.Q5[i, j, k]);
-                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        if (beta > val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                         //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
                     }
                 }
@@ -325,7 +324,7 @@ public static partial class IO_functions
                     for (int k = 0; k < L.Nz; k++)
                     {
                         beta = Analysis.Beta(L.L1[i, j, k], L.L2[i, j, k], L.L3[i, j, k], L.L4[i, j, k], L.L5[i, j, k]);
-                        if (beta >= val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
+                        if (beta > val_critical) { writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); }
                         //writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}", i, j, k, beta);
                     }
                 }

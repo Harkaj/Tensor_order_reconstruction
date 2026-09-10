@@ -145,6 +145,40 @@ public static class Analysis
     }
     
     /// <summary>
+    /// Performs linear interpolation for a chosen point in a 3D scalar field
+    /// </summary>
+    /// <param name="field">Input vector field</param>
+    /// <param name="x">Location on x</param>
+    /// <param name="y">Location on y</param>
+    /// <param name="z">Location on z</param>
+    /// <param name="dx">Distance from point on x between 0 and 1</param>
+    /// <param name="dy">Distance from point on y between 0 and 1</param>
+    /// <param name="dz">Distance from point on z between 0 and 1</param>
+    /// <returns></returns>
+    public static double Interpolation_3D(double[,,] field, int x, int y, int z, double dx, double dy, double dz)
+    {
+        double fx00, fx01, fx10, fx11, fy0, fy1, ff;
+        double v;
+        #region Linear interpolation
+
+        fx00 = field[x, y, z] * (1.0 - dx) + field[x + 1, y, z] * dx;
+        fx10 = field[x, y + 1, z] * (1.0 - dx) + field[x + 1, y + 1, z] * dx;
+        fx01 = field[x, y, z + 1] * (1.0 - dx) + field[x + 1, y, z + 1] * dx;
+        fx11 = field[x, y + 1, z + 1] * (1.0 - dx) + field[x + 1, y + 1, z + 1] * dx;
+
+        fy0 = fx00 * (1.0 - dy) + fx10 * dy;
+        fy1 = fx01 * (1.0 - dy) + fx11 * dy;
+
+        ff = fy0 * (1.0 - dz) + fy1 * dz;
+
+        v = ff;
+
+        #endregion
+
+        return v;
+    }
+
+    /// <summary>
     /// Performs linear interpolation for a chosen point in a 3D vector field
     /// </summary>
     /// <param name="field">Input vector field</param>
@@ -240,7 +274,22 @@ public static class Analysis
     /// <returns></returns>
     public static double TrQ_cubed(double q1, double q2, double q3, double q4, double q5)
     {
-        return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) + 2.0 * q3 * q4 * q5);
+        return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) - 2.0 * q3 * q4 * q5);
+    }
+
+    /// <summary>
+    /// Calculates the scalar order parameter for the 3D Q tensor field
+    /// </summary>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <returns></returns>
+    public static double Scalar_order_parameter(Q_tensor Q, int i, int j, int k)
+    {
+        double S = TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+        S = Math.Sqrt(S) / Q.P.tt;
+        return S;
     }
 
     /// <summary>
@@ -263,6 +312,12 @@ public static class Analysis
         else { return 0.0; }
     }
 
+    /// <summary>
+    /// Analyzes the Q tensor with selected analysis method and outputs the results
+    /// </summary>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="function">Analysis function</param>
+    /// <returns></returns>
     public static double[,,] Scalar_array(Q_tensor Q, string function)
     {
         double[,,] result = new double[Q.Nx, Q.Ny, Q.Nz];
@@ -278,7 +333,10 @@ public static class Analysis
                         case "beta":
                             result[i, j, k] = Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
                             break;
-                        case "S":
+                        case "S1":
+                            result[i, j, k] = Scalar_order_parameter(Q, i, j, k);
+                            break;
+                        case "S2":
                             result[i, j, k] = Director_field(Q, i, j, k, out double[] n, 2);
                             break;
                         case "splay-bend":
@@ -319,7 +377,7 @@ public static class Analysis
 
         if (n[0] < 0.0) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
 
-        return S; //eigenvalues[0];
+        return eigenvalues[2];
     }
 
     public static double[] Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2, int N_eigenvector)

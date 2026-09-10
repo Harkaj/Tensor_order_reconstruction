@@ -285,7 +285,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
+    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
                                                     out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
     {
         string[] data;
@@ -314,6 +314,12 @@ public static partial class IO_functions
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
                     break;
+                case "factor":
+                    factor = int.Parse(data[1]);
+                    break;
+                case "N_r":
+                    N_r = int.Parse(data[1]);
+                    break;
                 case "zoom1":
                     zoom1 = int.Parse(data[1]);
                     break;
@@ -327,13 +333,17 @@ public static partial class IO_functions
         }
     }
 
-    public static string[][] Parse_POVray_colour_settings(string file, out int colours)
+    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c)
     {
         string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
-        string[][] colour_patterns;
 
         colours = 1;
+        pattern = new string[1];
+        min_to_max = new string[1];
+        iso_s = new double[1][];
+        iso_s[0] = new double[3];
+        iso_c = new double[1];
 
         string[] datoteka = File.ReadAllLines(file);
         for (int i = 0; i < datoteka.Length; i++) // each (string line in File.ReadAllLines(file))
@@ -342,20 +352,24 @@ public static partial class IO_functions
             if (data[0] == "colours")
             {
                 colours = int.Parse(data[1]);
-                colour_patterns = new string[colours][];
+                pattern = new string[colours];
+                min_to_max = new string[colours];
+                iso_s = new double[colours][];
+                iso_c = new double[colours];
+
                 for (int j = 1; j <= colours; j++)
                 {
                     data = datoteka[i + j + 1].Split(separators, StringSplitOptions.RemoveEmptyEntries);
-                    colour_patterns[j - 1] = new string[3];
-                    colour_patterns[j - 1][0] = data[1];
-                    colour_patterns[j - 1][1] = data[2];
-                    colour_patterns[j - 1][2] = data[3];
+                    iso_s[j - 1] = new double[2];
+
+                    pattern[j - 1] = data[1];
+                    min_to_max[j - 1] = data[2];
+                    iso_s[j - 1][0] = double.Parse(data[3]);
+                    iso_s[j - 1][1] = double.Parse(data[4]);
+                    iso_c[j - 1] = double.Parse(data[5]);
                 }
-                return colour_patterns;
             }
         }
-        colour_patterns = new string[1][]; colour_patterns[0] = new string[1]; colour_patterns[0][0] = "*.txt";
-        return colour_patterns;
     }
 
     /// <summary>

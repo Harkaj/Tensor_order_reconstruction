@@ -1,5 +1,6 @@
 using System;
 using System.Buffers.Binary;
+using System.ComponentModel;
 using System.Text;
 
 namespace Class_library;
@@ -256,7 +257,7 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     /// <param name="datoteka">Input file</param>
     /// <param name="rgb">RGB colour designation</param>
-    public static void POVray_beta(StreamWriter writer, string[] datoteka, double[] rgb)
+    public static void POVray_beta(StreamWriter writer, string[] datoteka, double[] rgb, double transmit)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -280,7 +281,7 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("   scale 1");
-        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[0], rgb[1], rgb[2], rgb[3]);
+        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[0], rgb[1], rgb[2], transmit);
         writer.WriteLine("   finish { phong 0.8 }");
         writer.WriteLine("}");
         writer.WriteLine();
@@ -322,15 +323,27 @@ public static partial class IO_functions
         writer.WriteLine();
     }
 
-    public static void POVray_isosurface(StreamWriter writer, int Nx, int Ny, int Nz, int n_colour, string[] df3_name, double[][] rgb)
+    /// <summary>
+    /// Writes the POVray script for drawing isosurfaces
+    /// </summary>
+    /// <param name="writer">Writing tool for reference</param>
+    /// <param name="Nx">System size in x</param>
+    /// <param name="Ny">System size in y</param>
+    /// <param name="Nz">System size in z</param>
+    /// <param name="n_colour">Number of colours</param>
+    /// <param name="dir">Input file directory</param>
+    /// <param name="df3_name">Input file name</param>
+    /// <param name="iso_s">Transparency</param>
+    /// <param name="rgb">RGB colours array</param>
+    public static void POVray_isosurface(StreamWriter writer, int Nx, int Ny, int Nz, int n_colour, string dir, string[] df3_name, double[][] iso_s, double[][] rgb)
     {
         for (int i = 0; i < n_colour; i++)
         {
             writer.WriteLine("#declare ISO{0}=function {{", i);
             writer.WriteLine("    pattern {");
-            writer.WriteLine("        density_file df3 \"{0}\"", df3_name[i]);
+            writer.WriteLine("        density_file df3 \"{0}\"", Path.Combine(dir, df3_name[i]));
             writer.WriteLine("        interpolate 2");
-            writer.WriteLine("        scale <{0},{2},{1}>", Nx, Ny, Nz);
+            writer.WriteLine("        scale <{0},{2},{1}>", Nx + 2, Ny + 2, Nz + 2);
             writer.WriteLine("    }");
             writer.WriteLine("}");
             writer.WriteLine();
@@ -341,10 +354,11 @@ public static partial class IO_functions
             writer.WriteLine("isosurface {");
             writer.WriteLine("    function {{ ISO{0}(x,y,z) }}", i);
             writer.WriteLine("    accuracy 0.0001");
-            writer.WriteLine("    threshold {0:F6}", rgb[i][4]);// / ushort.MaxValue));
+            //writer.WriteLine("    max_gradient 1.0");
+            writer.WriteLine("    threshold {0:F3}", iso_s[i][1]);// / ushort.MaxValue));
             writer.WriteLine("    open");
-            writer.WriteLine("    contained_by {{ box {{ <0,0,0> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
-            writer.WriteLine("    pigment {{ rgbt <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], rgb[i][3]);
+            writer.WriteLine("    contained_by {{ box {{ <1,1,1> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
+            writer.WriteLine("    pigment {{ rgbt <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
             writer.WriteLine("    finish { phong 0.8 }");
             writer.WriteLine("}");
             writer.WriteLine();
@@ -543,7 +557,59 @@ public static partial class IO_functions
         }
     }
 
-    
+    /// <summary>
+    /// Writes the POVray script for drawing beta in 3D
+    /// </summary>
+    /// <param name="dir">Output folder</param>
+    /// <param name="Q">Input tensor</param>
+    /// <param name="it">Iteration number used in naming</param>
+    /// <param name="val_critical">Critical value, above which point gets drawn</param>
+    public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical)
+    {
+        System_functions.Check_directory_existence(dir);
+        string filename = "Script_" + it.ToString() + ".pov";
+        double beta;
+
+        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
+        {
+            POVray_environment_3D(writer);
+
+            writer.WriteLine("blob {");
+            writer.WriteLine("  threshold 0.9");
+
+            for (int i = 0; i < Q.Nx; i++)
+            {
+                for (int j = 0; j < Q.Ny; j++)
+                {
+                    for (int k = 0; k < Q.Nz; k++)
+                    {
+                        beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
+                        if (beta >= val_critical) 
+                        { 
+                            writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); 
+                            writer.WriteLine("  sphere {");
+                            writer.Write("           <{0},{1},{2}>, 2.5, 1.0 pigment ", i + 1, k, j + 1);
+                            writer.WriteLine("         }");
+                        }
+                    }
+                }
+            }
+
+            writer.WriteLine("   scale 1");
+            writer.WriteLine("   pigment {rgb <1,0,0>}");
+            writer.WriteLine("   finish { phong 0.8 }");
+            writer.WriteLine("}");
+            writer.WriteLine();
+        }
+    }
+
+    /// <summary>
+    /// Writes POVray files from director field, beta, or S files, with input parameters from input parameter file
+    /// </summary>
+    /// <param name="dir_in">Input folder</param>
+    /// <param name="file_params">File with tensor parameters</param>
+    /// <param name="dir_out">Output folder</param>
+    /// <param name="file_POVray">File with function parameters</param>
     public static void POVray_output(string dir_in, string file_params, string dir_out, string file_POVray)
     {
         System_functions.Check_directory_existence(dir_out);
@@ -552,17 +618,16 @@ public static partial class IO_functions
         #region Function parameters
 
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
-        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-        string[][] pattern = Parse_POVray_colour_settings(file_POVray, out int colours);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
-        string[] files = Directory.GetFiles(dir_in, pattern[0][0]);
+        string[] files = Directory.GetFiles(dir_in, pattern[0]);
         double[][] rgb = new double[colours][];
         for (int i = 0; i < colours; i++)
         {
-            rgb[i] = new double[4];
-            for (int j = 0; j < 4; j++) { rgb[i][j] = 0.0; }
+            rgb[i] = new double[3];
+            for (int j = 0; j < 3; j++) { rgb[i][j] = 0.0; }
             rgb[i][i % 3] = 1.0;
-            rgb[i][3] = double.Parse(pattern[i][1]);
             if (i >= 3) { rgb[i][(i + 1) % 3] = 1.0; }
         }
 
@@ -614,7 +679,7 @@ public static partial class IO_functions
                 else
                 {
                     POVray_environment_3D(writer, Nx, Ny, Nz);
-                    if (beta) { POVray_beta(writer, datoteka, rgb[0]); }
+                    if (beta) { POVray_beta(writer, datoteka, rgb[0], iso_s[0][0]); }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
             }
@@ -629,7 +694,7 @@ public static partial class IO_functions
             string[] colour_files;
             for (int i = 1; i < colours; i++)
             {
-                colour_files = Directory.GetFiles(dir_in, pattern[i][0]);
+                colour_files = Directory.GetFiles(dir_in, pattern[i]);
                 for (int j = 0; j < files.Length; j++)
                 {
                     if (num[j] < 10) { add0 = "00"; }
@@ -639,9 +704,9 @@ public static partial class IO_functions
 
                     using (StreamWriter writer = new StreamWriter(Path.Combine(dir_out, filename), true))
                     {
-                        if (pattern[i][0].Contains("insert")) { datoteka = File.ReadAllLines(colour_files[0]); }
+                        if (pattern[i].Contains("insert")) { datoteka = File.ReadAllLines(colour_files[0]); }
                         else { datoteka = File.ReadAllLines(colour_files[j]); }
-                        POVray_beta(writer, datoteka, rgb[i]);
+                        POVray_beta(writer, datoteka, rgb[i], iso_s[i][0]);
                     }
                 }
             }
@@ -650,27 +715,31 @@ public static partial class IO_functions
         #endregion
     }
 
+    /// <summary>
+    /// Writes POVray files from tensor files, with function parameters from input parameter file
+    /// </summary>
+    /// <param name="dir_in">Input folder</param>
+    /// <param name="dir_out">Output folder</param>
+    /// <param name="file_POVray">File with function parameters</param>
     public static void POVray_output(string dir_in, string dir_out, string file_POVray)
     {
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
-        string[] files = Directory.GetFiles(dir_in);
+        string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor(Path.Combine(dir_in, "0.txt"), Path.Combine(dir_in, "0.txt"));
 
         #region Function parameters
 
-        Parse_POVray_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
-        string[][] pattern = Parse_POVray_colour_settings(file_POVray, out int colours);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         double[][] rgb = new double[colours][];
         for (int i = 0; i < colours; i++)
         {
-            rgb[i] = new double[5];
-            for (int j = 0; j < 5; j++) { rgb[i][j] = 0.0; }
+            rgb[i] = new double[3];
+            for (int j = 0; j < 3; j++) { rgb[i][j] = 0.0; }
             rgb[i][i % 3] = 1.0;
-            rgb[i][3] = double.Parse(pattern[i][1]);
-            rgb[i][4] = double.Parse(pattern[i][2]);
             if (i >= 3) { rgb[i][(i + 1) % 3] = 1.0; }
         }
 
@@ -696,6 +765,8 @@ public static partial class IO_functions
 
         #endregion
 
+        #region Script
+
         POVray_ini_script(dir_out, files.Length - 1);
 
         for (int i = 0; i < files.Length; i++)
@@ -708,6 +779,7 @@ public static partial class IO_functions
             datoteka = File.ReadAllLines(files[i]);
             using (StreamWriter writer = new StreamWriter(Path.Combine(dir_out, filename), false))
             {
+                #region 2D
                 if (two_D)
                 {
                     POVray_environment_orthographic(writer);
@@ -718,6 +790,8 @@ public static partial class IO_functions
                         else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
                     }
                 }
+                #endregion
+                #region 3D
                 else
                 {
                     POVray_environment_3D(writer, Q.Nx, Q.Ny, Q.Nz);
@@ -726,58 +800,22 @@ public static partial class IO_functions
                         string[] df3_filenames = new string[colours];
                         for (int j = 0; j < colours; j++)
                         {
-                            df3_filenames[j] = pattern[j][0] + i.ToString() + ".df3";
+                            df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
 
                             Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
-                            field = Analysis.Scalar_array(Q, pattern[j][0]);
-                            Binary_16bit_scalar_field_scaled(dir_out, pattern[j][0] + i.ToString(), ".df3", field, false, Q.Nx, Q.Ny, Q.Nz);
+                            field = Analysis.Scalar_array(Q, pattern[j]);
+                            Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, Q.Q_type, min_to_max[j], iso_c[j], Q.Nx, Q.Ny, Q.Nz);
                         }
 
-                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, df3_filenames, rgb);
+                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
                     }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
+                #endregion
             }
         }
-    }
 
-    public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical)
-    {
-        System_functions.Check_directory_existence(dir);
-        string filename = "Script_" + it.ToString() + ".pov";
-        double beta;
-
-        using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
-        {
-            POVray_environment_3D(writer);
-
-            writer.WriteLine("blob {");
-            writer.WriteLine("  threshold 0.9");
-
-            for (int i = 0; i < Q.Nx; i++)
-            {
-                for (int j = 0; j < Q.Ny; j++)
-                {
-                    for (int k = 0; k < Q.Nz; k++)
-                    {
-                        beta = Analysis.Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
-                        if (beta >= val_critical) 
-                        { 
-                            writer.WriteLine("{0,4}  {1,4}  {2,4}", i, j, k); 
-                            writer.WriteLine("  sphere {");
-                            writer.Write("           <{0},{1},{2}>, 2.5, 1.0 pigment ", i + 1, k, j + 1);
-                            writer.WriteLine("         }");
-                        }
-                    }
-                }
-            }
-
-            writer.WriteLine("   scale 1");
-            writer.WriteLine("   pigment {rgb <1,0,0>}");
-            writer.WriteLine("   finish { phong 0.8 }");
-            writer.WriteLine("}");
-            writer.WriteLine();
-        }
+        #endregion
     }
 
     public static void Binary_16bit_scalar_field(string dir, string filename, string extension, int[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
@@ -860,34 +898,65 @@ public static partial class IO_functions
         }
     }
 
-    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, string extension, double[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
+    public static void Binary_16bit_scalar_field_scaled(string dir, string filename, double[,,] field, int[,,] exclusions, string min_to_max, double factor, int Nx, int Ny, int Nz)
     {
         System_functions.Check_directory_existence(dir);
-        string name = filename + extension;
         double[] min_max = Analysis.Array_extremes(field);
-        double factor, value1;
+        double value1;
         ushort value2;
         
-        if (min_to_max) { factor = (double)ushort.MaxValue / (min_max[1] - min_max[0]); }
-        else { factor = (double)ushort.MaxValue / min_max[1]; }
-
-        using (var stream = File.Open(Path.Combine(dir, name), FileMode.Create))
+        using (var stream = File.Open(Path.Combine(dir, filename), FileMode.Create))
         {
             using (BinaryWriter writer = new BinaryWriter(stream))
             {
-                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nx));
-                writer.Write(BinaryPrimitives.ReverseEndianness((short)Nz));
-                writer.Write(BinaryPrimitives.ReverseEndianness((short)Ny));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)(Nx + 2)));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)(Nz + 2)));
+                writer.Write(BinaryPrimitives.ReverseEndianness((short)(Ny + 2)));
 
-                for (int j = 0; j < Ny; j++)
+                int ii, jj, kk;
+                min_to_max = min_to_max.ToLower();
+                for (int j = -1; j <= Ny; j++)
                 {
-                    for (int k = 0; k < Nz; k++)
+                    jj = j;
+                    if (j < 0) { jj = 0; }
+                    else if (j >= Ny) { jj = Ny - 1; }
+
+                    for (int k = -1; k <= Nz; k++)
                     {
-                        for (int i = 0; i < Nx; i++)
+                        kk = k;
+                        if (k < 0) { kk = 0; }
+                        else if (k >= Nz) { kk = Nz - 1; }
+
+                        for (int i = -1; i <= Nx; i++)
                         {
-                            if (min_to_max) { value1 = field[i, j, k] - min_max[0]; }
-                            else { value1 = Math.Abs(field[i, j, k]); }
+                            ii = i;
+                            if (i < 0) { ii = 0; }
+                            else if (i >= Nx) { ii = Nx - 1; }
+
+                            switch (min_to_max)
+                            {
+                                case "min_to_max":
+                                    value1 = field[ii, jj, kk] - min_max[0];
+                                    break;
+                                case "absolute":
+                                    value1 = Math.Abs(field[ii, jj, kk]);
+                                    break;
+                                case "negative":
+                                    value1 = -field[ii, jj, kk];
+                                    break;
+                                case "one_minus":
+                                    value1 = 1.0 - field[ii, jj, kk];
+                                    break;
+                                case "general":
+                                default:
+                                    value1 = field[ii, jj, kk];
+                                    break;
+                            }
                             value1 *= factor;
+
+                            if (exclusions[ii, jj, kk] > 33 && filename.Contains("S")) { value1 = (double)ushort.MaxValue; }
+                            if (exclusions[ii, jj, kk] > 2 && filename.Contains("splay")) { value1 = 0.0; }
+                            if (exclusions[ii, jj, kk] > 2 && filename.Contains("twist")) { value1 = 0.0; }
 
                             if (value1 < 0.0) { value2 = 0; }
                             else if (value1 > (double)ushort.MaxValue) { value2 = ushort.MaxValue; }
