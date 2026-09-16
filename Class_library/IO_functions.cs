@@ -66,6 +66,14 @@ public static partial class IO_functions
         Nx++; Ny++; Nz++;
     }
 
+    /// <summary>
+    /// Fills array with values from file
+    /// </summary>
+    /// <param name="datoteka">String array from file</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <returns></returns>
     public static double[,,] Fill_array_3D(string[] datoteka, int Nx, int Ny, int Nz)
     {
         string[] data;
@@ -91,7 +99,6 @@ public static partial class IO_functions
     /// Fills array with values from file
     /// </summary>
     /// <param name="datoteka">String array from file</param>
-    /// <param name="array">Numeric array</param>
     /// <param name="Nx">Size in x</param>
     /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
@@ -719,6 +726,11 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Determine physical system from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <returns>Physical system</returns>
     public static string Determine_physical_system(string file)
     {
         string[] data;
@@ -733,6 +745,11 @@ public static partial class IO_functions
         return "";
     }
     
+    /// <summary>
+    /// Determine minimization method from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <returns>Minimization method</returns>
     public static string Determine_minimization_method(string file)
     {
         string[] data;
