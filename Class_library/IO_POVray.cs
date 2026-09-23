@@ -257,7 +257,7 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     /// <param name="datoteka">Input file</param>
     /// <param name="rgb">RGB colour designation</param>
-    public static void POVray_beta(StreamWriter writer, string[] datoteka, double[] rgb, double transmit)
+    public static void POVray_blob(StreamWriter writer, string[] datoteka, double[] rgb, double transmit)
     {
         string[] data;
         string[] separators = { "\t", " " };
@@ -278,6 +278,32 @@ public static partial class IO_functions
             writer.WriteLine("  sphere {");
             writer.WriteLine("           <{0},{1},{2}>, 2.5, 1.0", x_i + 1, z_k, y_j + 1);
             writer.WriteLine("         }");
+        }
+
+        writer.WriteLine("   scale 1");
+        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[0], rgb[1], rgb[2], transmit);
+        writer.WriteLine("   finish { phong 0.8 }");
+        writer.WriteLine("}");
+        writer.WriteLine();
+    }
+
+    public static void POVray_blob(StreamWriter writer, double[,,] field, double beta_c, double[] rgb, double transmit)
+    {
+        writer.WriteLine("blob {");
+        writer.WriteLine("  threshold {0}", beta_c);
+
+        for (int i = 0; i < field.GetLength(0); i++)
+        {
+            for (int j = 0; j < field.GetLength(1); j++)
+            {
+                for (int k = 0; k < field.GetLength(2); k++)
+                {
+                    if (field[i, j, k] <= beta_c * 0.8) { continue; }
+                    writer.WriteLine("  sphere {");
+                    writer.WriteLine("           <{0},{1},{2}>, {3}, 2.5", i + 1, k, j + 1, field[i, j, k]);
+                    writer.WriteLine("         }");
+                }
+            }
         }
 
         writer.WriteLine("   scale 1");
@@ -344,6 +370,7 @@ public static partial class IO_functions
             writer.WriteLine("        density_file df3 \"{0}\"", Path.Combine(dir, df3_name[i]));
             writer.WriteLine("        interpolate 2");
             writer.WriteLine("        scale <{0},{2},{1}>", Nx + 2, Ny + 2, Nz + 2);
+            writer.WriteLine("        translate -0.5");
             writer.WriteLine("    }");
             writer.WriteLine("}");
             writer.WriteLine();
@@ -423,27 +450,27 @@ public static partial class IO_functions
         int ii, jj, plane, axis1, axis2, temp;
         double[] n_img = new double[3];
 
+        #region Setting up display pane
+
+        axis1 = plane_n + 1;
+        if (axis1 > 2) { axis1 = 0; }
+        axis2 = plane_n - 1;
+        if (axis2 < 0) { axis2 = 2; }
+        if (axis2 < axis1)
+        {
+            temp = axis1;
+            axis1 = axis2;
+            axis2 = temp;
+        }
+
+        #endregion
+
         for (int i = 0; i < datoteka.Length; i++)
         {
             data = datoteka[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
 
-            #region Setting up display pane
-
             plane = int.Parse(data[plane_n]);
             if (plane != N_r) { continue; }
-
-            axis1 = plane_n + 1;
-            if (axis1 > 2) { axis1 = 0; }
-            axis2 = plane_n - 1;
-            if (axis2 < 0) { axis2 = 2; }
-            if (axis2 < axis1)
-            {
-                temp = axis1;
-                axis1 = axis2;
-                axis2 = temp;
-            }
-
-            #endregion
 
             ii = int.Parse(data[axis1]);
             jj = int.Parse(data[axis2]);
@@ -463,6 +490,63 @@ public static partial class IO_functions
                 writer.WriteLine("  translate<{0},{1},0>", ii, jj);
                 writer.WriteLine("}");
                 writer.WriteLine();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the POVray script for drawing the director field
+    /// </summary>
+    /// <param name="writer">Writing tool reference</param>
+    /// <param name="Q">Input Q tensor field</param>
+    /// <param name="factor">Display each factor point</param>
+    /// <param name="N_r">Plane number</param>
+    /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
+    public static void POVray_director_field(StreamWriter writer, Q_tensor Q, int factor, int N_r, int plane_n)
+    {
+        string[] separators = { "\t", " " };
+        int axis1, axis2, temp;
+        int[] ijk = new int[3];
+
+        #region Setting up display pane
+
+        axis1 = plane_n + 1;
+        if (axis1 > 2) { axis1 = 0; }
+        axis2 = plane_n - 1;
+        if (axis2 < 0) { axis2 = 2; }
+        if (axis2 < axis1)
+        {
+            temp = axis1;
+            axis1 = axis2;
+            axis2 = temp;
+        }
+
+        #endregion
+
+        for (ijk[0] = 0; ijk[0] < Q.Nx; ijk[0]++)
+        {
+            for (ijk[1] = 0; ijk[1] < Q.Ny; ijk[1]++)
+            {
+                for (ijk[2] = 0; ijk[2] < Q.Nz; ijk[2]++)
+                {
+                    if (ijk[plane_n] != N_r) { continue; }
+                    if ((Q.Q_type[ijk[0], ijk[1], ijk[2]] & (Q_tensor.FROZEN)) != 0) { continue; }
+
+                    if (ijk[axis1] % factor == 0 && ijk[axis2] % factor == 0)
+                    {
+                        Analysis.Director_field(Q, ijk[0], ijk[1], ijk[2], out double[] n, 2);
+
+                        writer.WriteLine("object{");
+                        writer.WriteLine("  Round_Cylinder");
+                        writer.WriteLine("   (<{0},{1},{2}>,<{3},{4},{5}>, 0.8, 0.1, 1)", -n[0] * 2.0, -n[1] * 2.0, -n[2] * 2.0, n[0] * 2.0, n[1] * 2.0, n[2] * 2.0);
+                        writer.WriteLine("    texture { pigment { color Green }");
+                        writer.WriteLine("    finish { reflection 0.05 phong 1 }");
+                        writer.WriteLine("  }");
+                        writer.WriteLine("  translate<{0},{1},0>", ijk[axis1], ijk[axis2]);
+                        writer.WriteLine("}");
+                        writer.WriteLine();
+                    }
+                }
             }
         }
     }
@@ -679,7 +763,7 @@ public static partial class IO_functions
                 else
                 {
                     POVray_environment_3D(writer, Nx, Ny, Nz);
-                    if (beta) { POVray_beta(writer, datoteka, rgb[0], iso_s[0][0]); }
+                    if (beta) { POVray_blob(writer, datoteka, rgb[0], iso_s[0][0]); }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
             }
@@ -706,7 +790,7 @@ public static partial class IO_functions
                     {
                         if (pattern[i].Contains("insert")) { datoteka = File.ReadAllLines(colour_files[0]); }
                         else { datoteka = File.ReadAllLines(colour_files[j]); }
-                        POVray_beta(writer, datoteka, rgb[i], iso_s[i][0]);
+                        POVray_blob(writer, datoteka, rgb[i], iso_s[i][0]);
                     }
                 }
             }
@@ -726,8 +810,8 @@ public static partial class IO_functions
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
-        string[] files = Directory.GetFiles(dir_in, "*0.txt");
-        Q_tensor Q = new Q_tensor(Path.Combine(dir_in, "0.txt"), Path.Combine(dir_in, "0.txt"));
+        string[] files = Directory.GetFiles(dir_in, "0.txt");
+        Q_tensor Q = new Q_tensor("Parameters.yml");
 
         #region Function parameters
 
@@ -787,7 +871,7 @@ public static partial class IO_functions
                     if (n) 
                     { 
                         if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
-                        else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
+                        else {POVray_director_field(writer, Q, factor, N_r, plane_n); }
                     }
                 }
                 #endregion
@@ -946,6 +1030,14 @@ public static partial class IO_functions
                                     break;
                                 case "one_minus":
                                     value1 = 1.0 - field[ii, jj, kk];
+                                    break;
+                                case "only_positive":
+                                    value1 = field[ii, jj, kk];
+                                    if (value1 < 0.0) { value1 = 0.0; }
+                                    break;
+                                case "only_negative":
+                                    value1 = -field[ii, jj, kk];
+                                    if (value1 < 0.0) { value1 = 0.0; }
                                     break;
                                 case "general":
                                 default:

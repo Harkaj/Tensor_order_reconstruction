@@ -1,6 +1,9 @@
 %YAML 1.2
 ---
-method: TIME_EVOLUTION
+system: LIQUID_CRYSTAL
+method: MINIMIZATION
+new_Q: false
+old_file: true
 ---
 # System size
 Nx: 200
@@ -62,6 +65,7 @@ size2: 10
 c_x: 100
 c_y: 100
 c_z: 50
+N_points: 1
 ---
 # External E field configuration
 E: 0.0
@@ -73,4 +77,10 @@ B: 0.0
 B_homogeneous: true
 B_theta: 90.0
 B_phi: 0.0
+---
+# Output settings parameters
+overwrite: true
+plane: xy
+n_plane: 25
+skip_points: 5
 ...

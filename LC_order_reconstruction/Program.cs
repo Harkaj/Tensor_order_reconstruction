@@ -30,7 +30,7 @@ public class Program
         switch (system)
         {
             case "LIQUID_CRYSTAL":
-                Q_tensor Q = new Q_tensor("Parameters.yml", Path.Combine("TEST", "rezultat.txt"), Path.Combine("TEST", "matter_type.txt"));
+                Q_tensor Q = new Q_tensor("Parameters.yml");
                 Iteration.Liquid_crystal(Q, "Parameters.yml");
                 break;
             case "LIPID_BILAYER":
@@ -44,7 +44,7 @@ public class Program
                 break;
             case "TEST":
                 Console.WriteLine("Testing methods");
-                Q_tensor test = new Q_tensor("Test.yml", Path.Combine("TEST", "1000.txt"));//, Path.Combine("TEST", "matter_type.txt"));
+                Q_tensor test = new Q_tensor("Test.yml");//, Path.Combine("TEST", "matter_type.txt"));
                 
                 IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                 //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);

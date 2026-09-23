@@ -473,14 +473,14 @@ public static partial class IO_functions
         }
     }
     
-    public static void Parse_settings(string file, out bool new_Q, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
+    public static void Parse_settings(string file, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
                                     out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
         topbottom = true; insert = false; overwrite_I = false; new_Q = false; old_file = false;
-        bulk = ""; upper = ""; lower= ""; sides = "";
+        bulk = ""; upper = ""; lower= ""; sides = ""; input_Q = ""; input_Qtype = "";
         phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
         E_val = 0.0; B_val = 0.0;
 
@@ -495,6 +495,12 @@ public static partial class IO_functions
                     break;
                 case "old_file":
                     old_file = bool.Parse(data[1]);
+                    break;
+                case "input_Q":
+                    input_Q = data[1];
+                    break;
+                case "input_Qtype":
+                    input_Qtype = data[1];
                     break;
                 case "insert":
                     insert = bool.Parse(data[1]);
