@@ -4,18 +4,61 @@ namespace Class_library;
 
 public static class Analysis
 {
+    /// <summary>
+    /// Setup the neigbour index values and wrap around the edge
+    /// </summary>
+    /// <param name="N">Size of array</param>
+    /// <param name="i">Index value</param>
+    /// <param name="im">Negative neighbour index value</param>
+    /// <param name="ip">Positive neighbour index value</param>
     public static void Periodic_conditions(int N, int i, out int im, out int ip)
     {
         im = (i - 1 + N) % N;
         ip = (i + 1) % N;
     }
 
+    /// <summary>
+    /// Setup the neigbour index values and wrap around the edge
+    /// </summary>
+    /// <param name="N">Size of array</param>
+    /// <param name="i">Index value</param>
+    /// <param name="im">Negative neighbour index value</param>
+    /// <param name="ip">Positive neighbour index value</param>
     public static void Periodic_conditions_v2(int N, int i, out int im, out int ip)
     {
         im = i - 1;
         ip = i + 1;
         if (im < 0) { im = N - 1; }
         if (ip > N - 1) { ip = 0; }
+    }
+
+    /// <summary>
+    /// Normalizes a vector, making its length equal to 1
+    /// </summary>
+    /// <param name="v">Input vector</param>
+    /// <returns>Normalized vector</returns>
+    public static double[] Vector_normalization(double[] v)
+    {
+        double v_size = 0.0;
+        double[] v_n = new double[v.Length];
+
+        for (int i = 0; i < v.Length; i++) { v_size += v[i] * v[i]; }
+        v_size = Math.Sqrt(v_size);
+
+        if (v_size < 0.01) 
+        { 
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (i == 0) { v[i] = 1.0; }
+                else { v[i] = 0.0; }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < v.Length; i++) { v_n[i] = v[i] / v_size; }
+        }
+
+        return v_n;
     }
 
     /// <summary>
@@ -154,7 +197,7 @@ public static class Analysis
     /// <param name="dx">Distance from point on x between 0 and 1</param>
     /// <param name="dy">Distance from point on y between 0 and 1</param>
     /// <param name="dz">Distance from point on z between 0 and 1</param>
-    /// <returns></returns>
+    /// <returns>Interpolated scalar value</returns>
     public static double Interpolation_3D(double[,,] field, int x, int y, int z, double dx, double dy, double dz)
     {
         double fx00, fx01, fx10, fx11, fy0, fy1, ff;
@@ -188,7 +231,7 @@ public static class Analysis
     /// <param name="dx">Distance from point on x between 0 and 1</param>
     /// <param name="dy">Distance from point on y between 0 and 1</param>
     /// <param name="dz">Distance from point on z between 0 and 1</param>
-    /// <returns></returns>
+    /// <returns>Interpolated vector values</returns>
     public static double[] Interpolation_vector_3D(double[,,,] field, int x, int y, int z, double dx, double dy, double dz)
     {
         double fx00, fx01, fx10, fx11, fy0, fy1, ff;
@@ -236,42 +279,42 @@ public static class Analysis
     }
         
     /// <summary>
-    /// Izračuna pol trace od Q*Q
+    /// Calculates half of trace of Q*Q
     /// </summary>
-    /// <param name="q1"></param>
-    /// <param name="q2"></param>
-    /// <param name="q3"></param>
-    /// <param name="q4"></param>
-    /// <param name="q5"></param>
-    /// <returns></returns>
+    /// <param name="q1">Parameter Q1</param>
+    /// <param name="q2">Parameter Q2</param>
+    /// <param name="q3">Parameter Q3</param>
+    /// <param name="q4">Parameter Q4</param>
+    /// <param name="q5">Parameter Q5</param>
+    /// <returns>Half of Tr(Q*Q)</returns>
     public static double Half_trQ_square(double q1, double q2, double q3, double q4, double q5)
     {
         return 3.0 * q1 * q1 + q2 * q2 + q3 * q3 + q4 * q4 + q5 * q5;
     }
 
     /// <summary>
-    /// Izračuna trace od Q*Q
+    /// Calculates trace of Q*Q
     /// </summary>
-    /// <param name="q1"></param>
-    /// <param name="q2"></param>
-    /// <param name="q3"></param>
-    /// <param name="q4"></param>
-    /// <param name="q5"></param>
-    /// <returns></returns>
+    /// <param name="q1">Parameter Q1</param>
+    /// <param name="q2">Parameter Q2</param>
+    /// <param name="q3">Parameter Q3</param>
+    /// <param name="q4">Parameter Q4</param>
+    /// <param name="q5">Parameter Q5</param>
+    /// <returns>Tr(Q*Q)</returns>
     public static double TrQ_square(double q1, double q2, double q3, double q4, double q5)
     {
         return 6.0 * q1 * q1 + 2.0 * q2 * q2 + 2.0 * q3 * q3 + 2.0 * q4 * q4 + 2.0 * q5 * q5;
     }
 
     /// <summary>
-    /// Izračuna trace od Q*Q*Q
+    /// Calculates trace of Q*Q*Q
     /// </summary>
-    /// <param name="q1"></param>
-    /// <param name="q2"></param>
-    /// <param name="q3"></param>
-    /// <param name="q4"></param>
-    /// <param name="q5"></param>
-    /// <returns></returns>
+    /// <param name="q1">Parameter Q1</param>
+    /// <param name="q2">Parameter Q2</param>
+    /// <param name="q3">Parameter Q3</param>
+    /// <param name="q4">Parameter Q4</param>
+    /// <param name="q5">Parameter Q5</param>
+    /// <returns>Tr(Q*Q*Q)</returns>
     public static double TrQ_cubed(double q1, double q2, double q3, double q4, double q5)
     {
         return -3.0 * (q1 * (2.0 * q1 * q1 - 2.0 * q2 * q2 - 2.0 * q3 * q3 + q4 * q4 + q5 * q5) + q2 * (q5 * q5 - q4 * q4) - 2.0 * q3 * q4 * q5);
@@ -284,7 +327,7 @@ public static class Analysis
     /// <param name="i">Location in x</param>
     /// <param name="j">Location in y</param>
     /// <param name="k">Location in z</param>
-    /// <returns></returns>
+    /// <returns>Scalar order parameter value</returns>
     public static double Scalar_order_parameter(Q_tensor Q, int i, int j, int k)
     {
         double S = TrQ_square(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
@@ -295,12 +338,12 @@ public static class Analysis
     /// <summary>
     /// Izračuna beta kvadrat za Q
     /// </summary>
-    /// <param name="q1"></param>
-    /// <param name="q2"></param>
-    /// <param name="q3"></param>
-    /// <param name="q4"></param>
-    /// <param name="q5"></param>
-    /// <returns></returns>
+    /// <param name="q1">Parameter Q1</param>
+    /// <param name="q2">Parameter Q2</param>
+    /// <param name="q3">Parameter Q3</param>
+    /// <param name="q4">Parameter Q4</param>
+    /// <param name="q5">Parameter Q5</param>
+    /// <returns>Beta value</returns>
     public static double Beta(double q1, double q2, double q3, double q4, double q5)
     {
         double trQ2, trQ3;
@@ -317,7 +360,7 @@ public static class Analysis
     /// </summary>
     /// <param name="Q">Input Q tensor</param>
     /// <param name="function">Analysis function</param>
-    /// <returns></returns>
+    /// <returns>Scalar array</returns>
     public static double[,,] Scalar_array(Q_tensor Q, string function)
     {
         double[,,] result = new double[Q.Nx, Q.Ny, Q.Nz];
@@ -333,17 +376,15 @@ public static class Analysis
                         case "beta":
                             result[i, j, k] = Beta(Q.Q1[i, j, k], Q.Q2[i, j, k], Q.Q3[i, j, k], Q.Q4[i, j, k], Q.Q5[i, j, k]);
                             break;
-                        case "S1":
+                        case "S":
                             result[i, j, k] = Scalar_order_parameter(Q, i, j, k);
-                            break;
-                        case "S2":
-                            result[i, j, k] = Director_field(Q, i, j, k, out double[] n, 2);
+                            //result[i, j, k] = Director_field(Q, i, j, k, out double[] n, 2);
                             break;
                         case "splay-bend":
-                            result[i, j, k] = Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                            result[i, j, k] = Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Nx, Q.Ny, Q.Nz, i, j, k, Q.P.dx, Q.P.dy, Q.P.dz);
                             break;
                         case "twist":
-                            result[i, j, k] = Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                            result[i, j, k] = Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Nx, Q.Ny, Q.Nz, i, j, k, Q.P.dx, Q.P.dy, Q.P.dz);
                             break;
                         case "type":
                         default:
@@ -357,6 +398,16 @@ public static class Analysis
         return result;
     }
 
+    /// <summary>
+    /// Calculates the director from input order parameter tensor
+    /// </summary>
+    /// <param name="Q">Input order parameter tensor</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <param name="n">Output director</param>
+    /// <param name="N_eigenvector">Output successive eigenvector</param>
+    /// <returns>Scalar order parameter value</returns>
     public static double Director_field(Q_tensor Q, int i, int j, int k, out double[] n, int N_eigenvector)
     {
         double[,] matrix;
@@ -380,6 +431,17 @@ public static class Analysis
         return eigenvalues[2];
     }
 
+    /// <summary>
+    /// Calculates the director from input lipid order parameter tensor
+    /// </summary>
+    /// <param name="L">Input order parameter tensor</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <param name="n1">Output director for Q</param>
+    /// <param name="n2">Output director for L</param>
+    /// <param name="N_eigenvector">Output successive eigenvector</param>
+    /// <returns>Scalar order parameter values for Q and L</returns>
     public static double[] Director_field(Lipid_bilayer L, int i, int j, int k, out double[] n1, out double[] n2, int N_eigenvector)
     {
         double[,] matrix;
@@ -424,6 +486,15 @@ public static class Analysis
         return S; //eigenvalues[0];
     }
 
+    /// <summary>
+    /// Converts q parameters into tensor elements
+    /// </summary>
+    /// <param name="q1">Parameter Q1</param>
+    /// <param name="q2">Parameter Q2</param>
+    /// <param name="q3">Parameter Q3</param>
+    /// <param name="q4">Parameter Q4</param>
+    /// <param name="q5">Parameter Q5</param>
+    /// <returns>Q tensor</returns>
     static double[,] Q_tensor_conversion(double q1, double q2, double q3, double q4, double q5)
     {
         double[,] matrix = new double[3, 3];
@@ -443,6 +514,16 @@ public static class Analysis
         return matrix;
     }
 
+    /// <summary>
+    /// Calculates the condensation term of the free energy
+    /// </summary>
+    /// <param name="q1">Parameter Q1</param>
+    /// <param name="q2">Parameter Q2</param>
+    /// <param name="q3">Parameter Q3</param>
+    /// <param name="q4">Parameter Q4</param>
+    /// <param name="q5">Parameter Q5</param>
+    /// <param name="t">Reduced temperature parameter</param>
+    /// <returns>Condensation term value</returns>
     public static double Energy_condensation(double q1, double q2, double q3, double q4, double q5, double t)
     {
         double trQ2, trQ3;
@@ -453,6 +534,24 @@ public static class Analysis
         return t * trQ2 / 3.0 + 2.0 * trQ3 / 3.0 + trQ2 * trQ2 / 2.0;
     }
 
+    /// <summary>
+    /// Calculates the elastic term of the free energy in the single elastic constant approximation
+    /// </summary>
+    /// <param name="Q1">Parameter field Q1</param>
+    /// <param name="Q2">Parameter field Q2</param>
+    /// <param name="Q3">Parameter field Q3</param>
+    /// <param name="Q4">Parameter field Q4</param>
+    /// <param name="Q5">Parameter field Q5</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <param name="dx">Distance between neighbour points in x</param>
+    /// <param name="dy">Distance between neighbour points in y</param>
+    /// <param name="dz">Distance between neighbour points in z</param>
+    /// <returns>Elastic term value</returns>
     public static double Energy_elastic_equal_L(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz)
     {
         double dq1_x, dq1_y, dq1_z, dq2_x, dq2_y, dq2_z, dq3_x, dq3_y, dq3_z, dq4_x, dq4_y, dq4_z, dq5_x, dq5_y, dq5_z, dq1, dq2, dq3, dq4, dq5;
@@ -489,7 +588,25 @@ public static class Analysis
         return dq1 + dq2 + dq3 + dq4 + dq5;
     }
 
-    public static double Splay_bend_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
+    /// <summary>
+    /// Calculates the splay-bend parameter
+    /// </summary>
+    /// <param name="Q1">Parameter field Q1</param>
+    /// <param name="Q2">Parameter field Q2</param>
+    /// <param name="Q3">Parameter field Q3</param>
+    /// <param name="Q4">Parameter field Q4</param>
+    /// <param name="Q5">Parameter field Q5</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <param name="dx">Distance between neighbour points in x</param>
+    /// <param name="dy">Distance between neighbour points in y</param>
+    /// <param name="dz">Distance between neighbour points in z</param>
+    /// <returns>Splay-bend parameter value</returns>
+    public static double Splay_bend_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz)
     {
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
@@ -519,7 +636,25 @@ public static class Analysis
         return dq1x + dq1y - 2.0 * dq1z + dq2x - dq2y + 2.0 * dq3 + 2.0 * dq4 + 2.0 * dq5;
     }
 
-    public static double Twist_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz)
+    /// <summary>
+    /// Calculates the twist parameter for non-chiral systems
+    /// </summary>
+    /// <param name="Q1">Parameter field Q1</param>
+    /// <param name="Q2">Parameter field Q2</param>
+    /// <param name="Q3">Parameter field Q3</param>
+    /// <param name="Q4">Parameter field Q4</param>
+    /// <param name="Q5">Parameter field Q5</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <param name="dx">Distance between neighbour points in x</param>
+    /// <param name="dy">Distance between neighbour points in y</param>
+    /// <param name="dz">Distance between neighbour points in z</param>
+    /// <returns>Twist parameter value</returns>
+    public static double Twist_parameter(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz)
     {
         Analysis.Periodic_conditions(Nx, i, out int im, out int ip);
         Analysis.Periodic_conditions(Ny, j, out int jm, out int jp);
@@ -556,9 +691,28 @@ public static class Analysis
         return q1 + q2 + q3 + q4 + q5;
     }
 
-    public static double Twist_parameter_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, int Nx, int Ny, int Nz, double dx, double dy, double dz, double q0)
+    /// <summary>
+    /// Calculates the twist parameter for chiral systems
+    /// </summary>
+    /// <param name="Q1">Parameter field Q1</param>
+    /// <param name="Q2">Parameter field Q2</param>
+    /// <param name="Q3">Parameter field Q3</param>
+    /// <param name="Q4">Parameter field Q4</param>
+    /// <param name="Q5">Parameter field Q5</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <param name="i">Location in x</param>
+    /// <param name="j">Location in y</param>
+    /// <param name="k">Location in z</param>
+    /// <param name="dx">Distance between neighbour points in x</param>
+    /// <param name="dy">Distance between neighbour points in y</param>
+    /// <param name="dz">Distance between neighbour points in z</param>
+    /// <param name="q0">Chiral parameter</param>
+    /// <returns>Chiral twist parameter value</returns>
+    public static double Twist_parameter_chiral(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int Nx, int Ny, int Nz, int i, int j, int k, double dx, double dy, double dz, double q0)
     {
-        double nonchiral = Twist_parameter(Q1, Q2, Q3, Q4, Q5, i, j, k, Nx, Ny, Nz, dx, dy, dz);
+        double nonchiral = Twist_parameter(Q1, Q2, Q3, Q4, Q5, Nx, Ny, Nz, i, j, k, dx, dy, dz);
         double tr_Q2 = TrQ_square(Q1[i, j, k], Q2[i, j, k], Q3[i, j, k], Q4[i, j, k], Q5[i, j, k]);
 
         return nonchiral - 27.0 * q0 * tr_Q2 / 8.0;

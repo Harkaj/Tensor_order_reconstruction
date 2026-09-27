@@ -255,6 +255,7 @@ public static partial class IO_functions
 
         return name_out;
     }
+
     public static string GNUplot_heatmap(string dir, string name, int Nx, int Ny, int Nz, int n_colours, int[] columns)
     {
         System_functions.Check_directory_existence(dir);
@@ -282,6 +283,7 @@ public static partial class IO_functions
 
         return name_out;
     }
+    
     /// <summary>
     /// Writes a GNUplot heatmap script for all .txt file in the folder
     /// </summary>
@@ -395,7 +397,7 @@ public static partial class IO_functions
     public static void GNUplot_heatmap_from_3D_array(string dir, string name, string file, string file_params, double[,,] field)
     {
         System_functions.Check_directory_existence(dir);
-        Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
 
         #region Setting up display pane
 
@@ -447,7 +449,7 @@ public static partial class IO_functions
     public static void GNUplot_heatmap_from_Q_tensor(string dir, string name, string file, string file_params, Q_tensor Q, string[] patterns, string[] colours)
     {
         System_functions.Check_directory_existence(dir);
-        Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
 
         #region Setting up display pane
 

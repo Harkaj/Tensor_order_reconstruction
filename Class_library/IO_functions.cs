@@ -66,6 +66,14 @@ public static partial class IO_functions
         Nx++; Ny++; Nz++;
     }
 
+    /// <summary>
+    /// Fills array with values from file
+    /// </summary>
+    /// <param name="datoteka">String array from file</param>
+    /// <param name="Nx">Size in x</param>
+    /// <param name="Ny">Size in y</param>
+    /// <param name="Nz">Size in z</param>
+    /// <returns></returns>
     public static double[,,] Fill_array_3D(string[] datoteka, int Nx, int Ny, int Nz)
     {
         string[] data;
@@ -91,7 +99,6 @@ public static partial class IO_functions
     /// Fills array with values from file
     /// </summary>
     /// <param name="datoteka">String array from file</param>
-    /// <param name="array">Numeric array</param>
     /// <param name="Nx">Size in x</param>
     /// <param name="Ny">Size in y</param>
     /// <param name="Nz">Size in z</param>
@@ -285,14 +292,15 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
-                                                    out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
+    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal,
+                                                    out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal)
     {
         string[] data;
-        string[] separators = { "\t", " ", ":"};
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
 
-        two_D = false; beta = false; n = false; zoom_in = false;
-        factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom_size = 10;
+        two_D = false; beta = false; n = false; zoom_in = false; diagonal = false;
+        factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom3 = 0; zoom_size = 10;
+        normal = new double[3]; normal[0] = 0.0; normal[1] = 0.0; normal[2] = 1.0;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -311,6 +319,9 @@ public static partial class IO_functions
                 case "zoom_in":
                     zoom_in = bool.Parse(data[1]);
                     break;
+                case "diagonal":
+                    diagonal = bool.Parse(data[1]);
+                    break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
                     break;
@@ -326,8 +337,16 @@ public static partial class IO_functions
                 case "zoom2":
                     zoom2 = int.Parse(data[1]);
                     break;
+                case "zoom3":
+                    zoom3 = int.Parse(data[1]);
+                    break;
                 case "zoom_size":
                     zoom_size = int.Parse(data[1]);
+                    break;
+                case "normal":
+                    normal[0] = double.Parse(data[1]);
+                    normal[1] = double.Parse(data[2]);
+                    normal[2] = double.Parse(data[3]);
                     break;
             }
         }
@@ -466,14 +485,14 @@ public static partial class IO_functions
         }
     }
     
-    public static void Parse_settings(string file, out bool new_Q, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
+    public static void Parse_settings(string file, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
                                     out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
         topbottom = true; insert = false; overwrite_I = false; new_Q = false; old_file = false;
-        bulk = ""; upper = ""; lower= ""; sides = "";
+        bulk = ""; upper = ""; lower= ""; sides = ""; input_Q = ""; input_Qtype = "";
         phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
         E_val = 0.0; B_val = 0.0;
 
@@ -488,6 +507,12 @@ public static partial class IO_functions
                     break;
                 case "old_file":
                     old_file = bool.Parse(data[1]);
+                    break;
+                case "input_Q":
+                    input_Q = data[1];
+                    break;
+                case "input_Qtype":
+                    input_Qtype = data[1];
                     break;
                 case "insert":
                     insert = bool.Parse(data[1]);
@@ -719,6 +744,11 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Determine physical system from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <returns>Physical system</returns>
     public static string Determine_physical_system(string file)
     {
         string[] data;
@@ -733,6 +763,11 @@ public static partial class IO_functions
         return "";
     }
     
+    /// <summary>
+    /// Determine minimization method from input file
+    /// </summary>
+    /// <param name="file">Input file</param>
+    /// <returns>Minimization method</returns>
     public static string Determine_minimization_method(string file)
     {
         string[] data;

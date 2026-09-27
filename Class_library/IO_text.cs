@@ -9,7 +9,7 @@ public static partial class IO_functions
     /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="filename">Output file name</param>
-    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
+    /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input tensor field</param>
     public static void Text_Q_field(string dir, string filename, string extension, Q_tensor Q)
     {
@@ -37,7 +37,7 @@ public static partial class IO_functions
     /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="filename">Output file name</param>
-    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
+    /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input tensor field</param>
     public static void Text_Q_field_with_P(string dir, string filename, string extension, Q_tensor Q)
     {
@@ -62,11 +62,12 @@ public static partial class IO_functions
     }
 
     /// <summary>
-    /// Writes the entire tensor field into a simple text file, with paramaters at the start
+    /// Writes the entire lipid tensor field into a simple text file, with paramaters at the start
     /// </summary>
-    /// <param name="dir">Output directory</param>
+    /// <param name="dir1">Output directory for Q</param>
+    /// <param name="dir2">Output directory for L</param>
     /// <param name="filename">Output file name</param>
-    /// <param name="extension">File extension for text file (.txt, .dat, .md)</param>
+    /// <param name="extension">Output file extension</param>
     /// <param name="L">Input tensor field</param>
     public static void Text_Q_field_with_P(string dir1, string dir2, string filename, string extension, Lipid_bilayer L)
     {
@@ -113,7 +114,7 @@ public static partial class IO_functions
     /// <param name="dir">Output directory</param>
     /// <param name="filename">Output file name</param>
     /// <param name="extension">Output file extension</param>
-    /// <param name="Q">Input Q tensor</param>
+    /// <param name="Q">Input tensor field</param>
     public static void Text_n_field(string dir, string filename, string extension, Q_tensor Q)
     {
         System_functions.Check_directory_existence(dir);
@@ -137,6 +138,15 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes the lipid director field into a file
+    /// </summary>
+    /// <param name="dir1">Output directory for Q</param>
+    /// <param name="dir2">Output directory for L</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="L">Input tensor field</param>
+    /// <param name="N_eigenvector">Successive eigenvalue</param>
     public static void Text_n_field(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, int N_eigenvector)
     {
         System_functions.Check_directory_existence(dir1);
@@ -165,6 +175,14 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes the points where the system is of a selected type (e.g. interface, or frozen)
+    /// </summary>
+    /// <param name="dir">Output directory</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="bitmask_value">Type</param>
     public static void Text_point_type(string dir, string filename, string extension, Q_tensor Q, int bitmask_value)
     {
         System_functions.Check_directory_existence(dir);
@@ -189,7 +207,7 @@ public static partial class IO_functions
     /// Writes the points in the scalar field above the critical value
     /// </summary>
     /// <param name="dir">Output directory</param>
-    /// <param name="name">File name, including file extension</param>
+    /// <param name="name">Output file name, including file extension</param>
     /// <param name="field">Input scalar field</param>
     /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_points(string dir, string name, double[,,] field, double val_critical)
@@ -221,6 +239,8 @@ public static partial class IO_functions
     /// <param name="filename">Output file name</param>
     /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input Q tensor</param>
+    /// <param name="sb_c">Critical value for splay-bend parameter</param>
+    /// <param name="tw_c">Critical value for twist parameter</param>
     public static void Text_sb_twist_parameters(string dir, string filename, string extension, Q_tensor Q, double sb_c, double tw_c)
     {
         System_functions.Check_directory_existence(dir);
@@ -240,8 +260,8 @@ public static partial class IO_functions
                     for (int k = 0; k < Q.Nz; k++)
                     {
                         if ((Q.Q_type[i, j, k] & (Q_tensor.LC)) == 0) { continue; }
-                        sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
-                        tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, i, j, k, Q.Nx, Q.Ny, Q.Nz, Q.P.dx, Q.P.dy, Q.P.dz);
+                        sb[i, j, k] = Analysis.Splay_bend_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Nx, Q.Ny, Q.Nz, i, j, k, Q.P.dx, Q.P.dy, Q.P.dz);
+                        tw[i, j, k] = Analysis.Twist_parameter(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Nx, Q.Ny, Q.Nz, i, j, k, Q.P.dx, Q.P.dy, Q.P.dz);
                         writer.WriteLine("{0,4}  {1,4}  {2,4}  {3,8:F4}  {4,8:F4}", i, j, k, sb[i, j, k], tw[i, j, k]);
 
                         sb_neg[i, j, k] = -sb[i, j, k];
@@ -266,7 +286,8 @@ public static partial class IO_functions
     /// Writes the points in the biaxiality field above the critical value
     /// </summary>
     /// <param name="dir">Output directory</param>
-    /// <param name="name">File name, including file extension</param>
+    /// <param name="filename">File name</param>
+    /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_beta(string dir, string filename, string extension, Q_tensor Q, double val_critical)
@@ -292,6 +313,15 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes the points in the biaxiality field above the critical value for the lipids
+    /// </summary>
+    /// <param name="dir1">Output directory for Q</param>
+    /// <param name="dir2">Output directory for L</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="L">Input tensor field</param>
+    /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_beta(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, double val_critical)
     {
         System_functions.Check_directory_existence(dir1);
@@ -336,7 +366,8 @@ public static partial class IO_functions
     /// Writes the points in the scalar order parameter field below the critical value
     /// </summary>
     /// <param name="dir">Output directory</param>
-    /// <param name="name">File name, including file extension</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
     /// <param name="Q">Input tensor field</param>
     /// <param name="val_critical">Field critical value</param>
     public static void Text_critical_S(string dir, string filename, string extension, Q_tensor Q, double val_critical)
@@ -362,6 +393,16 @@ public static partial class IO_functions
         }
     }
 
+    /// <summary>
+    /// Writes the points in the lipid scalar order parameter field below the critical value
+    /// </summary>
+    /// <param name="dir1">Output directory for Q</param>
+    /// <param name="dir2">Output directory for L</param>
+    /// <param name="filename">Output file name</param>
+    /// <param name="extension">Output file extension</param>
+    /// <param name="L">Input tensor field</param>
+    /// <param name="val_critical">Field critical value</param>
+    /// <param name="N_eigenvector">Successive eigenvalue</param>
     public static void Text_critical_S(string dir1, string dir2, string filename, string extension, Lipid_bilayer L, double val_critical, int N_eigenvector)
     {
         System_functions.Check_directory_existence(dir1);
@@ -428,7 +469,7 @@ public static partial class IO_functions
     }
 
     /// <summary>
-    /// Creates an .md file containing the simulation parameters
+    /// Creates an .md file containing the lipid simulation parameters
     /// </summary>
     /// <param name="L">Input tensor field</param>
     public static void Text_parameters_output(Lipid_bilayer L)
@@ -501,7 +542,7 @@ public static partial class IO_functions
     }
 
     /// <summary>
-    /// Creates an .md file containing the simulation parameters
+    /// Creates an .md file containing the lipid simulation parameters
     /// </summary>
     /// <param name="dir">Output directory</param>
     /// <param name="filename">Output file name</param>

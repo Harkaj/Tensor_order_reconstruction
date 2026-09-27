@@ -91,7 +91,7 @@ public class Lipid_bilayer : Q_tensor
         Output_directories();
     }
 
-    public Lipid_bilayer(string file_params, string file) : base(file_params)
+    public Lipid_bilayer(string file_params, string file) : base(file_params, file)
     {
         #region Tensor field arrays
 
