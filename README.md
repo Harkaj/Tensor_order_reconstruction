@@ -2,14 +2,14 @@
 Simulation program for liquid crystal, written in C#
 
 # Instructions for use
-Program is designed to be run from the command line and takes one or two parameters
-
-Please use form: LC_order_reconstruction.exe [Parameters_file] [Tensor_file]
-Use the second parameter only if you want to use an existing tensor field
+Program is designed to be run from the command line and currently takes no parameters
+In Linux, please use form: ./LC_order_reconstruction
+In Windows, please use form: LC_order_reconstruction.exe
 
 # Input files
 ## Parameters
-Please view the Sample_parameters.yml file for an example of a parameter file
+Please view the Sample_parameters.yml file for an example of a simulations parameter file
+Please view the Sample_output.yml file for an example of a results visualization parameter file
 
 ### Simulation controls
 Parameter file contains all relevant parameters relevant to the simulation:

@@ -10,51 +10,55 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 9, PATCH = 8;
+    const int MAJOR = 0, MINOR = 10, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
         Console.WriteLine("LC_order_reconstruction program for simulating liquid crystals and lipid bilayers, ver. {0}", LC_ver);
-            
-        if (args.Length < 1)
-        {
-            //Console.WriteLine("Please enter the file containing the system parameters");
-            //Console.WriteLine("Please use form: LC_order_reconstruction.exe [Parameters_file] [Tensor_file (if used)]");
-            //return 1;
-        }
-
+        
         Stopwatch timer = new Stopwatch();
-        timer.Start();
+        string system = IO_functions.Determine_physical_system("Parameters.yml");
 
-        string system = IO_functions.Determine_physical_system("Output.yml");
-        switch (system)
+        while (system != "")
         {
-            case "LIQUID_CRYSTAL":
-                Q_tensor Q = new Q_tensor("Parameters.yml");
-                Iteration.Liquid_crystal(Q, "Parameters.yml");
-                break;
-            case "LIPID_BILAYER":
-                Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
-                Iteration.Lipids(L, "Parameters_lipids.yml");
-                break;
-            case "POVRAY":
-                Console.WriteLine("Running POVray method for visualisation");
-                //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q_S"), Path.Combine("MINIMIZATION", "Q", "0.txt"), "POVray", "Output.yml");
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
-                break;
-            case "TEST":
-                Console.WriteLine("Testing methods");
-                Q_tensor test = new Q_tensor("Test.yml");//, Path.Combine("TEST", "matter_type.txt"));
-                
-                IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
-                //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
-                break;
-            default:
-                break;
-        }
+            timer.Restart();
+            
+            switch (system)
+            {
+                case "LIQUID_CRYSTAL":
+                    Q_tensor Q = new Q_tensor("Parameters.yml");
+                    Iteration.Liquid_crystal(Q, "Parameters.yml");
+                    break;
+                case "LIPID_BILAYER":
+                    Lipid_bilayer L = new Lipid_bilayer("Parameters_lipids.yml", "Parameters_lipids.yml");
+                    Iteration.Lipids(L, "Parameters_lipids.yml");
+                    break;
+                case "POVRAY":
+                    Console.WriteLine("Running POVray method for visualisation");
+                    IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
+                    /*Q_tensor aa = new Q_tensor("Parameters.yml", Path.Combine("TEST", "Torus", "200.txt"), Path.Combine("TEST", "Torus", "type200.txt"));
+                    IO_functions.Text_critical_beta(Path.Combine("TEST", "POV"), "beta", ".txt", aa, 0.8);
+                    IO_functions.Text_point_type(Path.Combine("TEST", "POV"), "type", ".txt", aa, Q_tensor.FROZEN);
+                    IO_functions.Text_sb_twist_parameters(Path.Combine("TEST", "POV"), "sb_tw", ".txt", aa, 1000, 200);
+                    IO_functions.POVray_output(Path.Combine("TEST", "POV"), "Parameters.yml", "POVray", "Output.yml");*/
+                    break;
+                case "TEST":
+                    Console.WriteLine("Testing methods");
+                    Q_tensor test = new Q_tensor("Test.yml");
+                    IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
+                    //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
+                    break;
+                default:
+                    break;
+            }
 
-        timer.Stop();
-        Console.WriteLine("Time needed: {0}", timer.Elapsed);
+            timer.Stop();
+            Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
+
+            Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
+            Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, TEST, or simply press Enter to exit: ");
+            system = Console.ReadLine();
+        }
         
         return 0;
     }

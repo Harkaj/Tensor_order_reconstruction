@@ -33,6 +33,35 @@ public static class Analysis
     }
 
     /// <summary>
+    /// Normalizes a vector, making its length equal to 1
+    /// </summary>
+    /// <param name="v">Input vector</param>
+    /// <returns>Normalized vector</returns>
+    public static double[] Vector_normalization(double[] v)
+    {
+        double v_size = 0.0;
+        double[] v_n = new double[v.Length];
+
+        for (int i = 0; i < v.Length; i++) { v_size += v[i] * v[i]; }
+        v_size = Math.Sqrt(v_size);
+
+        if (v_size < 0.01) 
+        { 
+            for (int i = 0; i < v.Length; i++)
+            {
+                if (i == 0) { v[i] = 1.0; }
+                else { v[i] = 0.0; }
+            }
+        }
+        else
+        {
+            for (int i = 0; i < v.Length; i++) { v_n[i] = v[i] / v_size; }
+        }
+
+        return v_n;
+    }
+
+    /// <summary>
     /// Return the minimum and maximum value contained in the array
     /// </summary>
     /// <param name="array">Input array</param>

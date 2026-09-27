@@ -165,7 +165,7 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     /// <param name="zoom1">Zoomed in location in first direction</param>
     /// <param name="zoom2">Zoomed in location in second direction</param>
-    public static void POVray_environment_orthographic(StreamWriter writer, int zoom1, int zoom2)
+    public static void POVray_environment_orthographic(StreamWriter writer, int zoom1, int zoom2, int zoom_size)
     {
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
@@ -176,8 +176,58 @@ public static partial class IO_functions
         writer.WriteLine();
 
         writer.WriteLine("camera { orthographic");
-        writer.WriteLine("  location <{0}, {1}, -35>", zoom1 + 15, zoom2 + 15);
-        writer.WriteLine("  look_at  <{0}, {1}, 0>", zoom1 + 15, zoom2 + 15);
+        writer.WriteLine("  location <{0}, {1}, -{2}>", zoom1 + zoom_size / 2, zoom2 + zoom_size / 2, zoom_size);
+        writer.WriteLine("  look_at  <{0}, {1}, 0>", zoom1 + zoom_size / 2, zoom2 + zoom_size / 2);
+        writer.WriteLine("}");
+        writer.WriteLine();
+
+        writer.WriteLine("light_source { <50, 50, -50> color White shadowless");
+        writer.WriteLine("               area_light <100, 0, 0>, <0, 100, 0>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+    }
+
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="writer"></param>
+    /// <param name="Nx"></param>
+    /// <param name="Ny"></param>
+    /// <param name="Nz"></param>
+    /// <param name="N_r"></param>
+    /// <param name="normal"></param>
+    public static void POVray_environment_orthographic_diagonal(StreamWriter writer, int Nx, int Ny, int Nz, int zoom1, int zoom2, int zoom3, int zoom_size, int N_r, double[] normal)
+    {
+        double distance = Nx * normal[0] / 2.0 + Ny * normal[2] / 2.0 + Nz * normal[2] / 2.0 - N_r;
+        double[] location, look_at, normal_n;
+        
+        location = new double[3];        
+        look_at = new double[3];
+        normal_n = Analysis.Vector_normalization(normal);
+
+        look_at[0] = (double)Nx / 2.0 - distance * normal_n[0];
+        look_at[1] = (double)Ny / 2.0 - distance * normal_n[1];
+        look_at[2] = (double)Nz / 2.0 - distance * normal_n[2];
+
+        //look_at[0] += zoom1 + (zoom_size - Nx) / 2.0;
+        //look_at[1] += zoom2 + (zoom_size - Ny) / 2.0;
+        //look_at[2] += zoom3 + (zoom_size - Nz) / 2.0;
+
+        location[0] = look_at[0] - (double)zoom_size * normal_n[0] / 4.0;
+        location[1] = look_at[1] - (double)zoom_size * normal_n[1] / 4.0;
+        location[2] = look_at[2] - (double)zoom_size * normal_n[2] / 4.0;
+
+        writer.WriteLine("#include \"colors.inc\"");
+        writer.WriteLine("#include \"textures.inc\"");
+        writer.WriteLine("#include \"shapes.inc\"");
+        writer.WriteLine();
+
+        writer.WriteLine("background { color White }");
+        writer.WriteLine();
+
+        writer.WriteLine("camera { orthographic");
+        writer.WriteLine("  location <{0:F3}, {1:F3}, {2:F3}>", location[0], location[2], location[1]);
+        writer.WriteLine("  look_at  <{0:F3}, {1:F3}, {2:F3}>", look_at[0], look_at[2], look_at[1]);
         writer.WriteLine("}");
         writer.WriteLine();
 
@@ -483,7 +533,7 @@ public static partial class IO_functions
 
                 writer.WriteLine("object{");
                 writer.WriteLine("  Round_Cylinder");
-                writer.WriteLine("   (<{0},{1},{2}>,<{3},{4},{5}>, 0.8, 0.1, 1)", -n_img[0] * 2.0, -n_img[1] * 2.0, -n_img[2] * 2.0, n_img[0] * 2.0, n_img[1] * 2.0, n_img[2] * 2.0);
+                writer.WriteLine("   (<{0:F3},{1:F3},{2:F3}>,<{0:F3},{1:F3},{2:F3}>, 0.8, 0.1, 1)", -n_img[0] * 2.0, -n_img[1] * 2.0, -n_img[2] * 2.0, n_img[0] * 2.0, n_img[1] * 2.0, n_img[2] * 2.0);
                 writer.WriteLine("    texture { pigment { color Green }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
@@ -504,7 +554,6 @@ public static partial class IO_functions
     /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
     public static void POVray_director_field(StreamWriter writer, Q_tensor Q, int factor, int N_r, int plane_n)
     {
-        string[] separators = { "\t", " " };
         int axis1, axis2, temp;
         int[] ijk = new int[3];
 
@@ -538,11 +587,56 @@ public static partial class IO_functions
 
                         writer.WriteLine("object{");
                         writer.WriteLine("  Round_Cylinder");
-                        writer.WriteLine("   (<{0},{1},{2}>,<{3},{4},{5}>, 0.8, 0.1, 1)", -n[0] * 2.0, -n[1] * 2.0, -n[2] * 2.0, n[0] * 2.0, n[1] * 2.0, n[2] * 2.0);
+                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[axis1] / 2.0, -n[axis2] / 2.0, -n[plane_n] / 2.0);
+                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[axis1] / 2.0, n[axis2] / 2.0, n[plane_n] / 2.0);
                         writer.WriteLine("    texture { pigment { color Green }");
                         writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                         writer.WriteLine("  }");
                         writer.WriteLine("  translate<{0},{1},0>", ijk[axis1], ijk[axis2]);
+                        writer.WriteLine("}");
+                        writer.WriteLine();
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the POVray script for drawing the director field
+    /// </summary>
+    /// <param name="writer">Writing tool reference</param>
+    /// <param name="Q">Input Q tensor field</param>
+    /// <param name="factor">Display each factor point</param>
+    /// <param name="N_r">Plane number</param>
+    /// <param name="normal">Plane normal</param>
+    public static void POVray_director_field_diagonal(StreamWriter writer, Q_tensor Q, int factor, int zoom1, int zoom2, int zoom3, int zoom_size, int N_r, double[] normal)
+    {
+        double plane;
+        double[] normal_n = Analysis.Vector_normalization(normal);
+
+        for (int i = zoom1; i < zoom1 + zoom_size; i++)
+        {
+            for (int j = zoom2; j < zoom2 + zoom_size; j++)
+            {
+                for (int k = zoom3; k < Math.Min(Q.Nz, zoom3 + zoom_size); k++)
+                {
+                    plane = (double)i * normal_n[0] + (double)j * normal_n[1] + (double)k * normal_n[2] - (double)N_r;
+
+                    if (Math.Abs(plane) > 0.5) { continue; }
+                    if ((Q.Q_type[i, j, k] & (Q_tensor.FROZEN)) != 0) { continue; }
+
+                    if (i % factor == 0 && j % factor == 0 && k % factor == 0)
+                    {
+                        Analysis.Director_field(Q, i, j, k, out double[] n, 2);
+
+                        writer.WriteLine("object{");
+                        writer.WriteLine("  Round_Cylinder");
+                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[0] / 2.0, -n[2] / 2.0, -n[1] / 2.0);
+                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[0] / 2.0, n[2] / 2.0, n[1] / 2.0);
+                        writer.WriteLine("    texture { pigment { color Green }");
+                        writer.WriteLine("    finish { reflection 0.05 phong 1 }");
+                        writer.WriteLine("  }");
+                        writer.WriteLine("  translate<{0},{1},{2}>", i, k, j);
                         writer.WriteLine("}");
                         writer.WriteLine();
                     }
@@ -600,11 +694,62 @@ public static partial class IO_functions
 
                 writer.WriteLine("object{");
                 writer.WriteLine("  Round_Cylinder");
-                writer.WriteLine("   (<{0},{1},{2}>,<{3},{4},{5}>, 0.2, 0.1, 1)", -n_img[0] / 2.0, -n_img[1] / 2.0, -n_img[2] / 2.0, n_img[0] / 2.0, n_img[1] / 2.0, n_img[2] / 2.0);
+                writer.WriteLine("   (<{0:F3},{1:F3},{2:F3}>,<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", -n_img[0] / 2.0, -n_img[1] / 2.0, -n_img[2] / 2.0, n_img[0] / 2.0, n_img[1] / 2.0, n_img[2] / 2.0);
                 writer.WriteLine("    texture { pigment { color Green }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
                 writer.WriteLine("  translate<{0},{1},0>", ii, jj);
+                writer.WriteLine("}");
+                writer.WriteLine();
+            }
+        }
+    }
+
+    /// <summary>
+    /// Writes the POVray script for drawing the director field
+    /// </summary>
+    /// <param name="writer">Writing tool reference</param>
+    /// <param name="Q">Input Q tensor field</param>
+    /// <param name="zoom1">Zoomed in location in first direction</param>
+    /// <param name="zoom2">Zoomed in location in second direction</param>
+    /// <param name="N_r">Plane number</param>
+    /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
+    public static void POVray_director_field(StreamWriter writer, Q_tensor Q, int zoom1, int zoom2, int zoom_size, int N_r, int plane_n)
+    {
+        int axis1, axis2, temp;
+        int[] ijk = new int[3];
+
+        #region Setting up display pane
+
+        axis1 = plane_n + 1;
+        if (axis1 > 2) { axis1 = 0; }
+        axis2 = plane_n - 1;
+        if (axis2 < 0) { axis2 = 2; }
+        if (axis2 < axis1)
+        {
+            temp = axis1;
+            axis1 = axis2;
+            axis2 = temp;
+        }
+
+        #endregion
+
+        ijk[plane_n] = N_r;
+        for (ijk[axis1] = zoom1; ijk[axis1] < zoom1 + zoom_size; ijk[axis1]++)
+        {
+            for (ijk[axis2] = zoom2; ijk[axis2] < zoom2 + zoom_size; ijk[axis2]++)
+            {
+                if ((Q.Q_type[ijk[0], ijk[1], ijk[2]] & (Q_tensor.FROZEN)) != 0) { continue; }
+                Analysis.Director_field(Q, ijk[0], ijk[1], ijk[2], out double[] n, 2);
+
+                writer.WriteLine("object{");
+                writer.WriteLine("  Round_Cylinder");
+                writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[axis1] / 2.0, -n[axis2] / 2.0, -n[plane_n] / 2.0);
+                writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[axis1] / 2.0, n[axis2] / 2.0, n[plane_n] / 2.0);
+                writer.WriteLine("    texture { pigment { color Green }");
+                writer.WriteLine("    finish { reflection 0.05 phong 1 }");
+                writer.WriteLine("  }");
+                writer.WriteLine("  translate<{0},{1},0>", ijk[axis1], ijk[axis2]);
                 writer.WriteLine("}");
                 writer.WriteLine();
             }
@@ -702,7 +847,7 @@ public static partial class IO_functions
         #region Function parameters
 
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
-        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         string[] files = Directory.GetFiles(dir_in, pattern[0]);
@@ -810,12 +955,12 @@ public static partial class IO_functions
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
-        string[] files = Directory.GetFiles(dir_in, "0.txt");
+        string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor("Parameters.yml");
 
         #region Function parameters
 
-        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         double[][] rgb = new double[colours][];
@@ -866,12 +1011,16 @@ public static partial class IO_functions
                 #region 2D
                 if (two_D)
                 {
-                    POVray_environment_orthographic(writer);
+                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, Q.Nz, zoom1, zoom2, zoom3, zoom_size, N_r, normal); }
+                    else if (zoom_in) { POVray_environment_orthographic(writer,  zoom1, zoom2, zoom_size); }
+                    else { POVray_environment_orthographic(writer); }
+                    
                     if (beta) { POVray_beta_2D(writer, datoteka); }
                     if (n) 
-                    { 
-                        if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
-                        else {POVray_director_field(writer, Q, factor, N_r, plane_n); }
+                    {
+                        if (diagonal) { POVray_director_field_diagonal(writer, Q, factor, zoom1, zoom2, zoom3, zoom_size, N_r, normal); }
+                        if (zoom_in) { POVray_director_field(writer, Q, zoom1, zoom2, zoom_size, N_r, plane_n); }
+                        else { POVray_director_field(writer, Q, factor, N_r, plane_n); }
                     }
                 }
                 #endregion

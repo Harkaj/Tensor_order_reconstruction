@@ -292,14 +292,15 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in,
-                                                    out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom_size)
+    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal,
+                                                    out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal)
     {
         string[] data;
-        string[] separators = { "\t", " ", ":"};
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
 
-        two_D = false; beta = false; n = false; zoom_in = false;
-        factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom_size = 10;
+        two_D = false; beta = false; n = false; zoom_in = false; diagonal = false;
+        factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom3 = 0; zoom_size = 10;
+        normal = new double[3]; normal[0] = 0.0; normal[1] = 0.0; normal[2] = 1.0;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -318,6 +319,9 @@ public static partial class IO_functions
                 case "zoom_in":
                     zoom_in = bool.Parse(data[1]);
                     break;
+                case "diagonal":
+                    diagonal = bool.Parse(data[1]);
+                    break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
                     break;
@@ -333,8 +337,16 @@ public static partial class IO_functions
                 case "zoom2":
                     zoom2 = int.Parse(data[1]);
                     break;
+                case "zoom3":
+                    zoom3 = int.Parse(data[1]);
+                    break;
                 case "zoom_size":
                     zoom_size = int.Parse(data[1]);
+                    break;
+                case "normal":
+                    normal[0] = double.Parse(data[1]);
+                    normal[1] = double.Parse(data[2]);
+                    normal[2] = double.Parse(data[3]);
                     break;
             }
         }

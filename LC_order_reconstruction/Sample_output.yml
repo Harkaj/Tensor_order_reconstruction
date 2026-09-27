@@ -1,0 +1,41 @@
+%YAML 1.2
+---
+system: POVRAY
+---
+# Output settings
+two_D: false
+beta: true
+n: false
+zoom_in: false
+---
+# Colour settings
+colours: 6
+patterns:
+- [beta, general, 0.0, 0.5, 65536]
+- [type, general, 0.3, 0.8, 1023]
+- [splay-bend, general, 0.0, 0.6, 8]
+- [splay-bend, negative, 0.0, 0.6, 8]
+- [twist, general, 0.0, 0.6, 256]
+- [twist, negative, 0.0, 0.6, 256]
+- [twist, only_positive, 0.0, 0.6, 256]
+- [twist, only_negative, 0.0, 0.6, 256]
+- [S, general, 0.0, 0.5, 65536]
+- [S2, general, 0.0, 0.5, 16384]
+---
+# Heatmap settings
+heatmap: true
+patterns:
+- [S, 0.0, 0.5, 65536]
+- [type, 0.2, 0.8, 1024]
+- [beta, 0.0, 0.8, 65536]
+- [splay-bend, 0.0, 0.3, 32]
+- [twist, 0.0, 0.5, 256]
+---
+# Plane slice settings
+factor: 8
+N_r: 20
+plane_n: 2
+zoom1: 270
+zoom2: 0
+zoom_size: 40
+...
