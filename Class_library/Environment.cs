@@ -280,6 +280,7 @@ public class Q_tensor
                 if (insert)
                 {
                     IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
+                    Insert_reset();
                     Insert_setup(type, size1, size2, c_x, c_y, c_z);
                 }
                 Q_type_cleanup();
@@ -437,13 +438,27 @@ public class Q_tensor
                 {
                     if ((Q_type[i, j, k] & (LC | B_FREE | B_PERIODIC)) != 0) { continue; }
                     Analysis.Periodic_conditions(this._Nx, i, out int im, out int ip);
-                    Analysis.Periodic_conditions(this._Ny, i, out int jm, out int jp);
-                    Analysis.Periodic_conditions(this._Nz, i, out int km, out int kp);
+                    Analysis.Periodic_conditions(this._Ny, j, out int jm, out int jp);
+                    Analysis.Periodic_conditions(this._Nz, k, out int km, out int kp);
                     if (((Q_type[im, j, k] | Q_type[ip, j, k] | Q_type[i, jm, k] | Q_type[i, jp, k] | 
                         Q_type[i, j, km] | Q_type[i, j, kp]) & (LC | B_FREE | B_PERIODIC)) == 0)
                     {
                         Q_type[i, j, k] = FROZEN;
                     }
+                }
+            }
+        }
+    }
+
+    private void Insert_reset()
+    {
+        for (int i = 1; i < this.Nx - 1; i++)
+        {
+            for (int j = 1; j < this.Ny - 1; j++)
+            {
+                for (int k = 1; k < this.Nz - 1; k++)
+                {
+                    Q_type[i, j, k] = LC;
                 }
             }
         }

@@ -13,32 +13,36 @@ public static class Iteration
         Starting_output_setup(file, dir, Q);
         IO_functions.Text_point_type(dir, "insert", ".txt", Q, Q_tensor.FROZEN);
         Console.WriteLine("Running {0} method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
-        Console.Write("Progress: [                    ]\rProgress: [");
-
+        
         #region Iteration
 
-        for (int i = 0; i <= Q.P.itmax; i++)
+        if (Q.P.itmax > 0)
         {
-            if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (Q.P.it_out > 0 && i % Q.P.it_out == 0) { System_state_output(dir, Q, i); }
+            Console.Write("Progress: [                    ]\rProgress: [");
 
-            if (dir == "MINIMIZATION")
+            for (int i = 0; i <= Q.P.itmax; i++)
             {
-                Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
-                                    Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
+                if ((i + 1) % ((int)(Q.P.itmax / 20)) == 0) { Console.Write("#"); }
+                if (Q.P.it_out > 0 && i % Q.P.it_out == 0) { System_state_output(dir, Q, i); }
+
+                if (dir == "MINIMIZATION")
+                {
+                    Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
+                                        Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
+                }
+                if (dir == "TIME_EVOLUTION")
+                {
+                    Q_iteration.Time_evolution(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
+                                        Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
+                }
+                
+                Tensor_field_arrays_clone(out Q.Q1, out Q.Q2, out Q.Q3, out Q.Q4, out Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n);
             }
-            if (dir == "TIME_EVOLUTION")
-            {
-                Q_iteration.Time_evolution(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
-                                    Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
-            }
-            
-            Tensor_field_arrays_clone(out Q.Q1, out Q.Q2, out Q.Q3, out Q.Q4, out Q.Q5, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n);
+            Console.WriteLine("]");
         }
 
         #endregion
 
-        Console.WriteLine("]");
         System_state_output(dir, Q, Q.P.itmax);
         Empty_file_cleanup(dir, Q);
     }

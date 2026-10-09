@@ -119,7 +119,7 @@ public static partial class IO_functions
         writer.WriteLine();
 
         writer.WriteLine("camera {");
-        writer.WriteLine("  location <{0}, {1}, -150>", Nx, 3 * Nz);
+        writer.WriteLine("  location <{0}, {1}, -150>", Nx, 2 * Nz);
         writer.WriteLine("  look_at  <{0}, 0, {1}>", Nx / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
@@ -137,7 +137,7 @@ public static partial class IO_functions
     /// Writes the POVray script for the environment setup
     /// </summary>
     /// <param name="writer">Writing tool reference</param>
-    public static void POVray_environment_orthographic(StreamWriter writer)
+    public static void POVray_environment_orthographic(StreamWriter writer, int Nx, int Ny)
     {
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
@@ -148,8 +148,8 @@ public static partial class IO_functions
         writer.WriteLine();
 
         writer.WriteLine("camera { orthographic");
-        writer.WriteLine("  location <50, 50, -120>");
-        writer.WriteLine("  look_at  <50, 50, 0>");
+        writer.WriteLine("  location <{0}, {1}, -200>", Nx / 2, Ny / 2);
+        writer.WriteLine("  look_at  <{0}, {1}, 0>", Nx / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
 
@@ -196,7 +196,7 @@ public static partial class IO_functions
     /// <param name="Nz"></param>
     /// <param name="N_r"></param>
     /// <param name="normal"></param>
-    public static void POVray_environment_orthographic_diagonal(StreamWriter writer, int Nx, int Ny, int Nz, int zoom1, int zoom2, int zoom3, int zoom_size, int N_r, double[] normal)
+    public static void POVray_environment_orthographic_diagonal(StreamWriter writer, int Nx, int Ny, int Nz, int zoom_size, int N_r, double[] normal)
     {
         double distance = Nx * normal[0] / 2.0 + Ny * normal[2] / 2.0 + Nz * normal[2] / 2.0 - N_r;
         double[] location, look_at, normal_n;
@@ -296,6 +296,62 @@ public static partial class IO_functions
 
         writer.WriteLine("   scale 1");
         writer.WriteLine("   pigment {rgb <0,0,0>}");
+        writer.WriteLine("   finish { phong 0.8 }");
+        writer.WriteLine("}");
+        writer.WriteLine();
+    }
+
+    /// <summary>
+    /// Writes the POVray script for drawing points with specific type
+    /// </summary>
+    /// <param name="writer">Writing tool reference</param>
+    /// <param name="Q_type">Input Q type</param>
+    /// <param name="type">Reference Q type value</param>
+    /// <param name="N_r">Plane number</param>
+    /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
+    public static void POVray_Q_type_2D(StreamWriter writer, int[,,] Q_type, int type, int N_r, int plane_n)
+    {
+        int axis1, axis2, temp;
+        int[] ijk = new int[3];
+
+        #region Setting up display pane
+
+        axis1 = plane_n + 1;
+        if (axis1 > 2) { axis1 = 0; }
+        axis2 = plane_n - 1;
+        if (axis2 < 0) { axis2 = 2; }
+        if (axis2 < axis1)
+        {
+            temp = axis1;
+            axis1 = axis2;
+            axis2 = temp;
+        }
+
+        #endregion
+
+        writer.WriteLine("blob {");
+        writer.WriteLine("  threshold 0.99");
+
+        for (ijk[0] = 0; ijk[0] < Q_type.GetLength(0); ijk[0]++)
+        {
+            for (ijk[1] = 0; ijk[1] < Q_type.GetLength(1); ijk[1]++)
+            {
+                for (ijk[2] = 0; ijk[2] < Q_type.GetLength(2); ijk[2]++)
+                {
+                    if (ijk[plane_n] != N_r) { continue; }
+
+                    if ((Q_type[ijk[0], ijk[1], ijk[2]] & (type)) != 0) 
+                    {
+                        writer.WriteLine("  sphere {");
+                        writer.WriteLine("           <{0},{1},0>, 1.5, 0.6", ijk[axis1], ijk[axis2]);
+                        writer.WriteLine("         }");
+                    }
+                }
+            }
+        }
+
+        writer.WriteLine("   scale 1");
+        writer.WriteLine("   pigment {rgb <0,0,1>}");
         writer.WriteLine("   finish { phong 0.8 }");
         writer.WriteLine("}");
         writer.WriteLine();
@@ -533,7 +589,8 @@ public static partial class IO_functions
 
                 writer.WriteLine("object{");
                 writer.WriteLine("  Round_Cylinder");
-                writer.WriteLine("   (<{0:F3},{1:F3},{2:F3}>,<{0:F3},{1:F3},{2:F3}>, 0.8, 0.1, 1)", -n_img[0] * 2.0, -n_img[1] * 2.0, -n_img[2] * 2.0, n_img[0] * 2.0, n_img[1] * 2.0, n_img[2] * 2.0);
+                writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n_img[0] * 2.0, -n_img[1] * 2.0, -n_img[2] * 2.0);
+                writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.8, 0.1, 1)", n_img[0] * 2.0, n_img[1] * 2.0, n_img[2] * 2.0);
                 writer.WriteLine("    texture { pigment { color Green }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
@@ -850,7 +907,7 @@ public static partial class IO_functions
         Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
-        string[] files = Directory.GetFiles(dir_in, pattern[0]);
+        string[] files = Directory.GetFiles(dir_in, "*.txt");//pattern[0]);
         double[][] rgb = new double[colours][];
         for (int i = 0; i < colours; i++)
         {
@@ -897,12 +954,12 @@ public static partial class IO_functions
             {
                 if (two_D)
                 {
-                    POVray_environment_orthographic(writer);
+                    POVray_environment_orthographic(writer, Nx, Ny);
                     if (beta) { POVray_beta_2D(writer, datoteka); }
                     if (n) 
                     { 
-                        if (zoom_in) {POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
-                        else {POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
+                        if (zoom_in) { POVray_director_field(writer, datoteka, zoom1, zoom2, zoom_size, N_r, plane_n); }
+                        else { POVray_director_field(writer, datoteka, factor, N_r, plane_n); }
                     }
                 }
                 else
@@ -1011,9 +1068,9 @@ public static partial class IO_functions
                 #region 2D
                 if (two_D)
                 {
-                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, Q.Nz, zoom1, zoom2, zoom3, zoom_size, N_r, normal); }
+                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, Q.Nz, zoom_size, N_r, normal); }
                     else if (zoom_in) { POVray_environment_orthographic(writer,  zoom1, zoom2, zoom_size); }
-                    else { POVray_environment_orthographic(writer); }
+                    else { POVray_environment_orthographic(writer, Q.Nx, Q.Ny); }
                     
                     if (beta) { POVray_beta_2D(writer, datoteka); }
                     if (n) 
@@ -1021,6 +1078,7 @@ public static partial class IO_functions
                         if (diagonal) { POVray_director_field_diagonal(writer, Q, factor, zoom1, zoom2, zoom3, zoom_size, N_r, normal); }
                         if (zoom_in) { POVray_director_field(writer, Q, zoom1, zoom2, zoom_size, N_r, plane_n); }
                         else { POVray_director_field(writer, Q, factor, N_r, plane_n); }
+                        POVray_Q_type_2D(writer, Q.Q_type, Q_tensor.FROZEN, N_r, plane_n);
                     }
                 }
                 #endregion
