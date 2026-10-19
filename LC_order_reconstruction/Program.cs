@@ -42,6 +42,11 @@ public class Program
                     IO_functions.Text_sb_twist_parameters(Path.Combine("TEST", "POV"), "sb_tw", ".txt", aa, 1000, 200);
                     IO_functions.POVray_output(Path.Combine("TEST", "POV"), "Parameters.yml", "POVray", "Output.yml");*/
                     break;
+                case "GNUPLOT":
+                    Console.WriteLine("Running GNUplot method for visualisation");
+                    Q_tensor gnu = new Q_tensor("Parameters.yml");
+                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["" , ""]);
+                    break;
                 case "TEST":
                     Console.WriteLine("Testing methods");
                     Q_tensor test = new Q_tensor("Test.yml");
@@ -56,7 +61,7 @@ public class Program
             Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
 
             Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
-            Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, TEST, or simply press Enter to exit: ");
+            Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, GNUPLOT, TEST, or simply press Enter to exit: ");
             system = Console.ReadLine();
         }
         
