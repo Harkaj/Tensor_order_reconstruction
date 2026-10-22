@@ -7,6 +7,8 @@ namespace Class_library;
 
 public static partial class IO_functions
 {
+    #region .ini Script
+
     /// <summary>
     /// Creates .pov and .ini files for creating multiple POVray scripts
     /// </summary>
@@ -74,16 +76,26 @@ public static partial class IO_functions
         }
     }
 
+    #endregion
+
+    #region Environment setup
+
     /// <summary>
     /// Writes the POVray script for the 3D view environment setup
     /// </summary>
     /// <param name="writer">Writing tool reference</param>
-    public static void POVray_environment_3D(StreamWriter writer)
+    public static void POVray_environment_3D(StreamWriter writer, bool transparent)
     {
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
+
+        if (transparent)
+        {
+            writer.WriteLine("background { color White }");
+            writer.WriteLine();
+        }
 
         writer.WriteLine("camera {");
         writer.WriteLine("  location <130, 130, -80>");
@@ -107,15 +119,21 @@ public static partial class IO_functions
     /// <param name="Nx">System size in x</param>
     /// <param name="Ny">System size in y</param>
     /// <param name="Nz">System size in z</param>
-    public static void POVray_environment_3D(StreamWriter writer, int Nx, int Ny, int Nz)
+    public static void POVray_environment_3D(StreamWriter writer, int Nx, int Ny, int Nz, bool transparent)
     {
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
+        if (transparent)
+        {
+            writer.WriteLine("background { color White }");
+            writer.WriteLine();
+        }
+
         writer.WriteLine("camera {");
-        writer.WriteLine("  location <{0}, {1}, -150>", Nx, 2 * Nz);
+        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 2 * Nz, (Nx + Ny) / 2);
         writer.WriteLine("  look_at  <{0}, 0, {1}>", Nx / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
@@ -125,20 +143,26 @@ public static partial class IO_functions
         writer.WriteLine("               adaptive 1 jitter }");
         writer.WriteLine();
 
-        writer.WriteLine("Wire_Box(<-3,0,-3>,<{0},{2},{1}>, 0.05, 0)", Nx + 6, Ny + 3, Nz);
-        writer.WriteLine();
+        //writer.WriteLine("Wire_Box(<-3,0,-3>,<{0},{2},{1}>, 0.05, 0)", Nx + 6, Ny + 3, Nz);
+        //writer.WriteLine();
     }
 
     /// <summary>
     /// Writes the POVray script for the environment setup
     /// </summary>
     /// <param name="writer">Writing tool reference</param>
-    public static void POVray_environment_orthographic(StreamWriter writer, int Nx, int Ny)
+    public static void POVray_environment_orthographic(StreamWriter writer, int Nx, int Ny, bool transparent)
     {
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
+
+        if (transparent)
+        {
+            writer.WriteLine("background { color White }");
+            writer.WriteLine();
+        }
 
         writer.WriteLine("camera { orthographic");
         writer.WriteLine("  location <{0}, {1}, -200>", Nx / 2, Ny / 2);
@@ -158,12 +182,18 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     /// <param name="zoom1">Zoomed in location in first direction</param>
     /// <param name="zoom2">Zoomed in location in second direction</param>
-    public static void POVray_environment_orthographic(StreamWriter writer, int zoom1, int zoom2, int zoom_size)
+    public static void POVray_environment_orthographic(StreamWriter writer, int zoom1, int zoom2, int zoom_size, bool transparent)
     {
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
+
+        if (transparent)
+        {
+            writer.WriteLine("background { color White }");
+            writer.WriteLine();
+        }
 
         writer.WriteLine("camera { orthographic");
         writer.WriteLine("  location <{0}, {1}, -{2}>", zoom1 + zoom_size / 2, zoom2 + zoom_size / 2, zoom_size);
@@ -186,7 +216,7 @@ public static partial class IO_functions
     /// <param name="Nz"></param>
     /// <param name="N_r"></param>
     /// <param name="normal"></param>
-    public static void POVray_environment_orthographic_diagonal(StreamWriter writer, int Nx, int Ny, int Nz, int zoom_size, int N_r, double[] normal)
+    public static void POVray_environment_orthographic_diagonal(StreamWriter writer, int Nx, int Ny, int Nz, int zoom_size, int N_r, double[] normal, bool transparent)
     {
         double[] location, look_at, normal_n;
         
@@ -212,6 +242,12 @@ public static partial class IO_functions
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
+        if (transparent)
+        {
+            writer.WriteLine("background { color White }");
+            writer.WriteLine();
+        }
+
         writer.WriteLine("camera { orthographic");
         writer.WriteLine("  location <{0:F3}, {1:F3}, {2:F3}>", location[0], location[2], location[1]);
         writer.WriteLine("  look_at  <{0:F3}, {1:F3}, {2:F3}>", look_at[0], look_at[2], look_at[1]);
@@ -223,6 +259,10 @@ public static partial class IO_functions
         writer.WriteLine("               adaptive 1 jitter }");
         writer.WriteLine();
     }
+
+    #endregion
+
+    #region Scalar field
 
     /// <summary>
     /// Writes the POVray script for drawing locations of surface defects
@@ -518,12 +558,16 @@ public static partial class IO_functions
             writer.WriteLine("    threshold {0:F3}", iso_s[i][1]);// / ushort.MaxValue));
             writer.WriteLine("    open");
             writer.WriteLine("    contained_by {{ box {{ <1,1,1> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
-            writer.WriteLine("    pigment {{ rgbt <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
+            writer.WriteLine("    pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
             writer.WriteLine("    finish { phong 0.8 }");
             writer.WriteLine("}");
             writer.WriteLine();
         }
     }
+    
+    #endregion
+
+    #region Director field
     
     /// <summary>
     /// Writes the POVray script for drawing the director field
@@ -870,6 +914,10 @@ public static partial class IO_functions
         }
     }
 
+    #endregion
+
+    #region Output
+
     /// <summary>
     /// Writes the POVray script for drawing beta in 3D
     /// </summary>
@@ -877,7 +925,7 @@ public static partial class IO_functions
     /// <param name="Q">Input tensor</param>
     /// <param name="it">Iteration number used in naming</param>
     /// <param name="val_critical">Critical value, above which point gets drawn</param>
-    public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical)
+    public static void POVray_output_beta_3D(string dir, Q_tensor Q, int it, double val_critical, bool transparent)
     {
         System_functions.Check_directory_existence(dir);
         string filename = "Script_" + it.ToString() + ".pov";
@@ -885,7 +933,7 @@ public static partial class IO_functions
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, filename), false))
         {
-            POVray_environment_3D(writer);
+            POVray_environment_3D(writer, transparent);
 
             writer.WriteLine("blob {");
             writer.WriteLine("  threshold 0.9");
@@ -931,7 +979,7 @@ public static partial class IO_functions
         #region Function parameters
 
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
-        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         string[] files = Directory.GetFiles(dir_in, "*.txt");//pattern[0]);
@@ -981,7 +1029,7 @@ public static partial class IO_functions
             {
                 if (two_D)
                 {
-                    POVray_environment_orthographic(writer, Nx, Ny);
+                    POVray_environment_orthographic(writer, Nx, Ny, transparent);
                     if (beta) { POVray_beta_2D(writer, datoteka); }
                     if (n) 
                     { 
@@ -991,7 +1039,7 @@ public static partial class IO_functions
                 }
                 else
                 {
-                    POVray_environment_3D(writer, Nx, Ny, Nz);
+                    POVray_environment_3D(writer, Nx, Ny, Nz, transparent);
                     if (beta) { POVray_blob(writer, datoteka, rgb[0], iso_s[0][0]); }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
@@ -1044,7 +1092,7 @@ public static partial class IO_functions
 
         #region Function parameters
 
-        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
 
         double[][] rgb = new double[colours][];
@@ -1095,9 +1143,9 @@ public static partial class IO_functions
                 #region 2D
                 if (two_D)
                 {
-                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, Q.Nz, zoom_size, N_r, normal); }
-                    else if (zoom_in) { POVray_environment_orthographic(writer,  zoom1, zoom2, zoom_size); }
-                    else { POVray_environment_orthographic(writer, Q.Nx, Q.Ny); }
+                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, Q.Nz, zoom_size, N_r, normal, transparent); }
+                    else if (zoom_in) { POVray_environment_orthographic(writer,  zoom1, zoom2, zoom_size, transparent); }
+                    else { POVray_environment_orthographic(writer, Q.Nx, Q.Ny, transparent); }
                     
                     if (beta) { POVray_beta_2D(writer, datoteka); }
                     if (n) 
@@ -1120,7 +1168,7 @@ public static partial class IO_functions
                 #region 3D
                 else
                 {
-                    POVray_environment_3D(writer, Q.Nx, Q.Ny, Q.Nz);
+                    POVray_environment_3D(writer, Q.Nx, Q.Ny, Q.Nz, transparent);
                     if (beta) 
                     {
                         string[] df3_filenames = new string[colours];
@@ -1144,6 +1192,10 @@ public static partial class IO_functions
         #endregion
     }
 
+    #endregion
+
+    #region Scalar field files for isosurface calculation
+    
     public static void Binary_16bit_scalar_field(string dir, string filename, string extension, int[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
     {
         System_functions.Check_directory_existence(dir);
@@ -1345,4 +1397,6 @@ public static partial class IO_functions
             }
         }
     }
+    
+    #endregion
 }
