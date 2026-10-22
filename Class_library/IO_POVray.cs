@@ -91,7 +91,7 @@ public static partial class IO_functions
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
-        if (transparent)
+        if (!transparent)
         {
             writer.WriteLine("background { color White }");
             writer.WriteLine();
@@ -126,7 +126,7 @@ public static partial class IO_functions
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
-        if (transparent)
+        if (!transparent)
         {
             writer.WriteLine("background { color White }");
             writer.WriteLine();
@@ -158,7 +158,7 @@ public static partial class IO_functions
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
-        if (transparent)
+        if (!transparent)
         {
             writer.WriteLine("background { color White }");
             writer.WriteLine();
@@ -189,7 +189,7 @@ public static partial class IO_functions
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
-        if (transparent)
+        if (!transparent)
         {
             writer.WriteLine("background { color White }");
             writer.WriteLine();
@@ -242,7 +242,7 @@ public static partial class IO_functions
         writer.WriteLine("#include \"shapes.inc\"");
         writer.WriteLine();
 
-        if (transparent)
+        if (!transparent)
         {
             writer.WriteLine("background { color White }");
             writer.WriteLine();
@@ -1195,7 +1195,7 @@ public static partial class IO_functions
     #endregion
 
     #region Scalar field files for isosurface calculation
-    
+
     public static void Binary_16bit_scalar_field(string dir, string filename, string extension, int[,,] field, bool min_to_max, int Nx, int Ny, int Nz)
     {
         System_functions.Check_directory_existence(dir);
