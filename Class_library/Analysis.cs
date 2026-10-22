@@ -61,6 +61,44 @@ public static class Analysis
         return v_n;
     }
 
+    public static void Plane_base_vectors(double[] normal, out double[] e1, out double[] e2)
+    {
+        e1 = new double[normal.Length];
+        e2 = new double[normal.Length];
+
+        if (normal[0] == 0.0 && normal[1] == 0.0) 
+        { 
+            e1[0] = 1.0; e1[1] = 0.0; e1[2] = 0.0; 
+            e2[0] = 0.0; e2[1] = 1.0; e2[2] = 0.0;
+        }
+        else if (normal[0] == 0.0 && normal[2] == 0.0)
+        {
+            e1[0] = 1.0; e1[1] = 0.0; e1[2] = 0.0; 
+            e2[0] = 0.0; e2[1] = 0.0; e2[2] = 1.0;
+        }
+        else if (normal[1] == 0.0 && normal[2] == 0.0)
+        {
+            e1[0] = 0.0; e1[1] = 1.0; e1[2] = 0.0; 
+            e2[0] = 0.0; e2[1] = 0.0; e2[2] = 1.0;
+        }
+        else
+        {
+            if (Math.Abs(normal[1]) > 0.01) { e1[0] = 1.0; e1[1] = - normal[0] / normal[1]; }
+            else { e1[0] = 0.0; e1[1] = 1.0; }
+            e1[2] = 0.0;
+
+            e2[0] = e1[1] * normal[2] - e1[2] * normal[1];
+            e2[1] = e1[2] * normal[0] - e1[0] * normal[2];
+            e2[2] = e1[0] * normal[1] - e1[1] * normal[0];
+        }
+
+        if (e1[0] < 0.0) { e1[0] = -e1[0]; e1[1] = -e1[1]; }
+        if (e2[2] < 0.0) { e2[0] = -e2[0]; e2[1] = -e2[1]; e2[2] = -e2[2]; }
+        
+        e1 = Vector_normalization(e1);
+        e2 = Vector_normalization(e2);
+    }
+
     /// <summary>
     /// Return the minimum and maximum value contained in the array
     /// </summary>
@@ -395,6 +433,47 @@ public static class Analysis
             }
         }
         
+        return result;
+    }
+
+    /// <summary>
+    /// Analyzes the Q tensor with selected analysis method and outputs the normalized [0-1] results
+    /// </summary>
+    /// <param name="Q">Input Q tensor</param>
+    /// <param name="function">Analysis function</param>
+    /// <param name="zero">Value of zero after normalization (zero or negative if all values were originally positive)</param>
+    /// <returns>Normalized [0-1] scalar array</returns>
+    public static double[,,] Scalar_array_normalized(Q_tensor Q, string function, out double zero)
+    {
+        double[,,] result = Scalar_array(Q, function);
+        double min = 0.0, max = 0.0;
+        zero = 0.0;
+
+        for (int i = 0; i < Q.Nx; i++)
+        {
+            for (int j = 0; j < Q.Ny; j++)
+            {
+                for (int k = 0; k < Q.Nz; k++)
+                {
+                    if (result[i, j, k] < min) { min = result[i, j, k];}
+                    if (result[i, j, k] > max) { max = result[i, j, k];}
+                }
+            }
+        }
+
+        if (min < -0.01) { zero = - min / (max - min); }
+
+        for (int i = 0; i < Q.Nx; i++)
+        {
+            for (int j = 0; j < Q.Ny; j++)
+            {
+                for (int k = 0; k < Q.Nz; k++)
+                {
+                    result[i, j, k] = result[i, j, k] / (max - min);
+                }
+            }
+        }
+
         return result;
     }
 

@@ -45,12 +45,12 @@ public class Program
                 case "GNUPLOT":
                     Console.WriteLine("Running GNUplot method for visualisation");
                     Q_tensor gnu = new Q_tensor("Parameters.yml");
-                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["" , ""]);
+                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"]);
                     break;
                 case "TEST":
                     Console.WriteLine("Testing methods");
                     Q_tensor test = new Q_tensor("Test.yml");
-                    IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
+                    //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                     //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
                     break;
                 default:
@@ -59,7 +59,6 @@ public class Program
 
             timer.Stop();
             Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
-
             Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
             Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, GNUPLOT, TEST, or simply press Enter to exit: ");
             system = Console.ReadLine();
