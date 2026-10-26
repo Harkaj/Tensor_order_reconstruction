@@ -179,7 +179,7 @@ public class Q_tensor
         
         if (new_Q) { IO_functions.Parse_system_size(file_params, out _Nx, out _Ny, out _Nz); }
         else { IO_functions.Parse_system_size(input_Q, out _Nx, out _Ny, out _Nz); }
-        if (_Nx == 0) {IO_functions.Determine_size_3D(file_params, out _Nx, out _Ny, out _Nz); }
+        if (_Nx == 0) {IO_functions.Determine_size_3D(input_Q, out _Nx, out _Ny, out _Nz); }
         this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
         
         #region Tensor field arrays

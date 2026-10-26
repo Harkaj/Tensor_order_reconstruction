@@ -134,7 +134,7 @@ public static partial class IO_functions
 
         writer.WriteLine("camera {");
         writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 2 * Nz, (Nx + Ny) / 2);
-        writer.WriteLine("  look_at  <{0}, 0, {1}>", Nx / 2, Ny / 2);
+        writer.WriteLine("  look_at  <{0}, {1}, {2}>", Nx / 2, Nz / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
         
@@ -165,7 +165,7 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("camera { orthographic");
-        writer.WriteLine("  location <{0}, {1}, -200>", Nx / 2, Ny / 2);
+        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx / 2, Ny / 2, (Nx + Ny) / 2);
         writer.WriteLine("  look_at  <{0}, {1}, 0>", Nx / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
@@ -557,7 +557,7 @@ public static partial class IO_functions
             //writer.WriteLine("    max_gradient 1.0");
             writer.WriteLine("    threshold {0:F3}", iso_s[i][1]);// / ushort.MaxValue));
             writer.WriteLine("    open");
-            writer.WriteLine("    contained_by {{ box {{ <1,1,1> <{0},{2},{1}> }} }}", Nx, Ny, Nz);
+            writer.WriteLine("    contained_by {{ box {{ <2,2,2> <{0},{2},{1}> }} }}", Nx - 2, Ny - 2, Nz - 2);
             writer.WriteLine("    pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
             writer.WriteLine("    finish { phong 0.8 }");
             writer.WriteLine("}");
@@ -602,7 +602,7 @@ public static partial class IO_functions
                 writer.WriteLine("object{");
                 writer.WriteLine("  Round_Cylinder");
                 writer.WriteLine("   (<{0},{2},{1}>,<{3},{5},{4}>, 1.0, 0.2, 1)", -n_img[0] * 3.0, -n_img[1] * 3.0, -n_img[2] * 3.0, n_img[0] * 3.0, n_img[1] * 3.0, n_img[2] * 3.0);
-                writer.WriteLine("    texture { pigment { color Green }");
+                writer.WriteLine("    texture { pigment { color Blue }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
                 writer.WriteLine("  translate<{0},{2},{1}>", ii, jj, kk);
@@ -662,7 +662,7 @@ public static partial class IO_functions
                 writer.WriteLine("  Round_Cylinder");
                 writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n_img[0] * 2.0, -n_img[1] * 2.0, -n_img[2] * 2.0);
                 writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.8, 0.1, 1)", n_img[0] * 2.0, n_img[1] * 2.0, n_img[2] * 2.0);
-                writer.WriteLine("    texture { pigment { color Green }");
+                writer.WriteLine("    texture { pigment { color Blue }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
                 writer.WriteLine("  translate<{0},{1},0>", ii, jj);
@@ -715,9 +715,9 @@ public static partial class IO_functions
 
                         writer.WriteLine("object{");
                         writer.WriteLine("  Round_Cylinder");
-                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[axis1] / 2.0, -n[axis2] / 2.0, -n[plane_n] / 2.0);
-                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[axis1] / 2.0, n[axis2] / 2.0, n[plane_n] / 2.0);
-                        writer.WriteLine("    texture { pigment { color Green }");
+                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[axis1] * factor / 2.0, -n[axis2] * factor / 2.0, -n[plane_n] * factor / 2.0);
+                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.8, 0.1, 1)", n[axis1] * factor / 2.0, n[axis2] * factor / 2.0, n[plane_n] * factor / 2.0);
+                        writer.WriteLine("    texture { pigment { color Blue }");
                         writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                         writer.WriteLine("  }");
                         writer.WriteLine("  translate<{0},{1},0>", ijk[axis1], ijk[axis2]);
@@ -823,7 +823,7 @@ public static partial class IO_functions
                 writer.WriteLine("object{");
                 writer.WriteLine("  Round_Cylinder");
                 writer.WriteLine("   (<{0:F3},{1:F3},{2:F3}>,<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", -n_img[0] / 2.0, -n_img[1] / 2.0, -n_img[2] / 2.0, n_img[0] / 2.0, n_img[1] / 2.0, n_img[2] / 2.0);
-                writer.WriteLine("    texture { pigment { color Green }");
+                writer.WriteLine("    texture { pigment { color Blue }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
                 writer.WriteLine("  translate<{0},{1},0>", ii, jj);
@@ -874,7 +874,7 @@ public static partial class IO_functions
                 writer.WriteLine("  Round_Cylinder");
                 writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[axis1] / 2.0, -n[axis2] / 2.0, -n[plane_n] / 2.0);
                 writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[axis1] / 2.0, n[axis2] / 2.0, n[plane_n] / 2.0);
-                writer.WriteLine("    texture { pigment { color Green }");
+                writer.WriteLine("    texture { pigment { color Blue }");
                 writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                 writer.WriteLine("  }");
                 writer.WriteLine("  translate<{0},{1},0>", ijk[axis1], ijk[axis2]);
@@ -1155,7 +1155,7 @@ public static partial class IO_functions
                             POVray_director_field_diagonal(writer, Q, factor, zoom1, zoom2, zoom3, zoom_size, N_r, normal); 
                             POVray_Q_type_2D_diagonal(writer, Q.Q_type, factor, zoom1, zoom2, zoom3, zoom_size, Q_tensor.FROZEN, N_r, normal);
                         }
-                        else if (zoom_in) 
+                        else
                         {
                             if (zoom_in) { POVray_director_field(writer, Q, zoom1, zoom2, zoom_size, N_r, plane_n); }
                             else { POVray_director_field(writer, Q, factor, N_r, plane_n); }
