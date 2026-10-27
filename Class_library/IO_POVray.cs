@@ -14,13 +14,16 @@ public static partial class IO_functions
     /// </summary>
     /// <param name="dir">Location for the files</param>
     /// <param name="N_files">Number of files</param>
-    public static void POVray_ini_script(string dir, int N_files)
+    public static void POVray_ini_script(string dir, int N_files, string result_type)
     {
         System_functions.Check_directory_existence(dir);
 
         using (StreamWriter writer = new StreamWriter(Path.Combine(dir, "Script.ini"), false))
         {
             writer.WriteLine("Input_File_Name=Script.pov");
+            writer.WriteLine("Output_to_File=true");
+            writer.WriteLine("Output_File_Name=Images/{0}/", result_type);
+            writer.WriteLine("Output_File_Type=N8");
             writer.WriteLine();
             writer.WriteLine("; these are the default values");
             writer.WriteLine("Initial_Clock=0.000");
@@ -86,6 +89,7 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     public static void POVray_environment_3D(StreamWriter writer, bool transparent)
     {
+        writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
@@ -121,6 +125,7 @@ public static partial class IO_functions
     /// <param name="Nz">System size in z</param>
     public static void POVray_environment_3D(StreamWriter writer, int Nx, int Ny, int Nz, bool transparent)
     {
+        writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
@@ -133,7 +138,7 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("camera {");
-        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 2 * Nz, (Nx + Ny) / 2);
+        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 2 * Nz, Ny / 2);
         writer.WriteLine("  look_at  <{0}, {1}, {2}>", Nx / 2, Nz / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
@@ -153,6 +158,7 @@ public static partial class IO_functions
     /// <param name="writer">Writing tool reference</param>
     public static void POVray_environment_orthographic(StreamWriter writer, int Nx, int Ny, bool transparent)
     {
+        writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
@@ -184,6 +190,7 @@ public static partial class IO_functions
     /// <param name="zoom2">Zoomed in location in second direction</param>
     public static void POVray_environment_orthographic(StreamWriter writer, int zoom1, int zoom2, int zoom_size, bool transparent)
     {
+        writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
@@ -237,6 +244,7 @@ public static partial class IO_functions
         location[1] = look_at[1] - (double)zoom_size * normal_n[1];
         location[2] = look_at[2] - (double)zoom_size * normal_n[2];
 
+        writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
         writer.WriteLine("#include \"textures.inc\"");
         writer.WriteLine("#include \"shapes.inc\"");
@@ -377,6 +385,10 @@ public static partial class IO_functions
             }
         }
 
+        writer.WriteLine("  sphere {");
+        writer.WriteLine("           <{0},0,{0}>, 0.5, 0.0", - Q_type.GetLength(0));
+        writer.WriteLine("         }");
+
         writer.WriteLine("   scale 1");
         writer.WriteLine("   pigment {rgb <0,1,0>}");
         writer.WriteLine("   finish { phong 0.8 }");
@@ -416,6 +428,10 @@ public static partial class IO_functions
                 }
             }
         }
+
+        writer.WriteLine("  sphere {");
+        writer.WriteLine("           <{0},0,{0}>, 0.5, 0.0", - Q_type.GetLength(0));
+        writer.WriteLine("         }");
 
         writer.WriteLine("   scale 1");
         writer.WriteLine("   pigment {rgb <0,1,0>}");
@@ -473,11 +489,15 @@ public static partial class IO_functions
                 {
                     if (field[i, j, k] <= beta_c * 0.8) { continue; }
                     writer.WriteLine("  sphere {");
-                    writer.WriteLine("           <{0},{1},{2}>, {3}, 2.5", i + 1, k, j + 1, field[i, j, k]);
+                    writer.WriteLine("           <{0},{1},{2}>, 1.5, {3}", i + 1, j + 1, k, field[i, j, k]);
                     writer.WriteLine("         }");
                 }
             }
         }
+
+        writer.WriteLine("  sphere {");
+        writer.WriteLine("           <{0},0,{0}>, 0.5, 0.0", - field.GetLength(0));
+        writer.WriteLine("         }");
 
         writer.WriteLine("   scale 1");
         writer.WriteLine("   pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[0], rgb[1], rgb[2], transmit);
@@ -1015,7 +1035,7 @@ public static partial class IO_functions
 
         #region First colour
 
-        POVray_ini_script(dir_out, files.Length - 1);
+        POVray_ini_script(dir_out, files.Length - 1, "General");
 
         for (int i = 0; i < files.Length; i++)
         {
@@ -1128,7 +1148,18 @@ public static partial class IO_functions
 
         #region Script
 
-        POVray_ini_script(dir_out, files.Length - 1);
+        if (two_D)
+        {
+            if (beta) { POVray_ini_script(dir_out, files.Length - 1, "beta2D"); }
+            else if (n) { POVray_ini_script(dir_out, files.Length - 1, "director2D"); }
+            else { POVray_ini_script(dir_out, files.Length - 1, "other2D"); }
+        }
+        else
+        {
+            if (beta) { POVray_ini_script(dir_out, files.Length - 1, "beta3D"); }
+            else if (n) { POVray_ini_script(dir_out, files.Length - 1, "director3D"); }
+            else { POVray_ini_script(dir_out, files.Length - 1, "other3D"); }
+        }
 
         for (int i = 0; i < files.Length; i++)
         {
@@ -1137,7 +1168,7 @@ public static partial class IO_functions
             else { add0 = ""; }
             filename = "Script" + add0 + num[i].ToString() + ".pov";
 
-            datoteka = File.ReadAllLines(files[i]);
+            Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
             using (StreamWriter writer = new StreamWriter(Path.Combine(dir_out, filename), false))
             {
                 #region 2D
@@ -1147,7 +1178,11 @@ public static partial class IO_functions
                     else if (zoom_in) { POVray_environment_orthographic(writer,  zoom1, zoom2, zoom_size, transparent); }
                     else { POVray_environment_orthographic(writer, Q.Nx, Q.Ny, transparent); }
                     
-                    if (beta) { POVray_beta_2D(writer, datoteka); }
+                    if (beta) 
+                    {
+                        field = Analysis.Scalar_array(Q, pattern[0]);
+                        POVray_blob(writer, field, Parameters.beta_c, rgb[0], iso_s[0][0]); 
+                    }
                     if (n) 
                     {
                         if (diagonal) 
@@ -1174,16 +1209,14 @@ public static partial class IO_functions
                         string[] df3_filenames = new string[colours];
                         for (int j = 0; j < colours; j++)
                         {
-                            df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
-
-                            Fill_3D_Q_tensor(files[i], Q.Nx, Q.Ny, Q.Nz, Q.Q_type, Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5);
                             field = Analysis.Scalar_array(Q, pattern[j]);
+                            df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
                             Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, Q.Q_type, min_to_max[j], iso_c[j], Q.Nx, Q.Ny, Q.Nz);
                         }
 
                         POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
                     }
-                    if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
+                    //if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
                 #endregion
             }
