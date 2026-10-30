@@ -452,7 +452,7 @@ public static partial class IO_functions
     {
         System_functions.Check_directory_existence(dir);
         Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
-        Parse_POVray_colour_settings(file_params, out int colourss, out string[] patterns, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
+        Parse_POVray_colour_settings(file_params, out int colourss, out string[] patterns, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb);
 
         #region Setting up display pane
 

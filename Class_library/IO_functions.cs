@@ -355,7 +355,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c)
+    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb)
     {
         string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
@@ -366,6 +366,8 @@ public static partial class IO_functions
         iso_s = new double[1][];
         iso_s[0] = new double[3];
         iso_c = new double[1];
+        rgb = new double[1][];
+        rgb[0] = new double[1];
 
         string[] datoteka = File.ReadAllLines(file);
         for (int i = 0; i < datoteka.Length; i++) // each (string line in File.ReadAllLines(file))
@@ -378,17 +380,23 @@ public static partial class IO_functions
                 min_to_max = new string[colours];
                 iso_s = new double[colours][];
                 iso_c = new double[colours];
+                rgb = new double[colours][];
 
                 for (int j = 1; j <= colours; j++)
                 {
                     data = datoteka[i + j + 1].Split(separators, StringSplitOptions.RemoveEmptyEntries);
                     iso_s[j - 1] = new double[2];
+                    rgb[j - 1] = new double[3];
 
                     pattern[j - 1] = data[1];
                     min_to_max[j - 1] = data[2];
                     iso_s[j - 1][0] = double.Parse(data[3]);
                     iso_s[j - 1][1] = double.Parse(data[4]);
                     iso_c[j - 1] = double.Parse(data[5]);
+
+                    rgb[j - 1][0] = double.Parse(data[6]);
+                    rgb[j - 1][1] = double.Parse(data[7]);
+                    rgb[j - 1][2] = double.Parse(data[8]);
                 }
             }
         }

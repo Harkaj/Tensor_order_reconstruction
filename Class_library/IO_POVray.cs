@@ -22,7 +22,7 @@ public static partial class IO_functions
         {
             writer.WriteLine("Input_File_Name=Script.pov");
             writer.WriteLine("Output_to_File=true");
-            writer.WriteLine("Output_File_Name=Images/{0}/", result_type);
+            writer.WriteLine("Output_File_Name={0}/", result_type);
             writer.WriteLine("Output_File_Type=N8");
             writer.WriteLine();
             writer.WriteLine("; these are the default values");
@@ -138,7 +138,7 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("camera {");
-        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 2 * Nz, Ny / 2);
+        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 1.5 * Nz, Ny / 2);
         writer.WriteLine("  look_at  <{0}, {1}, {2}>", Nx / 2, Nz / 2, Ny / 2);
         writer.WriteLine("}");
         writer.WriteLine();
@@ -905,6 +905,63 @@ public static partial class IO_functions
     }
 
     /// <summary>
+    /// Writes the POVray script for drawing the director field
+    /// </summary>
+    /// <param name="writer">Writing tool reference</param>
+    /// <param name="Q">Input Q tensor field</param>
+    /// <param name="factor">Display each factor point</param>
+    /// <param name="N_r">Plane number</param>
+    /// <param name="plane_n">Plane (0-yz or x=const, 1-xz or y=const, 2-xy or z=const)</param>
+    public static void POVray_director_field_3D(StreamWriter writer, Q_tensor Q, int factor, int N_r, int plane_n)
+    {
+        int axis1, axis2, temp;
+        int[] ijk = new int[3];
+
+        #region Setting up display pane
+
+        axis1 = plane_n + 1;
+        if (axis1 > 2) { axis1 = 0; }
+        axis2 = plane_n - 1;
+        if (axis2 < 0) { axis2 = 2; }
+        if (axis2 < axis1)
+        {
+            temp = axis1;
+            axis1 = axis2;
+            axis2 = temp;
+        }
+
+        #endregion
+
+        for (ijk[0] = 0; ijk[0] < Q.Nx; ijk[0]++)
+        {
+            for (ijk[1] = 0; ijk[1] < Q.Ny; ijk[1]++)
+            {
+                for (ijk[2] = 0; ijk[2] < Q.Nz; ijk[2]++)
+                {
+                    if (ijk[plane_n] != N_r) { continue; }
+                    if ((Q.Q_type[ijk[0], ijk[1], ijk[2]] & (Q_tensor.FROZEN)) != 0) { continue; }
+
+                    if (ijk[axis1] % factor == 0 && ijk[axis2] % factor == 0)
+                    {
+                        Analysis.Director_field(Q, ijk[0], ijk[1], ijk[2], out double[] n, 2);
+
+                        writer.WriteLine("object{");
+                        writer.WriteLine("  Round_Cylinder");
+                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[0] * factor / 2.0, -n[2] * factor / 2.0, -n[1] * factor / 2.0);
+                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.8, 0.1, 1)", n[0] * factor / 2.0, n[2] * factor / 2.0, n[1] * factor / 2.0);
+                        writer.WriteLine("    texture { pigment { color Blue }");
+                        writer.WriteLine("    finish { reflection 0.05 phong 1 }");
+                        writer.WriteLine("  }");
+                        writer.WriteLine("  translate<{0},{1},{2}>", ijk[0], ijk[2], ijk[1]);
+                        writer.WriteLine("}");
+                        writer.WriteLine();
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>
     /// Writes the POVray script for drawing streamlines
     /// </summary>
     /// <param name="writer">>Writing tool reference</param>
@@ -993,24 +1050,16 @@ public static partial class IO_functions
     /// <param name="file_POVray">File with function parameters</param>
     public static void POVray_output(string dir_in, string file_params, string dir_out, string file_POVray)
     {
+        #region Function parameters
+
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
-        #region Function parameters
-
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
         Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
-        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
+        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb);
 
         string[] files = Directory.GetFiles(dir_in, "*.txt");//pattern[0]);
-        double[][] rgb = new double[colours][];
-        for (int i = 0; i < colours; i++)
-        {
-            rgb[i] = new double[3];
-            for (int j = 0; j < 3; j++) { rgb[i][j] = 0.0; }
-            rgb[i][i % 3] = 1.0;
-            if (i >= 3) { rgb[i][(i + 1) % 3] = 1.0; }
-        }
 
         #endregion
 
@@ -1104,32 +1153,23 @@ public static partial class IO_functions
     /// <param name="file_POVray">File with function parameters</param>
     public static void POVray_output(string dir_in, string dir_out, string file_POVray)
     {
+        #region Function parameters
+
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
         string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor("Parameters.yml");
 
-        #region Function parameters
-
         Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
-        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c);
-
-        double[][] rgb = new double[colours][];
-        for (int i = 0; i < colours; i++)
-        {
-            rgb[i] = new double[3];
-            for (int j = 0; j < 3; j++) { rgb[i][j] = 0.0; }
-            rgb[i][i % 3] = 1.0;
-            if (i >= 3) { rgb[i][(i + 1) % 3] = 1.0; }
-        }
+        Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb);
 
         #endregion
 
         #region IO setup
 
-        string[] name, datoteka;
-        string add0, filename;
+        string[] name;
+        string add0, filename, dir_PNG;
         double[,,] field;
         int num_max = 0;
         int[] num = new int[files.Length];
@@ -1144,22 +1184,25 @@ public static partial class IO_functions
         else { divide = 1; }
         for (int i = 0; i < num.Length; i++) { num[i] = num[i] / divide; }
 
+        if (two_D)
+        {
+            if (beta) { dir_PNG = "PNG_2D_beta";  }
+            else if (n) { dir_PNG = "PNG_2D_director"; }
+            else { dir_PNG = "PNG_2D_other"; }
+        }
+        else
+        {
+            if (beta) { dir_PNG = "PNG_3D_beta";  }
+            else if (n) { dir_PNG = "PNG_3D_director"; }
+            else { dir_PNG = "PNG_3D_other";  }
+        }
+        System_functions.Check_directory_existence(Path.Combine(dir_out, dir_PNG));
+
         #endregion
 
         #region Script
 
-        if (two_D)
-        {
-            if (beta) { POVray_ini_script(dir_out, files.Length - 1, "beta2D"); }
-            else if (n) { POVray_ini_script(dir_out, files.Length - 1, "director2D"); }
-            else { POVray_ini_script(dir_out, files.Length - 1, "other2D"); }
-        }
-        else
-        {
-            if (beta) { POVray_ini_script(dir_out, files.Length - 1, "beta3D"); }
-            else if (n) { POVray_ini_script(dir_out, files.Length - 1, "director3D"); }
-            else { POVray_ini_script(dir_out, files.Length - 1, "other3D"); }
-        }
+        POVray_ini_script(dir_out, files.Length - 1, dir_PNG);
 
         for (int i = 0; i < files.Length; i++)
         {
@@ -1180,8 +1223,18 @@ public static partial class IO_functions
                     
                     if (beta) 
                     {
-                        field = Analysis.Scalar_array(Q, pattern[0]);
-                        POVray_blob(writer, field, Parameters.beta_c, rgb[0], iso_s[0][0]); 
+                        //field = Analysis.Scalar_array(Q, pattern[0]);
+                        //POVray_blob(writer, field, Parameters.beta_c, rgb[0], iso_s[0][0]); 
+
+                        string[] df3_filenames = new string[colours];
+                        for (int j = 0; j < colours; j++)
+                        {
+                            field = Analysis.Scalar_array(Q, pattern[j]);
+                            df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
+                            Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, Q.Q_type, min_to_max[j], iso_c[j], Q.Nx, Q.Ny, Q.Nz);
+                        }
+
+                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
                     }
                     if (n) 
                     {
@@ -1216,7 +1269,11 @@ public static partial class IO_functions
 
                         POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
                     }
-                    //if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
+                    if (n) 
+                    { 
+                        POVray_director_field_3D(writer, Q, factor, 0, plane_n);
+                        POVray_director_field_3D(writer, Q, factor, Q.Nz - 1, plane_n); 
+                    }
                 }
                 #endregion
             }
