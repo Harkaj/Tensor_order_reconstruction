@@ -496,8 +496,8 @@ public static partial class IO_functions
         }
     }
     
-    public static void Parse_settings(string file, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
-                                    out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
+    public static void Parse_settings(string file, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, 
+                                    out double E_val, out double B_val, out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
@@ -753,6 +753,37 @@ public static partial class IO_functions
             }
             if (line == "...") { break; }
         }
+    }
+
+    public static void Parse_copy_settings(string file, out string dir_in, out string dir_out, out string name_in, out string name_out)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        dir_in = ""; dir_out = ""; name_in = ""; name_out = "";
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "dir_in":
+                    dir_in = data[1];
+                    break;
+                case "dir_out":
+                    dir_out = data[1];
+                    break;
+                case "name_in":
+                    name_in = data[1];
+                    break;
+                case "name_out":
+                    name_out = data[1];
+                    break;
+            }
+            if (line == "...") { break; }
+        }
+        return;
     }
 
     /// <summary>

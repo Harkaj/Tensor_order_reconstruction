@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 10, PATCH = 1;
+    const int MAJOR = 0, MINOR = 10, PATCH = 2;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -36,16 +36,17 @@ public class Program
                 case "POVRAY":
                     Console.WriteLine("Running POVray method for visualisation");
                     IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
-                    /*Q_tensor aa = new Q_tensor("Parameters.yml", Path.Combine("TEST", "Torus", "200.txt"), Path.Combine("TEST", "Torus", "type200.txt"));
-                    IO_functions.Text_critical_beta(Path.Combine("TEST", "POV"), "beta", ".txt", aa, 0.8);
-                    IO_functions.Text_point_type(Path.Combine("TEST", "POV"), "type", ".txt", aa, Q_tensor.FROZEN);
-                    IO_functions.Text_sb_twist_parameters(Path.Combine("TEST", "POV"), "sb_tw", ".txt", aa, 1000, 200);
-                    IO_functions.POVray_output(Path.Combine("TEST", "POV"), "Parameters.yml", "POVray", "Output.yml");*/
+                    //IO_functions.POVray_output(Path.Combine("TEST", "POV"), "Parameters.yml", "POVray", "Output.yml");
                     break;
                 case "GNUPLOT":
                     Console.WriteLine("Running GNUplot method for visualisation");
                     Q_tensor gnu = new Q_tensor("Parameters.yml");
                     IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"]);
+                    break;
+                case "COPY":
+                    Console.WriteLine("Copying simulation files for later use");
+                    IO_functions.Parse_copy_settings("Output.yml", out string dir_in, out string dir_out, out string name_in, out string name_out);
+                    System_functions.Copy_files(dir_in, dir_out, name_in, name_out);
                     break;
                 case "TEST":
                     Console.WriteLine("Testing methods");
@@ -60,7 +61,7 @@ public class Program
             timer.Stop();
             Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
             Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
-            Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, GNUPLOT, TEST, or simply press Enter to exit: ");
+            Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, GNUPLOT, COPY, TEST, or simply press Enter to exit: ");
             system = Console.ReadLine();
         }
         
