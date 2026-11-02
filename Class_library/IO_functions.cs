@@ -292,13 +292,13 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal,
+    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent,
                                                     out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal)
     {
         string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
 
-        two_D = false; beta = false; n = false; zoom_in = false; diagonal = false;
+        two_D = false; beta = false; n = false; zoom_in = false; diagonal = false; transparent = false;
         factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom3 = 0; zoom_size = 10;
         normal = new double[3]; normal[0] = 0.0; normal[1] = 0.0; normal[2] = 1.0;
 
@@ -321,6 +321,9 @@ public static partial class IO_functions
                     break;
                 case "diagonal":
                     diagonal = bool.Parse(data[1]);
+                    break;
+                case "transparent":
+                    transparent = bool.Parse(data[1]);
                     break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
@@ -352,7 +355,7 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c)
+    public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb)
     {
         string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
@@ -363,6 +366,8 @@ public static partial class IO_functions
         iso_s = new double[1][];
         iso_s[0] = new double[3];
         iso_c = new double[1];
+        rgb = new double[1][];
+        rgb[0] = new double[1];
 
         string[] datoteka = File.ReadAllLines(file);
         for (int i = 0; i < datoteka.Length; i++) // each (string line in File.ReadAllLines(file))
@@ -375,17 +380,23 @@ public static partial class IO_functions
                 min_to_max = new string[colours];
                 iso_s = new double[colours][];
                 iso_c = new double[colours];
+                rgb = new double[colours][];
 
                 for (int j = 1; j <= colours; j++)
                 {
                     data = datoteka[i + j + 1].Split(separators, StringSplitOptions.RemoveEmptyEntries);
                     iso_s[j - 1] = new double[2];
+                    rgb[j - 1] = new double[3];
 
                     pattern[j - 1] = data[1];
                     min_to_max[j - 1] = data[2];
                     iso_s[j - 1][0] = double.Parse(data[3]);
                     iso_s[j - 1][1] = double.Parse(data[4]);
                     iso_c[j - 1] = double.Parse(data[5]);
+
+                    rgb[j - 1][0] = double.Parse(data[6]);
+                    rgb[j - 1][1] = double.Parse(data[7]);
+                    rgb[j - 1][2] = double.Parse(data[8]);
                 }
             }
         }
@@ -485,8 +496,8 @@ public static partial class IO_functions
         }
     }
     
-    public static void Parse_settings(string file, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
-                                    out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
+    public static void Parse_settings(string file, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, 
+                                    out double E_val, out double B_val, out string bulk, out string upper, out string lower, out string sides, out double phi0_bulk, out double phi0_upper, out double phi0_lower)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
@@ -742,6 +753,37 @@ public static partial class IO_functions
             }
             if (line == "...") { break; }
         }
+    }
+
+    public static void Parse_copy_settings(string file, out string dir_in, out string dir_out, out string name_in, out string name_out)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        dir_in = ""; dir_out = ""; name_in = ""; name_out = "";
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            switch (data[0])
+            {
+                case "dir_in":
+                    dir_in = data[1];
+                    break;
+                case "dir_out":
+                    dir_out = data[1];
+                    break;
+                case "name_in":
+                    name_in = data[1];
+                    break;
+                case "name_out":
+                    name_out = data[1];
+                    break;
+            }
+            if (line == "...") { break; }
+        }
+        return;
     }
 
     /// <summary>

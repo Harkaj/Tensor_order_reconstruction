@@ -177,8 +177,8 @@ public class Q_tensor
         IO_functions.Parse_settings(file_params, out bool new_Q, out string input_Q, out string input_Qtype, out bool old_file, out bool insert, out bool topbottom, out bool overwrite_I, out double E_val, out double B_val, 
                                     out string bulk, out string upper, out string lower, out string sides, out _phi0_bulk, out _phi0_upper, out _phi0_lower);
         
-        if (new_Q) { IO_functions.Parse_system_size(input_Q, out _Nx, out _Ny, out _Nz); }
-        else { IO_functions.Parse_system_size(file_params, out _Nx, out _Ny, out _Nz); }
+        if (new_Q) { IO_functions.Parse_system_size(file_params, out _Nx, out _Ny, out _Nz); }
+        else { IO_functions.Parse_system_size(input_Q, out _Nx, out _Ny, out _Nz); }
         if (_Nx == 0) {IO_functions.Determine_size_3D(input_Q, out _Nx, out _Ny, out _Nz); }
         this._P = new Parameters(file_params, _Nx, _Ny, _Nz);
         

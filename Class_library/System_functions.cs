@@ -91,4 +91,18 @@ public static class System_functions
         string[] files = Directory.GetFiles(dir, pattern);
         foreach (string file in files) { File.Delete(file); }
     }
+
+    /// <summary>
+    /// Copy files to keep for later use
+    /// </summary>
+    /// <param name="dir_in">Source directory</param>
+    /// <param name="dir_out">Output directory</param>
+    /// <param name="name_in">Source file name</param>
+    /// <param name="name_out">Output file name</param>
+    public static void Copy_files(string dir_in, string dir_out, string name_in, string name_out)
+    {
+        Check_directory_existence(dir_out);
+        string[] files = Directory.GetFiles(dir_in, name_in);
+        foreach (string file in files) { File.Copy(file, Path.Combine(dir_out, name_out)); }  
+    }
 }
