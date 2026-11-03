@@ -292,13 +292,13 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent,
+    public static void Parse_image_output_settings(string file, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal,
                                                     out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal)
     {
         string[] data;
         string[] separators = { "\t", " ", ":", ",", "[", "]" };
 
-        two_D = false; beta = false; n = false; zoom_in = false; diagonal = false; transparent = false;
+        two_D = false; beta = false; n = false; zoom_in = false; diagonal = false;
         factor = 0; N_r = 0; plane_n = 0; zoom1 = 0; zoom2 = 0; zoom3 = 0; zoom_size = 10;
         normal = new double[3]; normal[0] = 0.0; normal[1] = 0.0; normal[2] = 1.0;
 
@@ -321,9 +321,6 @@ public static partial class IO_functions
                     break;
                 case "diagonal":
                     diagonal = bool.Parse(data[1]);
-                    break;
-                case "transparent":
-                    transparent = bool.Parse(data[1]);
                     break;
                 case "plane_n":
                     plane_n = int.Parse(data[1]);
@@ -354,6 +351,39 @@ public static partial class IO_functions
             }
         }
     }
+
+
+    public static void Parse_POVray_camera_settings(string file, out int[] location, out int[] look_at, out bool transparent)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
+
+        transparent = false;
+        location = new int[3]; location[0] = 0; location[1] = 0; location[2] = 1;
+        look_at = new int[3]; look_at[0] = 0; look_at[1] = 0; look_at[2] = 0;
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "location":
+                    location[0] = int.Parse(data[1]);
+                    location[1] = int.Parse(data[2]);
+                    location[2] = int.Parse(data[3]);
+                    break;
+                case "look_at":
+                    look_at[0] = int.Parse(data[1]);
+                    look_at[1] = int.Parse(data[2]);
+                    look_at[2] = int.Parse(data[3]);
+                    break;
+                case "transparent":
+                    transparent = bool.Parse(data[1]);
+                    break;
+            }
+        }
+    }
+
 
     public static void Parse_POVray_colour_settings(string file, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb)
     {
