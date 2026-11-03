@@ -10,14 +10,16 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 10, PATCH = 2;
+    const int MAJOR = 0, MINOR = 10, PATCH = 3;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
         Console.WriteLine("LC_order_reconstruction program for simulating liquid crystals and lipid bilayers, ver. {0}", LC_ver);
         
+        Console.WriteLine("Please select a calculation. Currently available:");
+        Console.Write("LIQUID_CRYSTAL, LIPID_BILAYER, POVRAY, GNUPLOT, COPY, TEST, or simply press Enter to exit: ");
+        string system = Console.ReadLine();
         Stopwatch timer = new Stopwatch();
-        string system = IO_functions.Determine_physical_system("Parameters.yml");
 
         while (system != "")
         {

@@ -123,7 +123,7 @@ public static partial class IO_functions
     /// <param name="Nx">System size in x</param>
     /// <param name="Ny">System size in y</param>
     /// <param name="Nz">System size in z</param>
-    public static void POVray_environment_3D(StreamWriter writer, int Nx, int Ny, int Nz, bool transparent)
+    public static void POVray_environment_3D(StreamWriter writer, bool transparent, int[] location, int[] look_at)
     {
         writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
@@ -138,8 +138,8 @@ public static partial class IO_functions
         }
 
         writer.WriteLine("camera {");
-        writer.WriteLine("  location <{0}, {1}, -{2}>", Nx, 1.5 * Nz, Ny / 2);
-        writer.WriteLine("  look_at  <{0}, {1}, {2}>", Nx / 2, Nz / 2, Ny / 2);
+        writer.WriteLine("  location <{0}, {1}, {2}>", location[0], location[1], location[2]);
+        writer.WriteLine("  look_at  <{0}, {1}, {2}>", look_at[0], look_at[1], look_at[2]);
         writer.WriteLine("}");
         writer.WriteLine();
         
@@ -1055,8 +1055,9 @@ public static partial class IO_functions
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 
+        Parse_POVray_camera_settings(file_POVray, out int[] location, out int[] look_at, out bool transparent);
         Parse_system_size(file_params, out int Nx, out int Ny, out int Nz);
-        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb);
 
         string[] files = Directory.GetFiles(dir_in, "*.txt");//pattern[0]);
@@ -1108,7 +1109,7 @@ public static partial class IO_functions
                 }
                 else
                 {
-                    POVray_environment_3D(writer, Nx, Ny, Nz, transparent);
+                    POVray_environment_3D(writer, transparent, location, look_at);
                     if (beta) { POVray_blob(writer, datoteka, rgb[0], iso_s[0][0]); }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
@@ -1161,7 +1162,8 @@ public static partial class IO_functions
         string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor("Parameters.yml");
 
-        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out bool transparent, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
+        Parse_POVray_camera_settings(file_POVray, out int[] location, out int[] look_at, out bool transparent);
+        Parse_image_output_settings(file_POVray, out bool two_D, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
         Parse_POVray_colour_settings(file_POVray, out int colours, out string[] pattern, out string[] min_to_max, out double[][] iso_s, out double[] iso_c, out double[][] rgb);
 
         #endregion
@@ -1256,7 +1258,7 @@ public static partial class IO_functions
                 #region 3D
                 else
                 {
-                    POVray_environment_3D(writer, Q.Nx, Q.Ny, Q.Nz, transparent);
+                    POVray_environment_3D(writer, transparent, location, look_at);
                     if (beta) 
                     {
                         string[] df3_filenames = new string[colours];
