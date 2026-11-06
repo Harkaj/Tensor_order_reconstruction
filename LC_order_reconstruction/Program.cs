@@ -24,6 +24,7 @@ public class Program
         while (system != "")
         {
             timer.Restart();
+            Console.Write(DateTime.Now.ToString("[HH:mm]: "));
             
             switch (system)
             {
@@ -47,8 +48,8 @@ public class Program
                     break;
                 case "COPY":
                     Console.WriteLine("Copying simulation files for later use");
-                    IO_functions.Parse_copy_settings("Output.yml", out string dir_in, out string dir_out, out string name_in, out string name_out);
-                    System_functions.Copy_files(dir_in, dir_out, name_in, name_out);
+                    IO_functions.Parse_copy_settings("Output.yml", out string dir_in, out string dir_out, out string name_in, out string name_out, out bool copy_over);
+                    System_functions.Copy_files(dir_in, dir_out, name_in, name_out, copy_over);
                     break;
                 case "TEST":
                     Console.WriteLine("Testing methods");

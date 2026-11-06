@@ -785,11 +785,12 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_copy_settings(string file, out string dir_in, out string dir_out, out string name_in, out string name_out)
+    public static void Parse_copy_settings(string file, out string dir_in, out string dir_out, out string name_in, out string name_out, out bool copy_over)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
+        copy_over = false;
         dir_in = ""; dir_out = ""; name_in = ""; name_out = "";
 
         foreach (string line in File.ReadAllLines(file))
@@ -809,6 +810,9 @@ public static partial class IO_functions
                     break;
                 case "name_out":
                     name_out = data[1];
+                    break;
+                case "copy_over":
+                    copy_over = bool.Parse(data[1]);
                     break;
             }
             if (line == "...") { break; }
