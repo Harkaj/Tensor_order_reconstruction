@@ -566,7 +566,7 @@ public class Q_tensor
                                 Q_type[i, j, k] = I_PLANAR;
                                 n_surface[i, j, k, 0] = (i - c_x) / R1;
                                 n_surface[i, j, k, 1] = (j - c_y) / R1;
-                                n_surface[i, j, k, 2] = (k - c_z) / R2;
+                                n_surface[i, j, k, 2] = (k - c_z) * Math.Sign(R1 - size1) / R2;
                             }
                         }
                     }
