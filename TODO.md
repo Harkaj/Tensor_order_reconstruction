@@ -33,6 +33,7 @@
 - ~~simulation start~~
     - ~~new configuration~~
     - ~~existing configuration with input file~~
+    - multiple runs with varying parameters
 
 ## IO parts
 - ~~input~~
