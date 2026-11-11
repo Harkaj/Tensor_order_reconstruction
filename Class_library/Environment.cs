@@ -544,7 +544,7 @@ public class Q_tensor
                                 Q_type[i, j, k] = I_HOMEOTROPIC;
                                 n_surface[i, j, k, 0] = (i - c_x) / R1;
                                 n_surface[i, j, k, 1] = (j - c_y) / R1;
-                                n_surface[i, j, k, 2] = (k - c_z) / R2;
+                                n_surface[i, j, k, 2] = (k - c_z) * Math.Sign(R1 - size1) / R2;
                             }
                         }
                     }
@@ -822,10 +822,10 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (R_ij <= 40.0) { phi = Math.PI / 2.0; }
-                else if (R_ij <= 60.0) { phi = - (R_ij - 50.0) * Math.PI / 20; }
-                else if (R_ij <= 80.0) { phi = (R_ij - 70.0) * Math.PI / 20; }
-                else { phi = Math.PI / 2.0; }
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = (R_ij - 50.0) * Math.PI / 20; }
+                else if (R_ij <= 80.0) { phi = -(R_ij - 70.0) * Math.PI / 20; }
+                else { phi = -Math.PI / 2.0; }
                 break;
             default: //Other
                 theta = Math.PI * k / Nz;
@@ -871,9 +871,9 @@ public class Q_tensor
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
-                if (R_ij <= 46.0) { phi = -Math.PI / 2.0; }
-                else if (R_ij <= 60.0) { phi = (R_ij - 54.0) * Math.PI / 14; }
-                else if (R_ij <= 74.0) { phi = -(R_ij - 68.0) * Math.PI / 14; }
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 60.0) { phi = (R_ij - 50.0) * Math.PI / 20; }
+                else if (R_ij <= 80.0) { phi = -(R_ij - 70.0) * Math.PI / 20; }
                 else { phi = -Math.PI / 2.0; }
                 break;
             default:

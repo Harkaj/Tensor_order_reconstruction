@@ -476,10 +476,10 @@ public static partial class IO_functions
         writer.WriteLine();
     }
 
-    public static void POVray_blob(StreamWriter writer, double[,,] field, double beta_c, double[] rgb, double transmit)
+    public static void POVray_blob(StreamWriter writer, double[,,] field, double field_c, double[] rgb, double transmit)
     {
         writer.WriteLine("blob {");
-        writer.WriteLine("  threshold {0}", beta_c);
+        writer.WriteLine("  threshold {0}", field_c);
 
         for (int i = 0; i < field.GetLength(0); i++)
         {
@@ -487,7 +487,7 @@ public static partial class IO_functions
             {
                 for (int k = 0; k < field.GetLength(2); k++)
                 {
-                    if (field[i, j, k] <= beta_c * 0.8) { continue; }
+                    if (field[i, j, k] <= field_c * 0.8) { continue; }
                     writer.WriteLine("  sphere {");
                     writer.WriteLine("           <{0},{1},{2}>, 1.5, {3}", i + 1, j + 1, k, field[i, j, k]);
                     writer.WriteLine("         }");
@@ -577,7 +577,7 @@ public static partial class IO_functions
             //writer.WriteLine("    max_gradient 1.0");
             writer.WriteLine("    threshold {0:F3}", iso_s[i][1]);// / ushort.MaxValue));
             writer.WriteLine("    open");
-            writer.WriteLine("    contained_by {{ box {{ <2,2,2> <{0},{2},{1}> }} }}", Nx - 2, Ny - 2, Nz - 2);
+            writer.WriteLine("    contained_by {{ box {{ <1,1,1> <{0},{2},{1}> }} }}", Nx - 1, Ny - 1, Nz - 1);
             writer.WriteLine("    pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[i][0], rgb[i][1], rgb[i][2], iso_s[i][0]);
             writer.WriteLine("    finish { phong 0.8 }");
             writer.WriteLine("}");
