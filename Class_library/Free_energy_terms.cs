@@ -1025,8 +1025,8 @@ public static class Next_value
     }
     #endregion
 
-    #region Time evolution
-    public static double Time_evolution(double q, double EL_en, double dt, double gamma)
+    #region Dynamics
+    public static double Dynamics(double q, double EL_en, double dt, double gamma)
     {
         return q + dt * 2.0 * EL_en / gamma;
     }
