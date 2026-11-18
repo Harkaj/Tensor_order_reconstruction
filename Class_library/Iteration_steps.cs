@@ -9,10 +9,12 @@ public static class Iteration
 {    
     public static void Liquid_crystal(Q_tensor Q, string file)
     {
-        string dir = IO_functions.Determine_minimization_method(file);
+        string dir = "LIQUID_CRYSTALS";
+        string dir2 = IO_functions.Determine_minimization_method(file);
+        dir = Path.Combine(dir, dir2);
         Starting_output_setup(file, dir, Q);
         IO_functions.Text_point_type(dir, "insert", ".txt", Q, Q_tensor.FROZEN);
-        Console.WriteLine("Running {0} method for liquid crystals ({1} steps)", dir.ToLower(), Q.P.itmax);
+        Console.WriteLine("Running {0} method for liquid crystals ({1} steps)", dir2.ToLower(), Q.P.itmax);
         
         #region Iteration
 
@@ -30,9 +32,9 @@ public static class Iteration
                     Q_iteration.Minimization(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
                                         Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.kor);
                 }
-                if (dir == "TIME_EVOLUTION")
+                if (dir == "DYNAMICS")
                 {
-                    Q_iteration.Time_evolution(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
+                    Q_iteration.Dynamics(Q.Q1, Q.Q2, Q.Q3, Q.Q4, Q.Q5, Q.Q_type, Q.Q1_n, Q.Q2_n, Q.Q3_n, Q.Q4_n, Q.Q5_n, Q.Q1_i, Q.Q2_i, Q.Q3_i, Q.Q4_i, Q.Q5_i, 
                                         Q.Nx, Q.Ny, Q.Nz, Q.P.t, Q.P.dx, Q.P.dy, Q.P.dz, Q.P.w, Q.E, Q.P.delta_eps, Q.P.AA, Q.P.dt, Q.P.gamma);
                 }
                 
@@ -79,24 +81,27 @@ public static class Iteration
         string dir2 = IO_functions.Determine_minimization_method(file);
         dir = Path.Combine(dir, dir2);
         Starting_output_setup(file, dir, L);
-        Starting_output_setup_L(file,dir, L);
-
+        Starting_output_setup_L(file, dir, L);
         Console.WriteLine("Running {0} method for lipids ({1} steps)", dir2.ToLower(), L.P.itmax);
-        Console.Write("Progress: [                     ]\rProgress: [");
 
         #region Iteration
 
-        for (int i = 0; i <= L.P.itmax; i++)
+        if (L.P.itmax > 0)
         {
-            if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
-            if (L.P.it_out > 0 && i % L.P.it_out == 0) { System_state_output(dir, L, i); }
+            Console.Write("Progress: [                     ]\rProgress: [");
+            
+            for (int i = 0; i <= L.P.itmax; i++)
+            {
+                if ((i + 1) % ((int)(L.P.itmax / 20)) == 0) { Console.Write("#"); }
+                if (L.P.it_out > 0 && i % L.P.it_out == 0) { System_state_output(dir, L, i); }
 
-            Q_iteration.Lipid_bilayer(L, dir2);
+                Q_iteration.Lipid_bilayer(L, dir2);
+            }
+            Console.WriteLine("]");
         }
 
         #endregion
 
-        Console.WriteLine("]");
         System_state_output(dir, L, L.P.itmax);
         Empty_file_cleanup(dir, L);
     }

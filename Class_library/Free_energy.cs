@@ -61,7 +61,7 @@ public static class Q_iteration
         });
     }
 
-    public static void Time_evolution(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
+    public static void Dynamics(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int[,,] Q_type,
                         double[,,] Q1_n, double[,,] Q2_n, double[,,] Q3_n, double[,,] Q4_n, double[,,] Q5_n, double[,,] Q1_i, double[,,] Q2_i, double[,,] Q3_i, double[,,] Q4_i, double[,,] Q5_i,
                         int Nx, int Ny, int Nz, double t, double dx, double dy, double dz, double w, double[,,,] F, double EM_const, double AA, double dt, double gamma)
     {
@@ -184,8 +184,8 @@ public static class Q_iteration
         }
         #endregion
 
-        #region Next_step-Time_evolution
-        if (method == "TIME_EVOLUTION")
+        #region Next_step-Dynamics
+        if (method == "DYNAMICS")
         {
             Parallel.For(0, Nx, i => 
             {
@@ -195,11 +195,11 @@ public static class Q_iteration
                     {
                         if ((Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
                         {
-                            Q1[i, j, k] = Next_value.Time_evolution(Q1[i, j, k], Q1_n[i, j, k], dt, gamma);
-                            Q2[i, j, k] = Next_value.Time_evolution(Q2[i, j, k], Q2_n[i, j, k], dt, gamma);
-                            Q3[i, j, k] = Next_value.Time_evolution(Q3[i, j, k], Q3_n[i, j, k], dt, gamma);
-                            Q4[i, j, k] = Next_value.Time_evolution(Q4[i, j, k], Q4_n[i, j, k], dt, gamma);
-                            Q5[i, j, k] = Next_value.Time_evolution(Q5[i, j, k], Q5_n[i, j, k], dt, gamma);
+                            Q1[i, j, k] = Next_value.Dynamics(Q1[i, j, k], Q1_n[i, j, k], dt, gamma);
+                            Q2[i, j, k] = Next_value.Dynamics(Q2[i, j, k], Q2_n[i, j, k], dt, gamma);
+                            Q3[i, j, k] = Next_value.Dynamics(Q3[i, j, k], Q3_n[i, j, k], dt, gamma);
+                            Q4[i, j, k] = Next_value.Dynamics(Q4[i, j, k], Q4_n[i, j, k], dt, gamma);
+                            Q5[i, j, k] = Next_value.Dynamics(Q5[i, j, k], Q5_n[i, j, k], dt, gamma);
                             continue;
                         }
                         switch (Q_type[i, j, k])
@@ -297,8 +297,8 @@ public static class Q_iteration
         }
         #endregion
 
-        #region Next_step-Time_evolution
-        else if (method == "TIME_EVOLUTION")
+        #region Next_step-Dynamics
+        else if (method == "DYNAMICS")
         {
             Parallel.For(0, L.Nx, i => 
             {
@@ -308,17 +308,17 @@ public static class Q_iteration
                     {
                         if ((L.Q_type[i, j, k] & (Q_tensor.LC | Q_tensor.B_PERIODIC)) != 0)
                         {
-                            L.Q1[i, j, k] = Next_value.Time_evolution(L.Q1[i, j, k], L.Q1_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.Q2[i, j, k] = Next_value.Time_evolution(L.Q2[i, j, k], L.Q2_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.Q3[i, j, k] = Next_value.Time_evolution(L.Q3[i, j, k], L.Q3_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.Q4[i, j, k] = Next_value.Time_evolution(L.Q4[i, j, k], L.Q4_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.Q5[i, j, k] = Next_value.Time_evolution(L.Q5[i, j, k], L.Q5_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.Q1[i, j, k] = Next_value.Dynamics(L.Q1[i, j, k], L.Q1_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.Q2[i, j, k] = Next_value.Dynamics(L.Q2[i, j, k], L.Q2_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.Q3[i, j, k] = Next_value.Dynamics(L.Q3[i, j, k], L.Q3_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.Q4[i, j, k] = Next_value.Dynamics(L.Q4[i, j, k], L.Q4_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.Q5[i, j, k] = Next_value.Dynamics(L.Q5[i, j, k], L.Q5_n[i, j, k], L.P.dt, L.P.gamma);
 
-                            L.L1[i, j, k] = Next_value.Time_evolution(L.L1[i, j, k], L.L1_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.L2[i, j, k] = Next_value.Time_evolution(L.L2[i, j, k], L.L2_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.L3[i, j, k] = Next_value.Time_evolution(L.L3[i, j, k], L.L3_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.L4[i, j, k] = Next_value.Time_evolution(L.L4[i, j, k], L.L4_n[i, j, k], L.P.dt, L.P.gamma);
-                            L.L5[i, j, k] = Next_value.Time_evolution(L.L5[i, j, k], L.L5_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.L1[i, j, k] = Next_value.Dynamics(L.L1[i, j, k], L.L1_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.L2[i, j, k] = Next_value.Dynamics(L.L2[i, j, k], L.L2_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.L3[i, j, k] = Next_value.Dynamics(L.L3[i, j, k], L.L3_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.L4[i, j, k] = Next_value.Dynamics(L.L4[i, j, k], L.L4_n[i, j, k], L.P.dt, L.P.gamma);
+                            L.L5[i, j, k] = Next_value.Dynamics(L.L5[i, j, k], L.L5_n[i, j, k], L.P.dt, L.P.gamma);
                             
                             continue;
                         }
@@ -397,7 +397,7 @@ public static class Free_energy
 
     #endregion
 
-    #region Time evolution
+    #region Dynamics
 
     public static double Q1(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
                         int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA, double dt, double gamma)
@@ -408,7 +408,7 @@ public static class Free_energy
         f_f = Field_energy.Q1(F[i, j, k, 0], F[i, j, k, 1], F[i, j, k, 2], EM_const);
         EL_en =  f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Time_evolution(Q1[i, j, k], EL_en, dt, gamma);
+        return Next_value.Dynamics(Q1[i, j, k], EL_en, dt, gamma);
     }
     public static double Q2(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
                         int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA, double dt, double gamma)
@@ -419,7 +419,7 @@ public static class Free_energy
         f_f = Field_energy.Q2(F[i, j, k, 0], F[i, j, k, 1], EM_const);
         EL_en = f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Time_evolution(Q2[i, j, k], EL_en, dt, gamma);
+        return Next_value.Dynamics(Q2[i, j, k], EL_en, dt, gamma);
     }
     public static double Q3(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
                         int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA, double dt, double gamma)
@@ -430,7 +430,7 @@ public static class Free_energy
         f_f = Field_energy.Q3(F[i, j, k, 0], F[i, j, k, 1], EM_const);
         EL_en = f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Time_evolution(Q3[i, j, k], EL_en, dt, gamma);
+        return Next_value.Dynamics(Q3[i, j, k], EL_en, dt, gamma);
     }
     public static double Q4(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
                         int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA, double dt, double gamma)
@@ -441,7 +441,7 @@ public static class Free_energy
         f_f = Field_energy.Q4(F[i, j, k, 0], F[i, j, k, 2], EM_const);
         EL_en =  f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Time_evolution(Q4[i, j, k], EL_en, dt, gamma);
+        return Next_value.Dynamics(Q4[i, j, k], EL_en, dt, gamma);
     }
     public static double Q5(double[,,] Q1, double[,,] Q2, double[,,] Q3, double[,,] Q4, double[,,] Q5, int i, int j, int k, double t, 
                         int Nx, int Ny, int Nz, double dx, double dy, double dz, double[,,,] F, double EM_const, double AA, double dt, double gamma)
@@ -452,7 +452,7 @@ public static class Free_energy
         f_f = Field_energy.Q5(F[i, j, k, 1], F[i, j, k, 2], EM_const);
         EL_en = f_c * AA + f_e + f_f * AA;
 
-        return Next_value.Time_evolution(Q5[i, j, k], EL_en, dt, gamma);
+        return Next_value.Dynamics(Q5[i, j, k], EL_en, dt, gamma);
     }
     
     #endregion
