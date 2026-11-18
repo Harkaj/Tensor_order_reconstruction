@@ -123,7 +123,7 @@ public static partial class IO_functions
     /// <param name="Nx">System size in x</param>
     /// <param name="Ny">System size in y</param>
     /// <param name="Nz">System size in z</param>
-    public static void POVray_environment_3D(StreamWriter writer, bool transparent, int[] location, int[] look_at)
+    public static void POVray_environment_3D(StreamWriter writer, bool transparent, int[] location, int[] look_at, int Nx, int Ny, int Nz)
     {
         writer.WriteLine("#version 3.7;");
         writer.WriteLine("#include \"colors.inc\"");
@@ -148,8 +148,8 @@ public static partial class IO_functions
         writer.WriteLine("               adaptive 1 jitter }");
         writer.WriteLine();
 
-        //writer.WriteLine("Wire_Box(<-3,0,-3>,<{0},{2},{1}>, 0.05, 0)", Nx + 6, Ny + 3, Nz);
-        //writer.WriteLine();
+        writer.WriteLine("Wire_Box(<0,0,0>,<{0},{2},{1}>, 0.05, 0)", Nx, Ny, Nz);
+        writer.WriteLine();
     }
 
     /// <summary>
@@ -505,6 +505,56 @@ public static partial class IO_functions
         writer.WriteLine("}");
         writer.WriteLine();
     }
+    
+    /// <summary>
+    /// Writes the POVray script for drawing points on a chosen 2D plane with scalar field values above a chosen threshold
+    /// </summary>
+    /// <param name="writer">Writing tool reference</param>
+    /// <param name="field">Input scalar field</param>
+    /// <param name="field_c">Threshold value</param>
+    /// <param name="N_r">Plane location parameter</param>
+    /// <param name="normal">Plane normal</param>
+    /// <param name="rgb">RGB colour designation</param>
+    /// <param name="transmit">Colour transparency designation</param>
+    public static void POVray_blob_diagonal(StreamWriter writer, double[,,] field, double field_c, bool negative, int N_r, double[] normal, double[] rgb, double transmit)
+    {
+        double plane;
+        double[] normal_n = Analysis.Vector_normalization(normal);
+
+        int sign = 1;
+        if (negative) { sign = -1; }
+
+        writer.WriteLine("blob {");
+        writer.WriteLine("  threshold {0}", field_c);
+
+        for (int i = 0; i < field.GetLength(0); i++)
+        {
+            for (int j = 0; j < field.GetLength(1); j++)
+            {
+                for (int k = 0; k < field.GetLength(2); k++)
+                {
+                    plane = (double)i * normal_n[0] + (double)j * normal_n[1] + (double)k * normal_n[2] - (double)N_r;
+
+                    if (Math.Abs(plane) > 0.5) { continue; }
+                    if (field[i, j, k] * sign <= field_c * 0.8) { continue; }
+                    writer.WriteLine("  sphere {");
+                    writer.WriteLine("           <{0},{2},{1}>, 1.5, {3}", i + 1, j + 1, k, field[i, j, k] * sign);
+                    writer.WriteLine("         }");
+                }
+            }
+        }
+
+        writer.WriteLine("  sphere {");
+        writer.WriteLine("           <{0},0,{0}>, 0.5, 0.0", - field.GetLength(0));
+        writer.WriteLine("         }");
+
+        writer.WriteLine("   scale 1");
+        writer.WriteLine("   pigment {{ rgb <{0},{1},{2}> transmit {3} }}", rgb[0], rgb[1], rgb[2], transmit);
+        writer.WriteLine("   finish { phong 0.8 }");
+        writer.WriteLine("}");
+        writer.WriteLine();
+    }
+
 
     /// <summary>
     /// Writes the POVray script for drawing points with high beta
@@ -779,8 +829,8 @@ public static partial class IO_functions
 
                         writer.WriteLine("object{");
                         writer.WriteLine("  Round_Cylinder");
-                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[0] / 2.0, -n[2] / 2.0, -n[1] / 2.0);
-                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[0] / 2.0, n[2] / 2.0, n[1] / 2.0);
+                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[0] * factor / 2.0, -n[2] * factor  / 2.0, -n[1] * factor  / 2.0);
+                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[0] * factor  / 2.0, n[2] * factor  / 2.0, n[1] * factor  / 2.0);
                         writer.WriteLine("    texture { pigment { color Blue }");
                         writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                         writer.WriteLine("  }");
@@ -1109,7 +1159,7 @@ public static partial class IO_functions
                 }
                 else
                 {
-                    POVray_environment_3D(writer, transparent, location, look_at);
+                    POVray_environment_3D(writer, transparent, location, look_at, Nx, Ny, Nz);
                     if (beta) { POVray_blob(writer, datoteka, rgb[0], iso_s[0][0]); }
                     if (n) { POVray_director_field(writer, datoteka, factor, N_r); }
                 }
@@ -1228,15 +1278,27 @@ public static partial class IO_functions
                         //field = Analysis.Scalar_array(Q, pattern[0]);
                         //POVray_blob(writer, field, Parameters.beta_c, rgb[0], iso_s[0][0]); 
 
-                        string[] df3_filenames = new string[colours];
-                        for (int j = 0; j < colours; j++)
+                        if  (diagonal)
                         {
-                            field = Analysis.Scalar_array(Q, pattern[j]);
-                            df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
-                            Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, Q.Q_type, min_to_max[j], iso_c[j], Q.Nx, Q.Ny, Q.Nz);
+                            for (int j = 0; j < colours; j++)
+                            {
+                                field = Analysis.Scalar_array(Q, pattern[j]);
+                                if (min_to_max[j] == "negative") { POVray_blob_diagonal(writer, field, iso_s[j][1], true, N_r, normal, rgb[j], iso_s[j][0]); }
+                                else { POVray_blob_diagonal(writer, field, iso_s[j][1], false, N_r, normal, rgb[j], iso_s[j][0]); }
+                            }
                         }
+                        else
+                        {
+                            string[] df3_filenames = new string[colours];
+                            for (int j = 0; j < colours; j++)
+                            {
+                                field = Analysis.Scalar_array(Q, pattern[j]);
+                                df3_filenames[j] = pattern[j] + "_" + min_to_max[j] + num[i].ToString() + ".df3";
+                                Binary_16bit_scalar_field_scaled(Path.Combine(dir_out, "DF3_files"), df3_filenames[j], field, Q.Q_type, min_to_max[j], iso_c[j], Q.Nx, Q.Ny, Q.Nz);
+                            }
 
-                        POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
+                            POVray_isosurface(writer, Q.Nx, Q.Ny, Q.Nz, colours, "DF3_files", df3_filenames, iso_s, rgb);
+                        }
                     }
                     if (n) 
                     {
@@ -1258,7 +1320,7 @@ public static partial class IO_functions
                 #region 3D
                 else
                 {
-                    POVray_environment_3D(writer, transparent, location, look_at);
+                    POVray_environment_3D(writer, transparent, location, look_at, Q.Nx, Q.Ny, Q.Nz);
                     if (beta) 
                     {
                         string[] df3_filenames = new string[colours];
