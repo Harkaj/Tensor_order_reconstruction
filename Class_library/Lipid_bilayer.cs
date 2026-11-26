@@ -201,7 +201,7 @@ public class Lipid_bilayer : Q_tensor
 
     private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int N_points, int Nx, int Ny)
     {
-        int r_x, r_y;
+        int r_x, r_y, layer;
 
         switch (type)
         {
@@ -209,11 +209,21 @@ public class Lipid_bilayer : Q_tensor
                 Q_type[c_x, c_y, 0] = FROZEN;
                 Q_type[c_x, c_y, 1] = FROZEN;
                 break;
+            case "POINT_BOTTOM":
+                Q_type[c_x, c_y, 0] = FROZEN;
+                break;
+            case "POINT_TOP":
+                Q_type[c_x, c_y, 1] = FROZEN;
+                break;
+            case "POINT_HALF":
+                layer = r.Next(2);
+                Q_type[c_x, c_y, layer] = FROZEN;
+                break;
             case "POINTS_RANDOM":
                 for (int count = 0; count < N_points; count++)
                 {
-                    r_x = r.Next(Nx - size1);
-                    r_y = r.Next(Ny - size2);
+                    r_x = r.Next(1, Nx - size1);
+                    r_y = r.Next(1, Ny - size2);
 
                     for (int i = 0; i < size1; i++)
                     {
@@ -221,6 +231,52 @@ public class Lipid_bilayer : Q_tensor
                         {
                             Q_type[r_x + i, r_y + j, 0] = FROZEN;
                             Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                        }
+                    }
+                }
+                break;
+            case "POINTS_HALF_BOTTOM":
+                for (int count = 0; count < N_points; count++)
+                {
+                    r_x = r.Next(1, Nx - size1);
+                    r_y = r.Next(1, Ny - size2);
+
+                    for (int i = 0; i < size1; i++)
+                    {
+                        for (int j = 0; j < size2; j++)
+                        {
+                            Q_type[r_x + i, r_y + j, 0] = FROZEN;
+                        }
+                    }
+                }
+                break;
+            case "POINTS_HALF_TOP":
+                for (int count = 0; count < N_points; count++)
+                {
+                    r_x = r.Next(1, Nx - size1);
+                    r_y = r.Next(1, Ny - size2);
+
+                    for (int i = 0; i < size1; i++)
+                    {
+                        for (int j = 0; j < size2; j++)
+                        {
+                            Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                        }
+                    }
+                }
+                break;
+            case "POINTS_HALF_RANDOM":
+                for (int count = 0; count < N_points; count++)
+                {
+                    layer = r.Next(2);
+                    r_x = r.Next(1, Nx - size1);
+                    r_y = r.Next(1, Ny - size2);
+
+                    for (int i = 0; i < size1; i++)
+                    {
+                        for (int j = 0; j < size2; j++)
+                        {
+                            Q_type[r_x + i, r_y + j, layer] = FROZEN;
                         }
                     }
                 }
