@@ -38,13 +38,13 @@ public class Program
                     break;
                 case "POV":
                     Console.WriteLine("Running POVray method for visualisation");
-                    IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
+                    IO_functions.POVray_output(Path.Combine("LIPIDS", "MINIMIZATION", "Q"), "POVray", "Output.yml");
                     //IO_functions.POVray_output(Path.Combine("TEST", "POV"), "Parameters.yml", "POVray", "Output.yml");
                     break;
                 case "GNU":
                     Console.WriteLine("Running GNUplot method for visualisation");
                     Q_tensor gnu = new Q_tensor("Parameters.yml");
-                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"]);
+                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"], false);
                     break;
                 case "C":
                     Console.WriteLine("Copying simulation files for later use");

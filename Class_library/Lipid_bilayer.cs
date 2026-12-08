@@ -203,89 +203,77 @@ public class Lipid_bilayer : Q_tensor
     {
         int r_x, r_y, layer;
 
-        switch (type)
+        #region Multiple points
+
+        if (type.Contains("POINTS"))
         {
-            case "POINT":
-                Q_type[c_x, c_y, 0] = FROZEN;
-                Q_type[c_x, c_y, 1] = FROZEN;
-                break;
-            case "POINT_BOTTOM":
-                Q_type[c_x, c_y, 0] = FROZEN;
-                break;
-            case "POINT_TOP":
-                Q_type[c_x, c_y, 1] = FROZEN;
-                break;
-            case "POINT_HALF":
+            for (int count = 0; count < N_points; count++)
+            {
+                r_x = r.Next(1, Nx - size1);
+                r_y = r.Next(1, Ny - size2);
                 layer = r.Next(2);
-                Q_type[c_x, c_y, layer] = FROZEN;
-                break;
-            case "POINTS_RANDOM":
-                for (int count = 0; count < N_points; count++)
-                {
-                    r_x = r.Next(1, Nx - size1);
-                    r_y = r.Next(1, Ny - size2);
 
-                    for (int i = 0; i < size1; i++)
+                for (int i = 0; i < size1; i++)
+                {
+                    for (int j = 0; j < size2; j++)
                     {
-                        for (int j = 0; j < size2; j++)
+                        switch (type)
                         {
-                            Q_type[r_x + i, r_y + j, 0] = FROZEN;
-                            Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                            case "POINTS_RANDOM":
+                                Q_type[r_x + i, r_y + j, 0] = FROZEN;
+                                Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                                break;
+                            case "POINTS_HALF_TOP":
+                                Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                                break;
+                            case "POINTS_HALF_BOTTOM":
+                                Q_type[r_x + i, r_y + j, 0] = FROZEN;
+                                break;
+                            case "POINTS_HALF_RANDOM":
+                                Q_type[r_x + i, r_y + j, layer] = FROZEN;
+                                break;
                         }
                     }
                 }
-                break;
-            case "POINTS_HALF_BOTTOM":
-                for (int count = 0; count < N_points; count++)
-                {
-                    r_x = r.Next(1, Nx - size1);
-                    r_y = r.Next(1, Ny - size2);
-
-                    for (int i = 0; i < size1; i++)
-                    {
-                        for (int j = 0; j < size2; j++)
-                        {
-                            Q_type[r_x + i, r_y + j, 0] = FROZEN;
-                        }
-                    }
-                }
-                break;
-            case "POINTS_HALF_TOP":
-                for (int count = 0; count < N_points; count++)
-                {
-                    r_x = r.Next(1, Nx - size1);
-                    r_y = r.Next(1, Ny - size2);
-
-                    for (int i = 0; i < size1; i++)
-                    {
-                        for (int j = 0; j < size2; j++)
-                        {
-                            Q_type[r_x + i, r_y + j, 1] = FROZEN;
-                        }
-                    }
-                }
-                break;
-            case "POINTS_HALF_RANDOM":
-                for (int count = 0; count < N_points; count++)
-                {
-                    layer = r.Next(2);
-                    r_x = r.Next(1, Nx - size1);
-                    r_y = r.Next(1, Ny - size2);
-
-                    for (int i = 0; i < size1; i++)
-                    {
-                        for (int j = 0; j < size2; j++)
-                        {
-                            Q_type[r_x + i, r_y + j, layer] = FROZEN;
-                        }
-                    }
-                }
-                break;
-            default:
-                Q_type[c_x, c_y, 0] = FROZEN;
-                Q_type[c_x, c_y, 1] = FROZEN;
-                break;
+            }
         }
+
+        #endregion
+
+        #region Single point
+
+        else if (type.Contains("POINT"))
+        {
+            layer = r.Next(2);
+            for (int i = 0; i < size1; i++)
+            {
+                for (int j = 0; j < size2; j++)
+                {
+                    switch (type)
+                    {
+                        case "POINT":
+                            Q_type[c_x + i, c_y + j, 0] = FROZEN;
+                            Q_type[c_x + i, c_y + j, 1] = FROZEN;
+                            break;
+                        case "POINT_TOP":
+                            Q_type[c_x + i, c_y + j, 1] = FROZEN;
+                            break;
+                        case "POINT_BOTTOM":
+                            Q_type[c_x + i, c_y + j, 0] = FROZEN;
+                            break;
+                        case "POINT_HALF":
+                            Q_type[c_x + i, c_y + j, layer] = FROZEN;
+                            break;
+                        default:
+                            Q_type[c_x + i, c_y + j, 0] = FROZEN;
+                            Q_type[c_x + i, c_y + j, 1] = FROZEN;
+                            break;
+                    }
+                }
+            }
+        }
+
+        #endregion
     }
 
     private void L_values_initialize()
@@ -358,6 +346,22 @@ public class Lipid_bilayer : Q_tensor
                 }
             }
         }
+    }
+
+    public double Rho_profile(int i, int j, int k, int c_x, int c_y, int size1, int size2, string profile)
+    {
+        double result, distance;
+
+        result = 1.0;
+        switch (profile)
+        {
+            case "PORE":
+                distance = (i - c_x) * (i - c_x) + (j - c_y) * (j - c_y);
+                result = 1.0 - Math.Exp(-(double)distance / (double)(size1 * size2));
+                break;
+        }
+
+        return result;
     }
 
     #endregion

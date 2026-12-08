@@ -19,7 +19,7 @@ public class Program
         Interferometry run = new Interferometry(args[0], args[1]);
         double[,] II = run.Jones_matrix_all_beams_parallel();
 
-        IO_functions.GNUplot_heatmap_from_array("GNUplot", "Interferometry", II);
+        IO_functions.GNUplot_heatmap_from_array("GNUplot", "Interferometry", II, true);
         timer.Stop();
         Console.WriteLine("{0}", timer.Elapsed.ToString());
         
