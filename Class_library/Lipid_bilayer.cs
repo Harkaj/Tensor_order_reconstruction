@@ -119,18 +119,16 @@ public class Lipid_bilayer : Q_tensor
 
         #region Filling tensor array
         
-        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out string sides, out _L_over_Q, out _L_0, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
+        IO_functions.Parse_settings(file_params, out bool new_Q, out bool pore, out bool insert, out string sides, out _L_over_Q, out _L_0, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
         if (new_Q)
         {
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
             Q_type_setup(sides);
-            if (insert)
-            {
-                IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
-                Insert_setup(type, size1, size2, c_x, c_y, N_points, Nx, Ny);
-            }
+            IO_functions.Parse_insert_settings(file_params, out string insert_type, out string pore_type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
+            if (insert) { Insert_setup(insert_type, size1, size2, c_x, c_y, N_points, Nx, Ny); }
+            double[,] rho_xy = Rho_profile(Nx, Ny, Nz, c_x, c_y, size1, size2, pore_type);
             Q_type_cleanup();
-            L_values_initialize();
+            L_values_initialize(rho_xy);
         }
         else
         {
@@ -276,10 +274,10 @@ public class Lipid_bilayer : Q_tensor
         #endregion
     }
 
-    private void L_values_initialize()
+    private void L_values_initialize(double[,] rho_xy)
     {
         bool Q_is_zero;
-        double d_protein;
+        double d_protein, rho_local;
         double theta = 0.0, phi = 0.0;
 
         for (int i = 0; i < this._Nx; i++)
@@ -319,11 +317,12 @@ public class Lipid_bilayer : Q_tensor
                     }
                     else
                     {
-                        Q1[i, j, k] = _rho_p * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                        Q2[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                        Q3[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                        Q4[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                        Q5[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                        rho_local = rho_xy[i, j] * _rho_p;
+                        Q1[i, j, k] = rho_local * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        Q2[i, j, k] = rho_local * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        Q3[i, j, k] = rho_local * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        Q4[i, j, k] = rho_local * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        Q5[i, j, k] = rho_local * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
                         L1[i, j, k] = 0.0;
                         L2[i, j, k] = 0.0;
@@ -348,19 +347,30 @@ public class Lipid_bilayer : Q_tensor
         }
     }
 
-    public double Rho_profile(int i, int j, int k, int c_x, int c_y, int size1, int size2, string profile)
+    public double[,] Rho_profile(int Nx, int Ny, int Nz, int c_x, int c_y, int size1, int size2, string profile)
     {
-        double result, distance;
+        double distance;
+        double[,] result = new double[Nx, Ny];
 
-        result = 1.0;
-        switch (profile)
+        for (int i = 0; i < Nx; i++)
         {
-            case "PORE":
-                distance = (i - c_x) * (i - c_x) + (j - c_y) * (j - c_y);
-                result = 1.0 - Math.Exp(-(double)distance / (double)(size1 * size2));
-                break;
+            for (int j = 0; j < Ny; j++)
+            {
+                for (int k = 0; k < Nz; k++)
+                {
+                    switch (profile)
+                    {
+                        case "PORE":
+                            distance = (i - c_x) * (i - c_x) + (j - c_y) * (j - c_y);
+                            result[i, j] = 1.0 - Math.Exp(-(double)distance / (double)(size1 * size2));
+                            break;
+                        default:
+                            result[i, j] = 1.0;
+                            break;
+                    }
+                }
+            }
         }
-
         return result;
     }
 
