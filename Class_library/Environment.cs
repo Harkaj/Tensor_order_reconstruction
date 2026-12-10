@@ -821,7 +821,7 @@ public class Q_tensor
             case "MOIRE":
                 theta = Math.PI / 2.0;
                 if (i <= 30.0) { phi = -Math.PI / 2.0; }
-                else if (i <= 70.0) { phi = (i - 50.0) * Math.PI / 40; }
+                else if (i <= 70.0) { phi = (i - this._Nx / 2) * Math.PI / 40; }
                 else { phi = Math.PI / 2.0; }
                 break;
             case "MOIRE_LOOP":
@@ -884,7 +884,7 @@ public class Q_tensor
             case "MOIRE":
                 theta = Math.PI / 2.0;
                 if (i <= 30.0) { phi = -Math.PI / 2.0; }
-                else if (i <= 70.0) { phi = (i - 50.0) * Math.PI / 40; }
+                else if (i <= 70.0) { phi = (i - this._Nx / 2) * Math.PI / 40; }
                 else { phi = Math.PI / 2.0; }
                 break;
             case "MOIRE_LOOP":
