@@ -119,18 +119,16 @@ public class Lipid_bilayer : Q_tensor
 
         #region Filling tensor array
         
-        IO_functions.Parse_settings(file_params, out bool new_Q, out bool insert, out string sides, out _L_over_Q, out _L_0, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
+        IO_functions.Parse_settings(file_params, out bool new_Q, out bool pore, out bool insert, out string sides, out _L_over_Q, out _L_0, out _rho, out _k_c, out _k_e, out _xi, out _xi_0);
         if (new_Q)
         {
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
             Q_type_setup(sides);
-            if (insert)
-            {
-                IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
-                Insert_setup(type, size1, size2, c_x, c_y, N_points, Nx, Ny);
-            }
+            IO_functions.Parse_insert_settings(file_params, out string insert_type, out string pore_type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
+            if (insert) { Insert_setup(insert_type, size1, size2, c_x, c_y, N_points); }
+            double[,] rho_xy = Rho_profile(pore, c_x, c_y, size1, size2, N_points, pore_type);
             Q_type_cleanup();
-            L_values_initialize();
+            L_values_initialize(rho_xy);
         }
         else
         {
@@ -199,43 +197,87 @@ public class Lipid_bilayer : Q_tensor
         }
     }
 
-    private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int N_points, int Nx, int Ny)
+    private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int N_points)
     {
-        int r_x, r_y;
+        int r_x, r_y, layer;
 
-        switch (type)
+        #region Multiple points
+
+        if (type.Contains("POINTS"))
         {
-            case "POINT":
-                Q_type[c_x, c_y, 0] = FROZEN;
-                Q_type[c_x, c_y, 1] = FROZEN;
-                break;
-            case "POINTS_RANDOM":
-                for (int count = 0; count < N_points; count++)
-                {
-                    r_x = r.Next(Nx - size1);
-                    r_y = r.Next(Ny - size2);
+            for (int count = 0; count < N_points; count++)
+            {
+                r_x = r.Next(1, this._Nx - size1);
+                r_y = r.Next(1, this._Ny - size2);
+                layer = r.Next(2);
 
-                    for (int i = 0; i < size1; i++)
+                for (int i = 0; i < size1; i++)
+                {
+                    for (int j = 0; j < size2; j++)
                     {
-                        for (int j = 0; j < size2; j++)
+                        switch (type)
                         {
-                            Q_type[r_x + i, r_y + j, 0] = FROZEN;
-                            Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                            case "POINTS_RANDOM":
+                                Q_type[r_x + i, r_y + j, 0] = FROZEN;
+                                Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                                break;
+                            case "POINTS_HALF_TOP":
+                                Q_type[r_x + i, r_y + j, 1] = FROZEN;
+                                break;
+                            case "POINTS_HALF_BOTTOM":
+                                Q_type[r_x + i, r_y + j, 0] = FROZEN;
+                                break;
+                            case "POINTS_HALF_RANDOM":
+                                Q_type[r_x + i, r_y + j, layer] = FROZEN;
+                                break;
                         }
                     }
                 }
-                break;
-            default:
-                Q_type[c_x, c_y, 0] = FROZEN;
-                Q_type[c_x, c_y, 1] = FROZEN;
-                break;
+            }
         }
+
+        #endregion
+
+        #region Single point
+
+        else if (type.Contains("POINT"))
+        {
+            layer = r.Next(2);
+            for (int i = 0; i < size1; i++)
+            {
+                for (int j = 0; j < size2; j++)
+                {
+                    switch (type)
+                    {
+                        case "POINT":
+                            Q_type[c_x + i, c_y + j, 0] = FROZEN;
+                            Q_type[c_x + i, c_y + j, 1] = FROZEN;
+                            break;
+                        case "POINT_TOP":
+                            Q_type[c_x + i, c_y + j, 1] = FROZEN;
+                            break;
+                        case "POINT_BOTTOM":
+                            Q_type[c_x + i, c_y + j, 0] = FROZEN;
+                            break;
+                        case "POINT_HALF":
+                            Q_type[c_x + i, c_y + j, layer] = FROZEN;
+                            break;
+                        default:
+                            Q_type[c_x + i, c_y + j, 0] = FROZEN;
+                            Q_type[c_x + i, c_y + j, 1] = FROZEN;
+                            break;
+                    }
+                }
+            }
+        }
+
+        #endregion
     }
 
-    private void L_values_initialize()
+    private void L_values_initialize(double[,] rho_xy)
     {
         bool Q_is_zero;
-        double d_protein;
+        double d_protein, rho_local;
         double theta = 0.0, phi = 0.0;
 
         for (int i = 0; i < this._Nx; i++)
@@ -275,11 +317,12 @@ public class Lipid_bilayer : Q_tensor
                     }
                     else
                     {
-                        Q1[i, j, k] = _rho_p * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
-                        Q2[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
-                        Q3[i, j, k] = _rho_p * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
-                        Q4[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
-                        Q5[i, j, k] = _rho_p * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
+                        rho_local = rho_xy[i, j] * _rho_p;
+                        Q1[i, j, k] = rho_local * (1.0 / 6.0 - (Math.Cos(theta) * Math.Cos(theta)) / 2.0);
+                        Q2[i, j, k] = rho_local * (Math.Sin(theta) * Math.Sin(theta) * Math.Cos(2.0 * phi)) / 2.0;
+                        Q3[i, j, k] = rho_local * (Math.Sin(theta) * Math.Sin(theta) * Math.Sin(2.0 * phi)) / 2.0;
+                        Q4[i, j, k] = rho_local * (Math.Sin(2.0 * theta) * Math.Cos(phi)) / 2.0;
+                        Q5[i, j, k] = rho_local * (Math.Sin(2.0 * theta) * Math.Sin(phi)) / 2.0;
 
                         L1[i, j, k] = 0.0;
                         L2[i, j, k] = 0.0;
@@ -302,6 +345,48 @@ public class Lipid_bilayer : Q_tensor
                 }
             }
         }
+    }
+
+    public double[,] Rho_profile(bool pore, int c_x, int c_y, int size1, int size2, int N_points, string profile)
+    {
+        double distance;
+        double[,] result = new double[this._Nx, this._Ny];
+
+        int[,] pores = new int[N_points, 2];
+        for (int i = 0; i < N_points; i++)
+        {
+            pores[i, 0] = r.Next(5, Nx - 5);
+            pores[i, 1] = r.Next(5, Ny - 5);
+        }
+
+        for (int i = 0; i < this._Nx; i++)
+        {
+            for (int j = 0; j < this._Ny; j++)
+            {
+                for (int k = 0; k < this._Nz; k++)
+                {
+                    switch (profile)
+                    {
+                        case "PORE":
+                            distance = (i - c_x) * (i - c_x) + (j - c_y) * (j - c_y);
+                            result[i, j] = 1.0 - Math.Exp(-(double)distance / (double)(size1 * size2));
+                            break;
+                        case "PORES":
+                            result[i, j] = 1.0;
+                            for (int i_pore = 0; i_pore < N_points; i_pore++)
+                            {
+                                distance = (i - pores[i_pore, 0]) * (i - pores[i_pore, 0]) + (j - pores[i_pore, 1]) * (j - pores[i_pore, 1]);
+                                result[i, j] -= Math.Exp(-(double)distance / (double)(size1 * size2));
+                            }
+                            break;
+                        default:
+                            result[i, j] = 1.0;
+                            break;
+                    }
+                }
+            }
+        }
+        return result;
     }
 
     #endregion

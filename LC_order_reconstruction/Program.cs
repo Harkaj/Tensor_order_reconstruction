@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 10, PATCH = 4;
+    const int MAJOR = 0, MINOR = 10, PATCH = 5;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
@@ -38,22 +38,21 @@ public class Program
                     break;
                 case "POV":
                     Console.WriteLine("Running POVray method for visualisation");
-                    IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
-                    //IO_functions.POVray_output(Path.Combine("TEST", "POV"), "Parameters.yml", "POVray", "Output.yml");
+                    IO_functions.POVray_output("Output.yml");
                     break;
                 case "GNU":
                     Console.WriteLine("Running GNUplot method for visualisation");
                     Q_tensor gnu = new Q_tensor("Parameters.yml");
-                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"]);
+                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"], false);
                     break;
                 case "C":
                     Console.WriteLine("Copying simulation files for later use");
-                    IO_functions.Parse_copy_settings("Output.yml", out string dir_in, out string dir_out, out string name_in, out string name_out, out bool copy_over);
-                    System_functions.Copy_files(dir_in, dir_out, name_in, name_out, copy_over);
+                    IO_functions.Parse_copy_settings("Output.yml", out string dir_origin, out string dir_copy, out string name_origin, out string name_copy, out bool copy_over);
+                    System_functions.Copy_files(dir_origin, dir_copy, name_origin, name_copy, copy_over);
                     break;
                 case "T":
                     Console.WriteLine("Testing methods");
-                    Q_tensor test = new Q_tensor("Test.yml");
+                    //Q_tensor test = new Q_tensor("Test.yml");
                     //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                     //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
                     break;

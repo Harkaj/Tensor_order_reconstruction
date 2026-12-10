@@ -235,8 +235,8 @@ public class Q_tensor
             Q_type_setup(topbottom, upper, lower, sides);
             if (insert)
             {
-                IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
-                Insert_setup(type, size1, size2, c_x, c_y, c_z);
+                IO_functions.Parse_insert_settings(file_params, out string insert_type, out string pore_type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
+                Insert_setup(insert_type, size1, size2, c_x, c_y, c_z);
             }
             Q_type_cleanup();
             Q_values_initialize(upper, lower, bulk, top, bottom);
@@ -279,9 +279,9 @@ public class Q_tensor
             {
                 if (insert)
                 {
-                    IO_functions.Parse_insert_settings(file_params, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
+                    IO_functions.Parse_insert_settings(file_params, out string insert_type, out string pore_type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
                     Insert_reset();
-                    Insert_setup(type, size1, size2, c_x, c_y, c_z);
+                    Insert_setup(insert_type, size1, size2, c_x, c_y, c_z);
                 }
                 Q_type_cleanup();
                 Q_values_initialize(upper, lower, top, bottom);
@@ -820,6 +820,20 @@ public class Q_tensor
                 break;
             case "MOIRE":
                 theta = Math.PI / 2.0;
+                if (i <= 30.0) { phi = -Math.PI / 2.0; }
+                else if (i <= 70.0) { phi = (i - this._Nx / 2) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_LOOP":
+                theta = Math.PI / 2.0;
+                R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
+                R_ij = Math.Sqrt(R_ij);
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 80.0) { phi = (R_ij - 60.0) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_TWOLOOPS":
+                theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
                 if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
@@ -868,6 +882,20 @@ public class Q_tensor
                 phi = 0.0;
                 break;
             case "MOIRE":
+                theta = Math.PI / 2.0;
+                if (i <= 30.0) { phi = -Math.PI / 2.0; }
+                else if (i <= 70.0) { phi = (i - this._Nx / 2) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_LOOP":
+                theta = Math.PI / 2.0;
+                R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
+                R_ij = Math.Sqrt(R_ij);
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 80.0) { phi = (R_ij - 60.0) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_TWOLOOPS":
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);

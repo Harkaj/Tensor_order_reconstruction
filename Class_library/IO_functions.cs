@@ -390,6 +390,28 @@ public static partial class IO_functions
     
     #region Input file parsing
 
+    public static void Parse_IO_directories(string file, out string dir_in, out string dir_out)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        dir_in = ""; dir_out = "";
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "dir_in":
+                    dir_in = data[1];
+                    break;
+                case "dir_out":
+                    dir_out = data[1];
+                    break;
+            }
+        }
+    }
+
     #region System size
 
     /// <summary>
@@ -757,13 +779,13 @@ public static partial class IO_functions
         return multiple_runs;
     }
 
-    public static void Parse_copy_settings(string file, out string dir_in, out string dir_out, out string name_in, out string name_out, out bool copy_over)
+    public static void Parse_copy_settings(string file, out string dir_origin, out string dir_copy, out string name_origin, out string name_copy, out bool copy_over)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
         copy_over = false;
-        dir_in = ""; dir_out = ""; name_in = ""; name_out = "";
+        dir_origin = ""; dir_copy = ""; name_origin = ""; name_copy = "";
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -771,17 +793,17 @@ public static partial class IO_functions
 
             switch (data[0])
             {
-                case "dir_in":
-                    dir_in = data[1];
+                case "dir_origin":
+                    dir_origin = data[1];
                     break;
-                case "dir_out":
-                    dir_out = data[1];
+                case "dir_copy":
+                    dir_copy = data[1];
                     break;
-                case "name_in":
-                    name_in = data[1];
+                case "name_origin":
+                    name_origin = data[1];
                     break;
-                case "name_out":
-                    name_out = data[1];
+                case "name_copy":
+                    name_copy = data[1];
                     break;
                 case "copy_over":
                     copy_over = bool.Parse(data[1]);
@@ -862,12 +884,12 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_settings(string file, out bool insert, out bool new_Q, out string sides, out double L_over_Q, out double L_0, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
+    public static void Parse_settings(string file, out bool pore, out bool insert, out bool new_Q, out string sides, out double L_over_Q, out double L_0, out double rho, out double k_c, out double k_e, out double xi, out double xi_0)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        new_Q = false; insert = false; sides = ""; 
+        new_Q = false; pore = false; insert = false; sides = ""; 
         L_over_Q = 0.0; L_0 = 0.0; rho = 0.0;
         k_c = 0.0; k_e = 0.0; xi = 0.0; xi_0 = 0.0;
 
@@ -879,6 +901,9 @@ public static partial class IO_functions
             {
                 case "new_Q":
                     new_Q = bool.Parse(data[1]);
+                    break;
+                case "pore":
+                    pore = bool.Parse(data[1]);
                     break;
                 case "insert":
                     insert = bool.Parse(data[1]);
@@ -1109,12 +1134,12 @@ public static partial class IO_functions
         }
     }
 
-    public static void Parse_insert_settings(string file, out string type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points)
+    public static void Parse_insert_settings(string file, out string insert_type, out string pore_type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        type = ""; size1 = 0; size2 = 0;
+        insert_type = ""; pore_type = ""; size1 = 0; size2 = 0;
         c_x = 0; c_y = 0; c_z = 0; N_points = 0;
 
         foreach (string line in File.ReadAllLines(file))
@@ -1123,8 +1148,11 @@ public static partial class IO_functions
 
             switch (data[0])
             {
-                case "type":
-                    type = data[1];
+                case "insert_type":
+                    insert_type = data[1];
+                    break;
+                case "pore_type":
+                    pore_type = data[1];
                     break;
                 case "size1":
                     size1 = int.Parse(data[1]);

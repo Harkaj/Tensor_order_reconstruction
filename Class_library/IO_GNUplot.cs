@@ -219,7 +219,7 @@ public static partial class IO_functions
             writer.WriteLine("unset ytics");
             writer.WriteLine("set pm3d map");
             writer.WriteLine("set pm3d interpolate 0,0");
-            writer.WriteLine("set cbrange [0:65]");
+            writer.WriteLine("set cbrange [0:1]");
             writer.WriteLine("unset colorbox");
             writer.WriteLine("unset key");
             writer.WriteLine("set palette defined ( 0 \"white\", 50 \"red\", 100 \"dark-red\" )");
@@ -374,7 +374,7 @@ public static partial class IO_functions
     /// <param name="dir">Directory of the output GNUplot script</param>
     /// <param name="name">Name of the output GNUplot file</param>
     /// <param name="data">Input data array</param>
-    public static void GNUplot_heatmap_from_array(string dir, string name, double[,] data)
+    public static void GNUplot_heatmap_from_array(string dir, string name, double[,] data, bool delete_temp_files)
     {
         System_functions.Check_directory_existence(dir);
 
@@ -393,7 +393,7 @@ public static partial class IO_functions
         string GNU_name = GNUplot_heatmap(dir, name_tmp);
         System_functions.Run_GNUplot_script(GNU_name);
         Thread.Sleep(500);
-        File.Delete(Path.Combine(dir, name_tmp));
+        if (delete_temp_files) { File.Delete(Path.Combine(dir, name_tmp)); }
     }
 
     public static void GNUplot_heatmap_from_3D_array(string dir, string name, string file, string file_params, double[,,] field)
@@ -448,7 +448,7 @@ public static partial class IO_functions
         File.Delete(Path.Combine(dir, name_tmp));
     }
 
-    public static void GNUplot_heatmap_from_Q_tensor(string dir, string file_params, Q_tensor Q, string[] colours)
+    public static void GNUplot_heatmap_from_Q_tensor(string dir, string file_params, Q_tensor Q, string[] colours, bool delete_temp_files)
     {
         System_functions.Check_directory_existence(dir);
         Parse_image_output_settings(file_params,  out bool two_d, out bool beta, out bool n, out bool zoom_in, out bool diagonal, out int factor, out int N_r, out int plane_n, out int zoom1, out int zoom2, out int zoom3, out int zoom_size, out double[] normal);
@@ -545,7 +545,7 @@ public static partial class IO_functions
         string GNU_name = GNUplot_heatmap(dir, names, colours, zero);
         System_functions.Run_GNUplot_script(GNU_name);
         Thread.Sleep(500);
-        //foreach (string tmp in names) { File.Delete(Path.Combine(dir, tmp)); }
+        if (delete_temp_files) { foreach (string tmp in names) { File.Delete(Path.Combine(dir, tmp)); } }
     }
 
 }

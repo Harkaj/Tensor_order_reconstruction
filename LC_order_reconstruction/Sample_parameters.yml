@@ -2,8 +2,11 @@
 ---
 system: LIQUID_CRYSTAL
 method: MINIMIZATION
+---
 new_Q: false
 old_file: true
+input_Q: TEST/Torus/900.txt 
+input_Qtype: TEST/Torus/type900.txt
 ---
 # System size
 Nx: 200
@@ -14,7 +17,7 @@ R_min: 0.0
 R_max: 2.0
 # Number of iterations
 itmax: 1000
-it_out: 100
+it_out: 1000
 # Cell conditions
 t: -8.0
 w: 1000
@@ -78,9 +81,5 @@ B_homogeneous: true
 B_theta: 90.0
 B_phi: 0.0
 ---
-# Output settings parameters
-overwrite: true
-plane: xy
-n_plane: 25
-skip_points: 5
+multiple_runs: false
 ...
