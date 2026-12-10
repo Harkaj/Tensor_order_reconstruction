@@ -2,11 +2,21 @@
 ---
 system: POVRAY
 ---
+# IO directories
+dir_in: LIQUID_CRYSTALS/MINIMIZATION/Q
+dir_out: POVray
+---
 # Output settings
-two_D: false
-beta: true
-n: false
+two_D: true
+beta: false
+n: true
 zoom_in: false
+diagonal: false
+---
+# Camera settings
+location: [100, 120, -20]
+look_at: [50, 0, 50]
+transparent: false
 ---
 # Colour settings
 colours: 6
@@ -32,10 +42,19 @@ patterns:
 - [twist, 0.0, 0.5, 256]
 ---
 # Plane slice settings
-factor: 8
-N_r: 20
+factor: 4
+N_r: 47
 plane_n: 2
-zoom1: 270
+zoom1: 0
 zoom2: 0
-zoom_size: 40
+zoom3: 0
+zoom_size: 100
+normal: [1.0, -1.0, 0.0]
+---
+# Q file copy settings
+dir_origin: LIQUID_CRYSTALS/MINIMIZATION/Q
+dir_copy: SAMPLES
+name_origin: 2000.txt
+name_copy: Fat_torus_homeo.txt
+copy_over: true
 ...

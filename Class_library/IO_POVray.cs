@@ -1202,10 +1202,11 @@ public static partial class IO_functions
     /// <param name="dir_in">Input folder</param>
     /// <param name="dir_out">Output folder</param>
     /// <param name="file_POVray">File with function parameters</param>
-    public static void POVray_output(string dir_in, string dir_out, string file_POVray)
+    public static void POVray_output(string file_POVray)
     {
         #region Function parameters
 
+        Parse_IO_directories(file_POVray, out string dir_in, out string dir_out);
         System_functions.Check_directory_existence(dir_out);
         System_functions.Delete_files(dir_out, "*.pov");
 

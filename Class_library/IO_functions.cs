@@ -390,6 +390,28 @@ public static partial class IO_functions
     
     #region Input file parsing
 
+    public static void Parse_IO_directories(string file, out string dir_in, out string dir_out)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":"};
+
+        dir_in = ""; dir_out = "";
+
+        foreach (string line in File.ReadAllLines(file))
+        {
+            data = line.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+            switch (data[0])
+            {
+                case "dir_in":
+                    dir_in = data[1];
+                    break;
+                case "dir_out":
+                    dir_out = data[1];
+                    break;
+            }
+        }
+    }
+
     #region System size
 
     /// <summary>
@@ -757,13 +779,13 @@ public static partial class IO_functions
         return multiple_runs;
     }
 
-    public static void Parse_copy_settings(string file, out string dir_in, out string dir_out, out string name_in, out string name_out, out bool copy_over)
+    public static void Parse_copy_settings(string file, out string dir_origin, out string dir_copy, out string name_origin, out string name_copy, out bool copy_over)
     {
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
         copy_over = false;
-        dir_in = ""; dir_out = ""; name_in = ""; name_out = "";
+        dir_origin = ""; dir_copy = ""; name_origin = ""; name_copy = "";
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -771,17 +793,17 @@ public static partial class IO_functions
 
             switch (data[0])
             {
-                case "dir_in":
-                    dir_in = data[1];
+                case "dir_origin":
+                    dir_origin = data[1];
                     break;
-                case "dir_out":
-                    dir_out = data[1];
+                case "dir_copy":
+                    dir_copy = data[1];
                     break;
-                case "name_in":
-                    name_in = data[1];
+                case "name_origin":
+                    name_origin = data[1];
                     break;
-                case "name_out":
-                    name_out = data[1];
+                case "name_copy":
+                    name_copy = data[1];
                     break;
                 case "copy_over":
                     copy_over = bool.Parse(data[1]);
