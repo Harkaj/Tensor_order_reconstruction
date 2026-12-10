@@ -820,6 +820,20 @@ public class Q_tensor
                 break;
             case "MOIRE":
                 theta = Math.PI / 2.0;
+                if (i <= 30.0) { phi = -Math.PI / 2.0; }
+                else if (i <= 70.0) { phi = (i - 50.0) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_LOOP":
+                theta = Math.PI / 2.0;
+                R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
+                R_ij = Math.Sqrt(R_ij);
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 80.0) { phi = (R_ij - 60.0) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_TWOLOOPS":
+                theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);
                 if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
@@ -868,6 +882,20 @@ public class Q_tensor
                 phi = 0.0;
                 break;
             case "MOIRE":
+                theta = Math.PI / 2.0;
+                if (i <= 30.0) { phi = -Math.PI / 2.0; }
+                else if (i <= 70.0) { phi = (i - 50.0) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_LOOP":
+                theta = Math.PI / 2.0;
+                R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
+                R_ij = Math.Sqrt(R_ij);
+                if (R_ij <= 40.0) { phi = -Math.PI / 2.0; }
+                else if (R_ij <= 80.0) { phi = (R_ij - 60.0) * Math.PI / 40; }
+                else { phi = Math.PI / 2.0; }
+                break;
+            case "MOIRE_TWOLOOPS":
                 theta = Math.PI / 2.0;
                 R_ij = (i - this._Nx / 2) * (i - this._Nx / 2) + (j - this._Ny / 2) * (j - this._Ny / 2);
                 R_ij = Math.Sqrt(R_ij);

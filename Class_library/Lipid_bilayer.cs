@@ -125,8 +125,8 @@ public class Lipid_bilayer : Q_tensor
             this._rho_p = 1.0 + Math.Sqrt(1.0 + _rho);
             Q_type_setup(sides);
             IO_functions.Parse_insert_settings(file_params, out string insert_type, out string pore_type, out int size1, out int size2, out int c_x, out int c_y, out int c_z, out int N_points);
-            if (insert) { Insert_setup(insert_type, size1, size2, c_x, c_y, N_points, Nx, Ny); }
-            double[,] rho_xy = Rho_profile(Nx, Ny, Nz, c_x, c_y, size1, size2, pore_type);
+            if (insert) { Insert_setup(insert_type, size1, size2, c_x, c_y, N_points); }
+            double[,] rho_xy = Rho_profile(pore, c_x, c_y, size1, size2, N_points, pore_type);
             Q_type_cleanup();
             L_values_initialize(rho_xy);
         }
@@ -197,7 +197,7 @@ public class Lipid_bilayer : Q_tensor
         }
     }
 
-    private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int N_points, int Nx, int Ny)
+    private void Insert_setup(string type, int size1, int size2, int c_x, int c_y, int N_points)
     {
         int r_x, r_y, layer;
 
@@ -207,8 +207,8 @@ public class Lipid_bilayer : Q_tensor
         {
             for (int count = 0; count < N_points; count++)
             {
-                r_x = r.Next(1, Nx - size1);
-                r_y = r.Next(1, Ny - size2);
+                r_x = r.Next(1, this._Nx - size1);
+                r_y = r.Next(1, this._Ny - size2);
                 layer = r.Next(2);
 
                 for (int i = 0; i < size1; i++)
@@ -347,22 +347,37 @@ public class Lipid_bilayer : Q_tensor
         }
     }
 
-    public double[,] Rho_profile(int Nx, int Ny, int Nz, int c_x, int c_y, int size1, int size2, string profile)
+    public double[,] Rho_profile(bool pore, int c_x, int c_y, int size1, int size2, int N_points, string profile)
     {
         double distance;
-        double[,] result = new double[Nx, Ny];
+        double[,] result = new double[this._Nx, this._Ny];
 
-        for (int i = 0; i < Nx; i++)
+        int[,] pores = new int[N_points, 2];
+        for (int i = 0; i < N_points; i++)
         {
-            for (int j = 0; j < Ny; j++)
+            pores[i, 0] = r.Next(5, Nx - 5);
+            pores[i, 1] = r.Next(5, Ny - 5);
+        }
+
+        for (int i = 0; i < this._Nx; i++)
+        {
+            for (int j = 0; j < this._Ny; j++)
             {
-                for (int k = 0; k < Nz; k++)
+                for (int k = 0; k < this._Nz; k++)
                 {
                     switch (profile)
                     {
                         case "PORE":
                             distance = (i - c_x) * (i - c_x) + (j - c_y) * (j - c_y);
                             result[i, j] = 1.0 - Math.Exp(-(double)distance / (double)(size1 * size2));
+                            break;
+                        case "PORES":
+                            result[i, j] = 1.0;
+                            for (int i_pore = 0; i_pore < N_points; i_pore++)
+                            {
+                                distance = (i - pores[i_pore, 0]) * (i - pores[i_pore, 0]) + (j - pores[i_pore, 1]) * (j - pores[i_pore, 1]);
+                                result[i, j] -= Math.Exp(-(double)distance / (double)(size1 * size2));
+                            }
                             break;
                         default:
                             result[i, j] = 1.0;
