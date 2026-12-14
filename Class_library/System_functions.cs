@@ -105,4 +105,71 @@ public static class System_functions
         string[] files = Directory.GetFiles(dir_in, name_in);
         foreach (string file in files) { File.Copy(file, Path.Combine(dir_out, name_out), overwrite); }  
     }
+
+    public static bool Overwrite_file_parameters_output(string file, int count)
+    {
+        string[] data;
+        string[] separators = { "\t", " ", ":", ",", "[", "]" };
+        double sine, cosine;
+
+        IO_functions.Parse_multirun_settings(file, out string param_change, out string secondary, out int N_steps, out int c_x, out int c_y, out int c_z);
+        string[] old_file = File.ReadAllLines(file);
+
+        cosine = Math.Cos(Math.PI * count / N_steps);
+        sine = Math.Sin(Math.PI * count / N_steps);
+
+        for (int i = 0; i < old_file.Length; i++)
+        {
+            data = old_file[i].Split(separators, StringSplitOptions.RemoveEmptyEntries);
+
+            if (param_change == "ROTATE")
+            {
+                if (data[0] == "normal")
+                {
+                    switch (secondary)
+                    {
+                        case "X":
+                            data[1] = "0.0";
+                            data[2] = (-sine).ToString("F3");
+                            data[3] = cosine.ToString("F3");
+                            break;
+                        case "Y":
+                            data[1] = cosine.ToString("F3");
+                            data[2] = 0.0.ToString("F3");
+                            data[3] = sine.ToString("F3");
+                            break;
+                        case "Z":
+                            data[1] = cosine.ToString("F3");
+                            data[2] = sine.ToString("F3");
+                            data[3] = 0.0.ToString("F3");
+                            break;
+                    }
+                    old_file[i] = data[0] + ": [" + data[1] + ", " + data[2] + ", " + data[3] + "]";
+                }
+                if (data[0] == "N_r")
+                {
+                    switch (secondary)
+                    {
+                        case "X":
+                            data[1] = ((double)c_y * (-sine) + (double)c_z * cosine).ToString("F0");
+                            break;
+                        case "Y":
+                            data[1] = ((double)c_x * cosine + (double)c_z * sine).ToString("F0");
+                            break;
+                        case "Z":
+                            data[1] = ((double)c_x * cosine + (double)c_y * sine).ToString("F0");
+                            break;
+                    }
+                    old_file[i] = data[0] + ": " + data[1];
+                }
+            }            
+        }
+
+        using (StreamWriter writer = new StreamWriter(file, false))
+        {
+            foreach (string line in old_file) { writer.WriteLine(line); }
+        }
+
+        if (count < N_steps) { return true; } else { return false; }
+    }
 }
