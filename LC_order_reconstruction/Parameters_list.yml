@@ -5,13 +5,13 @@ Simulation_types:
 - DYNAMICS
 ---
 Q_states:
-- LC
-- B_FREE
-- B_PERIODIC
-- I_DEGENERATE
-- I_PLANAR
-- I_HOMEOTROPIC
-- FROZEN
+- LC = 1
+- B_FREE = 2
+- B_PERIODIC = 4
+- I_DEGENERATE = 8
+- I_PLANAR = 16
+- I_HOMEOTROPIC = 32
+- FROZEN = 64
 ---
 Starting_configurations:
 bulk:

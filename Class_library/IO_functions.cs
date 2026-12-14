@@ -757,11 +757,13 @@ public static partial class IO_functions
         return "";
     }
     
-    public static bool Parse_extra_run_settings(string file)
+    public static void Parse_multirun_settings(string file, out string param_change, out string secondary, out int N_steps, out int c_x, out int c_y, out int c_z)
     {
-        bool multiple_runs = false;
         string[] data;
         string[] separators = { "\t", " ", ":"};
+
+        param_change = ""; secondary = ""; 
+        N_steps = 0; c_x = 0; c_y = 0; c_z = 0;
 
         foreach (string line in File.ReadAllLines(file))
         {
@@ -769,14 +771,27 @@ public static partial class IO_functions
 
             switch (data[0])
             {
-                case "multiple_runs":
-                    multiple_runs = bool.Parse(data[1]);
+                case "param_change":
+                    param_change = data[1];
+                    break;
+                case "secondary":
+                    secondary = data[1];
+                    break;
+                case "N_steps":
+                    N_steps = int.Parse(data[1]);
+                    break;
+                case "c_x":
+                    c_x = int.Parse(data[1]);
+                    break;
+                case "c_y":
+                    c_y = int.Parse(data[1]);
+                    break;
+                case "c_z":
+                    c_z = int.Parse(data[1]);
                     break;
             }
             if (line == "...") { break; }
         }
-
-        return multiple_runs;
     }
 
     public static void Parse_copy_settings(string file, out string dir_origin, out string dir_copy, out string name_origin, out string name_copy, out bool copy_over)
@@ -820,7 +835,7 @@ public static partial class IO_functions
         string[] data;
         string[] separators = { "\t", " ", ":"};
 
-        topbottom = true; insert = false; overwrite_I = false; new_Q = false; old_file = false;
+        topbottom = true; insert = false; overwrite_I = false; new_Q = true; old_file = false;
         bulk = ""; upper = ""; lower= ""; sides = ""; input_Q = ""; input_Qtype = "";
         phi0_bulk = 0.0; phi0_upper = 0.0; phi0_lower = 0.0;
         E_val = 0.0; B_val = 0.0;

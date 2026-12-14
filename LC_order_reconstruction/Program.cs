@@ -10,22 +10,26 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 10, PATCH = 5;
+    const int MAJOR = 0, MINOR = 11, PATCH = 0;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
         Console.WriteLine("LC_order_reconstruction program for simulating liquid crystals and lipid bilayers, ver. {0}", LC_ver);
-        
-        Console.WriteLine("Please select a calculation. Currently available:");
+        Directory.SetCurrentDirectory(Path.Combine("bin", "Debug", "net8.0"));
+        Console.WriteLine("Please select a calculation. Write MULTI for repeated runs. Currently available:");
         Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test), or simply press Enter to exit: ");
         string function = Console.ReadLine();
+        bool multirun = false;
+        int run_count = 0;
         Stopwatch timer = new Stopwatch();
 
         while (function != "")
         {
             timer.Restart();
             Console.Write(DateTime.Now.ToString("[HH:mm]: "));
-            
+
+            #region Functions
+
             switch (function)
             {
                 case "LC":
@@ -38,7 +42,7 @@ public class Program
                     break;
                 case "POV":
                     Console.WriteLine("Running POVray method for visualisation");
-                    IO_functions.POVray_output("Output.yml");
+                    IO_functions.POVray_output("Output.yml", multirun, run_count);
                     break;
                 case "GNU":
                     Console.WriteLine("Running GNUplot method for visualisation");
@@ -56,15 +60,52 @@ public class Program
                     //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                     //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
                     break;
+                case "M":
+                    Console.Write("Please select calculation type you wish to repeat (same options):");
+                    function = Console.ReadLine();
+                    multirun = true;
+                    break;
                 default:
                     break;
             }
 
             timer.Stop();
             Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
-            Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
-            Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test) or simply press Enter to exit: ");
-            function = Console.ReadLine();
+
+            #endregion
+
+            #region Next run selection or multirun setup
+
+            if (multirun)
+            {
+                switch (function)
+                {
+                    case "LC":
+                        multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
+                        break;
+                    case "LB":
+                        multirun = System_functions.Overwrite_file_parameters_output("Parameters_lipids.yml", run_count);
+                        break;
+                    case "POV":
+                    case "GNU":
+                        multirun = System_functions.Overwrite_file_parameters_output("Output.yml", run_count);
+                        break;
+                    default:
+                        multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
+                        Thread.Sleep(100);
+                        break;
+                }
+                run_count++;
+            }
+            else
+            {
+                Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
+                Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test) or simply press Enter to exit: ");
+                function = Console.ReadLine();
+                run_count = 0;
+            }
+
+            #endregion
         }
         
         return 0;
