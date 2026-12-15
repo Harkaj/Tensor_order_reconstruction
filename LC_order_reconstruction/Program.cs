@@ -10,15 +10,14 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 11, PATCH = 0;
+    const int MAJOR = 0, MINOR = 11, PATCH = 1;
     static int Main(string[] args)
     {
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
         Console.WriteLine("LC_order_reconstruction program for simulating liquid crystals and lipid bilayers, ver. {0}", LC_ver);
         Directory.SetCurrentDirectory(Path.Combine("bin", "Debug", "net8.0"));
-        Console.WriteLine("Please select a calculation. Write MULTI for repeated runs. Currently available:");
-        Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test), or simply press Enter to exit: ");
-        string function = Console.ReadLine();
+        
+        string function = "START";
         bool multirun = false;
         int run_count = 0;
         Stopwatch timer = new Stopwatch();
@@ -27,6 +26,39 @@ public class Program
         {
             timer.Restart();
             Console.Write(DateTime.Now.ToString("[HH:mm]: "));
+            
+             #region Run selection or multirun setup
+
+            if (multirun)
+            {
+                switch (function)
+                {
+                    case "LC":
+                        multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
+                        break;
+                    case "LB":
+                        multirun = System_functions.Overwrite_file_parameters_output("Parameters_lipids.yml", run_count);
+                        break;
+                    case "POV":
+                    case "GNU":
+                        multirun = System_functions.Overwrite_file_parameters_output("Output.yml", run_count);
+                        break;
+                    default:
+                        multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
+                        break;
+                }
+                run_count++;
+                if (!multirun) { continue; }
+            }
+            else
+            {
+                Console.WriteLine("Please select a calculation. Write M for repeated runs. Currently available:");
+                Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test) or simply press Enter to exit: ");
+                function = Console.ReadLine();
+                run_count = 0;
+            }
+
+            #endregion
 
             #region Functions
 
@@ -54,56 +86,22 @@ public class Program
                     IO_functions.Parse_copy_settings("Output.yml", out string dir_origin, out string dir_copy, out string name_origin, out string name_copy, out bool copy_over);
                     System_functions.Copy_files(dir_origin, dir_copy, name_origin, name_copy, copy_over);
                     break;
+                case "M":
+                    Console.Write("Please select calculation type you wish to repeat (same options):");
+                    function = Console.ReadLine();
+                    multirun = true;
+                    break;
                 case "T":
                     Console.WriteLine("Testing methods");
                     //Q_tensor test = new Q_tensor("Test.yml");
                     //IO_functions.POVray_output(Path.Combine("MINIMIZATION", "Q"), "POVray", "Output.yml");
                     //IO_functions.GNUplot_heatmap_from_Q_tensor("TEST", "Plane", "a", "Output.yml", test, patterns, colours);
                     break;
-                case "M":
-                    Console.Write("Please select calculation type you wish to repeat (same options):");
-                    function = Console.ReadLine();
-                    multirun = true;
-                    break;
                 default:
                     break;
             }
-
             timer.Stop();
             Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
-
-            #endregion
-
-            #region Next run selection or multirun setup
-
-            if (multirun)
-            {
-                switch (function)
-                {
-                    case "LC":
-                        multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
-                        break;
-                    case "LB":
-                        multirun = System_functions.Overwrite_file_parameters_output("Parameters_lipids.yml", run_count);
-                        break;
-                    case "POV":
-                    case "GNU":
-                        multirun = System_functions.Overwrite_file_parameters_output("Output.yml", run_count);
-                        break;
-                    default:
-                        multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
-                        Thread.Sleep(100);
-                        break;
-                }
-                run_count++;
-            }
-            else
-            {
-                Console.WriteLine("Please select whether you wish to run another calculation. Currently available:");
-                Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test) or simply press Enter to exit: ");
-                function = Console.ReadLine();
-                run_count = 0;
-            }
 
             #endregion
         }
