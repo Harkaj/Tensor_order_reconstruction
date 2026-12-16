@@ -24,9 +24,6 @@ public class Program
 
         while (function != "")
         {
-            timer.Restart();
-            Console.Write(DateTime.Now.ToString("[HH:mm]: "));
-            
              #region Run selection or multirun setup
 
             if (multirun)
@@ -60,6 +57,9 @@ public class Program
 
             #endregion
 
+            timer.Restart();
+            Console.Write(DateTime.Now.ToString("[HH:mm]: "));
+            
             #region Functions
 
             switch (function)
@@ -79,7 +79,7 @@ public class Program
                 case "GNU":
                     Console.WriteLine("Running GNUplot method for visualisation");
                     Q_tensor gnu = new Q_tensor("Parameters.yml");
-                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"], false);
+                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["RED" , "GREEN" , "BLUE" , "PURPLE"], false);
                     break;
                 case "C":
                     Console.WriteLine("Copying simulation files for later use");

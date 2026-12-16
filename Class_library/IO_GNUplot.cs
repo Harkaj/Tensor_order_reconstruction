@@ -157,7 +157,6 @@ public static partial class IO_functions
     {
         System_functions.Check_directory_existence(dir);
         string name_out = Path.Combine(dir, "Heatmap_GNU.gp");
-        Console.WriteLine(name.Length);
 
         using (StreamWriter writer = new StreamWriter(name_out, false))
         {
@@ -483,6 +482,8 @@ public static partial class IO_functions
             Ny = field.GetLength(1);
             Nz = field.GetLength(2);
 
+            #region Diagonal
+
             if (diagonal)
             {
                 double plane, plane_x, plane_y;
@@ -510,6 +511,8 @@ public static partial class IO_functions
                     }
                 }
             }
+
+            #endregion
 
             #region Traditional
 
