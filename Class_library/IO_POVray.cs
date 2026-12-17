@@ -262,8 +262,20 @@ public static partial class IO_functions
         writer.WriteLine("}");
         writer.WriteLine();
 
-        writer.WriteLine("light_source { <50, 50, -50> color White shadowless");
+        writer.WriteLine("light_source { <0, 100, -50> color White shadowless");
         writer.WriteLine("               area_light <100, 0, 0>, <0, 100, 0>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.WriteLine("light_source { <0, 100, 150> color White shadowless");
+        writer.WriteLine("               area_light <100, 0, 100>, <0, 100, 100>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.WriteLine("light_source { <100, 100, -50> color White shadowless");
+        writer.WriteLine("               area_light <100, 0, 0>, <0, 0, 100>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.WriteLine("light_source { <100, 100, 150> color White shadowless");
+        writer.WriteLine("               area_light <100, 100, 0>, <100, 0, 100>, 5, 5");
         writer.WriteLine("               adaptive 1 jitter }");
         writer.WriteLine();
     }

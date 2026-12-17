@@ -167,6 +167,7 @@ public static partial class IO_functions
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
             writer.WriteLine("set pm3d map");
+            writer.WriteLine("set pm3d interpolate 0,0");
             writer.WriteLine("set dgrid3d 500,500 qnorm 3");
             writer.WriteLine("set cbrange [0:1]");
             writer.WriteLine("set palette defined ( 0 \"white\", 0.5 \"white\", 0.55 \"blue\", 1.0 \"dark-blue\" )");

@@ -13,6 +13,8 @@ public class Program
     const int MAJOR = 0, MINOR = 11, PATCH = 1;
     static int Main(string[] args)
     {
+        #region Initial output and parameters
+
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
         Console.WriteLine("LC_order_reconstruction program for simulating liquid crystals and lipid bilayers, ver. {0}", LC_ver);
         Directory.SetCurrentDirectory(Path.Combine("bin", "Debug", "net8.0"));
@@ -22,9 +24,11 @@ public class Program
         int run_count = 0;
         Stopwatch timer = new Stopwatch();
 
+        #endregion
+
         while (function != "")
         {
-             #region Run selection or multirun setup
+            #region Run selection or multirun setup
 
             if (multirun)
             {
@@ -44,8 +48,12 @@ public class Program
                         multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
                         break;
                 }
-                run_count++;
-                if (!multirun) { continue; }
+                if (!multirun) 
+                { 
+                    timer.Stop(); 
+                    Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
+                    continue; 
+                }
             }
             else
             {
@@ -53,13 +61,12 @@ public class Program
                 Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test) or simply press Enter to exit: ");
                 function = Console.ReadLine();
                 run_count = 0;
+                timer.Restart();
+                Console.Write(DateTime.Now.ToString("[HH:mm]: "));
             }
 
             #endregion
 
-            timer.Restart();
-            Console.Write(DateTime.Now.ToString("[HH:mm]: "));
-            
             #region Functions
 
             switch (function)
@@ -89,6 +96,7 @@ public class Program
                 case "M":
                     Console.Write("Please select calculation type you wish to repeat (same options):");
                     function = Console.ReadLine();
+                    Console.Write("Progress: ");
                     multirun = true;
                     break;
                 case "T":
@@ -100,8 +108,8 @@ public class Program
                 default:
                     break;
             }
-            timer.Stop();
-            Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
+            if (multirun) { run_count++; Console.Write("#"); }
+            else { timer.Stop(); Console.WriteLine("Done! Time needed: {0}", timer.Elapsed); }
 
             #endregion
         }
