@@ -51,7 +51,7 @@ public class Program
                 if (!multirun) 
                 { 
                     timer.Stop(); 
-                    Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
+                    Console.WriteLine("] Done! Time needed: {0}", timer.Elapsed);
                     continue; 
                 }
             }
@@ -80,7 +80,6 @@ public class Program
                     Iteration.Lipids(L, "Parameters_lipids.yml");
                     break;
                 case "POV":
-                    Console.WriteLine("Running POVray method for visualisation");
                     IO_functions.POVray_output("Output.yml", multirun, run_count);
                     break;
                 case "GNU":
@@ -96,9 +95,9 @@ public class Program
                 case "M":
                     Console.Write("Please select calculation type you wish to repeat (same options):");
                     function = Console.ReadLine();
-                    Console.Write("Progress: ");
+                    Console.Write("Progress: [");
                     multirun = true;
-                    break;
+                    continue;
                 case "T":
                     Console.WriteLine("Testing methods");
                     //Q_tensor test = new Q_tensor("Test.yml");

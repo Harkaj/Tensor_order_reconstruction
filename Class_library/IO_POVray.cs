@@ -1221,7 +1221,7 @@ public static partial class IO_functions
 
         Parse_IO_directories(file_POVray, out string dir_in, out string dir_out);
         System_functions.Check_directory_existence(dir_out);
-        if (!multirun) { System_functions.Delete_files(dir_out, "*.pov"); }
+        if (!multirun || run_count == 0) { System_functions.Delete_files(dir_out, "*.pov"); }
 
         string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor(files[0]); //"Parameters.yml"

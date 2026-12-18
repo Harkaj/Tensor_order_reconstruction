@@ -170,6 +170,6 @@ public static class System_functions
             foreach (string line in old_file) { writer.WriteLine(line); }
         }
 
-        if (count < N_steps) { return true; } else { return false; }
+        if (count <= N_steps) { return true; } else { return false; }
     }
 }
