@@ -157,7 +157,6 @@ public static partial class IO_functions
     {
         System_functions.Check_directory_existence(dir);
         string name_out = Path.Combine(dir, "Heatmap_GNU.gp");
-        Console.WriteLine(name.Length);
 
         using (StreamWriter writer = new StreamWriter(name_out, false))
         {
@@ -168,6 +167,7 @@ public static partial class IO_functions
             writer.WriteLine("unset xtics");
             writer.WriteLine("unset ytics");
             writer.WriteLine("set pm3d map");
+            writer.WriteLine("set pm3d interpolate 0,0");
             writer.WriteLine("set dgrid3d 500,500 qnorm 3");
             writer.WriteLine("set cbrange [0:1]");
             writer.WriteLine("set palette defined ( 0 \"white\", 0.5 \"white\", 0.55 \"blue\", 1.0 \"dark-blue\" )");
@@ -483,6 +483,8 @@ public static partial class IO_functions
             Ny = field.GetLength(1);
             Nz = field.GetLength(2);
 
+            #region Diagonal
+
             if (diagonal)
             {
                 double plane, plane_x, plane_y;
@@ -510,6 +512,8 @@ public static partial class IO_functions
                     }
                 }
             }
+
+            #endregion
 
             #region Traditional
 

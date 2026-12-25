@@ -262,8 +262,24 @@ public static partial class IO_functions
         writer.WriteLine("}");
         writer.WriteLine();
 
-        writer.WriteLine("light_source { <50, 50, -50> color White shadowless");
+        writer.WriteLine("light_source { <0, 100, -50> color White shadowless");
         writer.WriteLine("               area_light <100, 0, 0>, <0, 100, 0>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.WriteLine("light_source { <0, 100, 150> color White shadowless");
+        writer.WriteLine("               area_light <100, 0, 100>, <0, 100, 100>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.WriteLine("light_source { <100, 100, -50> color White shadowless");
+        writer.WriteLine("               area_light <100, 0, 0>, <0, 0, 100>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.WriteLine("light_source { <100, 100, 150> color White shadowless");
+        writer.WriteLine("               area_light <100, 100, 0>, <100, 0, 100>, 5, 5");
+        writer.WriteLine("               adaptive 1 jitter }");
+        writer.WriteLine();
+        writer.Write("light_source {");
+        writer.WriteLine("<{0:F3}, {1:F3}, {2:F3}> color White shadowless", location[0], location[2], location[1]);
         writer.WriteLine("               adaptive 1 jitter }");
         writer.WriteLine();
     }
@@ -808,9 +824,9 @@ public static partial class IO_functions
     /// <param name="factor">Display each factor point</param>
     /// <param name="N_r">Plane number</param>
     /// <param name="normal">Plane normal</param>
-    public static void POVray_director_field_diagonal(StreamWriter writer, Q_tensor Q, int factor, int zoom1, int zoom2, int zoom3, int zoom_size, int N_r, double[] normal)
+    public static void POVray_director_field_diagonal(StreamWriter writer, Q_tensor Q, int factor, int zoom1, int zoom2, int zoom3, int zoom_size, int N_r, double[] normal, int N_eigen)
     {
-        double plane;
+        double plane, S;
         double[] normal_n = Analysis.Vector_normalization(normal);
 
         for (int i = zoom1; i < Math.Min(Q.Nx, zoom1 + zoom_size); i++)
@@ -826,13 +842,14 @@ public static partial class IO_functions
 
                     if (i % factor == 0 && j % factor == 0 && k % factor == 0)
                     {
-                        Analysis.Director_field(Q, i, j, k, out double[] n, 2);
+                        S = Analysis.Director_field(Q, i, j, k, out double[] n, N_eigen);
 
                         writer.WriteLine("object{");
                         writer.WriteLine("  Round_Cylinder");
-                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[0] * factor / 2.0, -n[2] * factor  / 2.0, -n[1] * factor  / 2.0);
-                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[0] * factor  / 2.0, n[2] * factor  / 2.0, n[1] * factor  / 2.0);
-                        writer.WriteLine("    texture { pigment { color Blue }");
+                        writer.Write("   (<{0:F3},{1:F3},{2:F3}>,", -n[0] * S * factor / 2.0, -n[2] * S * factor  / 2.0, -n[1] * S * factor  / 2.0);
+                        writer.WriteLine("<{0:F3},{1:F3},{2:F3}>, 0.2, 0.1, 1)", n[0] * S * factor  / 2.0, n[2] * S * factor  / 2.0, n[1] * S * factor  / 2.0);
+                        if (N_eigen < 2) { writer.WriteLine("    texture { pigment { color LightBlue }"); }
+                        else { writer.WriteLine("    texture { pigment { color Blue }"); }
                         writer.WriteLine("    finish { reflection 0.05 phong 1 }");
                         writer.WriteLine("  }");
                         writer.WriteLine("  translate<{0},{1},{2}>", i, k, j);
@@ -1209,7 +1226,7 @@ public static partial class IO_functions
 
         Parse_IO_directories(file_POVray, out string dir_in, out string dir_out);
         System_functions.Check_directory_existence(dir_out);
-        if (!multirun) { System_functions.Delete_files(dir_out, "*.pov"); }
+        if (!multirun || run_count == 0) { System_functions.Delete_files(dir_out, "*.pov"); }
 
         string[] files = Directory.GetFiles(dir_in, "*0.txt");
         Q_tensor Q = new Q_tensor(files[0]); //"Parameters.yml"
@@ -1290,7 +1307,7 @@ public static partial class IO_functions
                 #region 2D
                 if (two_D)
                 {
-                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, Q.Nz, zoom_size, N_r, normal, transparent); }
+                    if (diagonal) {POVray_environment_orthographic_diagonal(writer, Q.Nx, Q.Ny, 2 * Q.Nz, zoom_size, N_r, normal, transparent); }
                     else if (zoom_in) { POVray_environment_orthographic(writer,  zoom1, zoom2, zoom_size, transparent); }
                     else { POVray_environment_orthographic(writer, Q.Nx, Q.Ny, transparent); }
                     
@@ -1325,7 +1342,8 @@ public static partial class IO_functions
                     {
                         if (diagonal) 
                         { 
-                            POVray_director_field_diagonal(writer, Q, factor, zoom1, zoom2, zoom3, zoom_size, N_r, normal); 
+                            POVray_director_field_diagonal(writer, Q, factor, zoom1, zoom2, zoom3, zoom_size, N_r, normal, 1); 
+                            POVray_director_field_diagonal(writer, Q, factor, zoom1, zoom2, zoom3, zoom_size, N_r, normal, 2); 
                             POVray_Q_type_2D_diagonal(writer, Q.Q_type, factor, zoom1, zoom2, zoom3, zoom_size, Q_tensor.FROZEN, N_r, normal);
                         }
                         else

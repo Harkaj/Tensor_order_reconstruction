@@ -240,6 +240,7 @@ public static class Analysis
     {
         double fx00, fx01, fx10, fx11, fy0, fy1, ff;
         double v;
+
         #region Linear interpolation
 
         fx00 = field[x, y, z] * (1.0 - dx) + field[x + 1, y, z] * dx;
@@ -459,6 +460,16 @@ public static class Analysis
                     if (result[i, j, k] > max) { max = result[i, j, k];}
                 }
             }
+        }
+
+        switch (function)
+        {
+            case "beta":
+                min = 0.0; max = 1.0;
+                break;
+            case "type":
+                min = 0.0; max = 64.0;
+                break;
         }
 
         if (min < -0.01) { zero = - min / (max - min); }

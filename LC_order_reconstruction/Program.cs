@@ -10,9 +10,11 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 11, PATCH = 1;
+    const int MAJOR = 1, MINOR = 0, PATCH = 0;
     static int Main(string[] args)
     {
+        #region Initial output and parameters
+
         Version LC_ver = new Version(MAJOR, MINOR, PATCH);
         Console.WriteLine("LC_order_reconstruction program for simulating liquid crystals and lipid bilayers, ver. {0}", LC_ver);
         Directory.SetCurrentDirectory(Path.Combine("bin", "Debug", "net8.0"));
@@ -22,12 +24,11 @@ public class Program
         int run_count = 0;
         Stopwatch timer = new Stopwatch();
 
+        #endregion
+
         while (function != "")
         {
-            timer.Restart();
-            Console.Write(DateTime.Now.ToString("[HH:mm]: "));
-            
-             #region Run selection or multirun setup
+            #region Run selection or multirun setup
 
             if (multirun)
             {
@@ -47,8 +48,12 @@ public class Program
                         multirun = System_functions.Overwrite_file_parameters_output("Parameters.yml", run_count);
                         break;
                 }
-                run_count++;
-                if (!multirun) { continue; }
+                if (!multirun) 
+                { 
+                    timer.Stop(); 
+                    Console.WriteLine("] Done! Time needed: {0}", timer.Elapsed);
+                    continue; 
+                }
             }
             else
             {
@@ -56,6 +61,8 @@ public class Program
                 Console.Write("LC (liquid crystal), LB (lipid bilayer), POV (POVray), GNU (GNUplot), C (copy), T (test) or simply press Enter to exit: ");
                 function = Console.ReadLine();
                 run_count = 0;
+                timer.Restart();
+                Console.Write(DateTime.Now.ToString("[HH:mm]: "));
             }
 
             #endregion
@@ -73,13 +80,12 @@ public class Program
                     Iteration.Lipids(L, "Parameters_lipids.yml");
                     break;
                 case "POV":
-                    Console.WriteLine("Running POVray method for visualisation");
                     IO_functions.POVray_output("Output.yml", multirun, run_count);
                     break;
                 case "GNU":
                     Console.WriteLine("Running GNUplot method for visualisation");
                     Q_tensor gnu = new Q_tensor("Parameters.yml");
-                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["GREEN" , "RED" , "BLUE" , "PURPLE"], false);
+                    IO_functions.GNUplot_heatmap_from_Q_tensor("GNUplot", "Output.yml", gnu, ["RED" , "GREEN" , "BLUE" , "PURPLE"], false);
                     break;
                 case "C":
                     Console.WriteLine("Copying simulation files for later use");
@@ -89,8 +95,9 @@ public class Program
                 case "M":
                     Console.Write("Please select calculation type you wish to repeat (same options):");
                     function = Console.ReadLine();
+                    Console.Write("Progress: [");
                     multirun = true;
-                    break;
+                    continue;
                 case "T":
                     Console.WriteLine("Testing methods");
                     //Q_tensor test = new Q_tensor("Test.yml");
@@ -100,8 +107,8 @@ public class Program
                 default:
                     break;
             }
-            timer.Stop();
-            Console.WriteLine("Done! Time needed: {0}", timer.Elapsed);
+            if (multirun) { run_count++; Console.Write("#"); }
+            else { timer.Stop(); Console.WriteLine("Done! Time needed: {0}", timer.Elapsed); }
 
             #endregion
         }
