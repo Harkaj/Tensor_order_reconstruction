@@ -10,7 +10,7 @@ namespace LC_order_reconstruction;
 
 public class Program
 {
-    const int MAJOR = 0, MINOR = 11, PATCH = 1;
+    const int MAJOR = 1, MINOR = 0, PATCH = 0;
     static int Main(string[] args)
     {
         #region Initial output and parameters
